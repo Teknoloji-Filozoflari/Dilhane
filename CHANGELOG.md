@@ -32,6 +32,9 @@ içinde ayrıca tutulur.
 - `npm audit fix` ile geçişli bağımlılıklardaki kritik ve yüksek riskli
   açıklar giderildi (`cross-spawn`, `shell-quote`, `node-forge`, `ws`, `zod`
   ve diğerleri). Kalan uyarılar yalnızca derleme araçlarındadır.
+- `word-transfer.ts` (dosya okuma / içe aktarma planı) ve `backup-core.ts`
+  (türler / yedek oluşturma / geri yükleme planı) davranışı değiştirmeden
+  modüllere bölündü; dışa açık adlar aynı kaldı.
 - Kullanılmayan `onEdit` özelliği `StoryLibrary` bileşeninden kaldırıldı; hata
   zincirleri artık `cause` ile korunuyor.
 
