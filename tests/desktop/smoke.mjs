@@ -24,6 +24,7 @@ const app = await electron.launch({
     `--user-data-dir=${profile}`,
     ...(process.getuid?.() === 0 ? ["--no-sandbox"] : []),
   ],
+  env: { ...process.env, ENGLISH_DESK_TEST_HOOKS: "1" },
 });
 try {
   const page = await app.firstWindow();
@@ -46,6 +47,12 @@ try {
     return response.status;
   });
   assert.equal(saved, 200);
+  // The updater is bundled next to the server; make sure it loads in the
+  // packaged app and knows the installed version.
+  const updaterVersion = await app.evaluate(() =>
+    globalThis.englishDeskUpdater.probe(),
+  );
+  assert.match(updaterVersion, /^\d+\.\d+\.\d+/);
   const files = await readdir(join(profile, "data"));
   assert.ok(files.includes("notebook.sqlite"), files.join(", "));
   const translation = await page.evaluate(async () =>

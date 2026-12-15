@@ -37,6 +37,10 @@ English Desk, React Native ve Expo ile geliştirilen kişisel İngilizce çalı�
 
 Paketle kurduğunda uygulama menüde **English Desk** adıyla görünür; terminalden `english-desk` ile de açılır.
 
+**Güncellemeler.** Paketle kurulan masaüstü uygulaması açıldıktan kısa süre sonra GitHub Releases'ta yeni sürüm olup olmadığına bakar; bunun için yalnızca sürüm bilgisi istenir. Yeni sürüm varsa sorar, sen onaylamadan hiçbir şey indirmez; defterin, yedeklerin ve seslerin güncellemeden etkilenmez. Windows kurulumu, AppImage, `.deb`, `.rpm` ve `.pacman` bu yolla güncellenebilir; NixOS paketi güncellemeyi Nix'e bırakır. **Alt** tuşuyla açılan menüde **Yardım → Güncellemeleri denetle** elle denetler, **Açılışta güncellemeleri denetle** seçeneği bunu kapatır (`ENGLISH_DESK_DISABLE_UPDATES=1` ortam değişkeni de kapatır).
+
+**Sorun raporu.** **Yardım → Sorun raporu paketini kaydet** sürüm, sistem, dosya boyutları ve kayıt sayılarını içeren bir JSON dosyası oluşturur. Kelime, hikâye ve not metni ile klasör yolları rapora girmez; bir sorun bildirirken ekleyebilirsin.
+
 Defter ve yedekler uygulama veri klasöründe tutulur: Windows'ta `%APPDATA%\English Desk\data`, Linux'ta `~/.config/English Desk/data`. Daha önce web sürümünü veya Docker'ı kullandıysan eski uygulamadan **Yedeği indir → Tam yedek** ile ZIP al, masaüstü uygulamasında **Yedekten geri yükle** ile aktar.
 
 Kaynak koddan paket üretmek için: `npm ci` ve ardından `npm run desktop:build` (Linux'ta AppImage, .deb, .rpm ve .pacman, Windows'ta .exe; .rpm için `rpm`, .pacman için `bsdtar` ve `zstd` kurulu olmalı; çıktı `release/` klasöründe). Geliştirme sırasında `npm run desktop` uygulamayı derleyip açar.

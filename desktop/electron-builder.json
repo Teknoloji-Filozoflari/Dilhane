@@ -12,6 +12,14 @@
     "scripts/translation-requirements.txt"
   ],
   "artifactName": "English-Desk-${version}-${os}-${arch}.${ext}",
+  "publish": [
+    {
+      "provider": "github",
+      "owner": "Teknoloji-Filozoflari",
+      "repo": "English-Desk",
+      "releaseType": "release"
+    }
+  ],
   "linux": {
     "target": ["AppImage", "deb", "rpm", "pacman"],
     "icon": "desktop/icon.png",

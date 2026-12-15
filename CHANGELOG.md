@@ -18,6 +18,14 @@ içinde ayrıca tutulur.
 - Docker iş akışında imaj güvenlik taraması (düzeltilebilir kritik açıklar
   yayını durdurur).
 - `CHANGELOG.md`, `CONTRIBUTING.md` ve `SECURITY.md`.
+- Masaüstü uygulamasında isteğe bağlı otomatik güncelleme (electron-updater):
+  yeni sürüm bulunursa sorar, onaysız indirmez. Yardım menüsünden elle
+  denetlenebilir veya kapatılabilir; NixOS paketinde kapalıdır.
+- Sorun raporu paketi: `GET /api/system/diagnostics` ve masaüstü **Yardım**
+  menüsü. Rapor yalnızca sürüm, sistem, boyut ve kayıt sayısı içerir; kelime,
+  hikâye, not metni ve klasör yolları girmez.
+- Sunucu, 4xx/5xx API yanıtlarını (yol ve durum kodu olarak) bellekte kısa bir
+  günlükte tutar; rapor bunları gösterir.
 
 ### Değişti
 

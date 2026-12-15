@@ -13,6 +13,8 @@ let
 in
 appimageTools.wrapType2 {
   inherit pname version src;
+  # The Nix store is read-only: updates come from a new package, not the app.
+  extraBwrapArgs = [ "--setenv ENGLISH_DESK_DISABLE_UPDATES 1" ];
   extraInstallCommands = ''
     install -Dm444 ${contents}/english-desk.desktop \
       $out/share/applications/english-desk.desktop

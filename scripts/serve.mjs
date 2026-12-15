@@ -9,6 +9,8 @@ import { createStore } from "./notebook-store.mjs";
 import { dataDirectory } from "./paths.mjs";
 import { lookupWord } from "./dictionary.mjs";
 import { createBackupApi } from "./backup-api.mjs";
+import { createServerLog } from "./diagnostics.mjs";
+import { createSystemApi } from "./system-api.mjs";
 import { translationReady, stopTranslation } from "./translator.mjs";
 import { createTranslationInstaller } from "./translation-setup.mjs";
 import { analyzeText } from "./text-level.mjs";
@@ -16,22 +18,25 @@ import { apkgToText, MAX_APKG_BYTES, wordsToApkg } from "./anki-package.mjs";
 
 // Keeps the end of the installer's output so a failure can be diagnosed from the
 // server console without sending local paths to the page.
-function installLog() {
+function installLog(serverLog) {
   let tail = "";
   const log = (text) => {
     tail = (tail + text).slice(-4000);
   };
-  log.failed = (message) =>
+  log.failed = (message) => {
+    serverLog?.add("error", `Türkçe çeviri kurulamadı: ${message}`);
     console.error(`Türkçe çeviri kurulamadı: ${message}\n${tail}`);
+  };
   return log;
 }
 export function createNotebookServer({
   directory = dataDirectory(),
   port = 8081,
   origins = [`http://127.0.0.1:${port}`],
+  serverLog = createServerLog(),
   translationInstaller = createTranslationInstaller({
     onFinished: stopTranslation,
-    log: installLog(),
+    log: installLog(serverLog),
   }),
 } = {}) {
   let activeLookups = 0;
@@ -55,7 +60,31 @@ export function createNotebookServer({
     ".woff2": "font/woff2",
   };
   const backups = createBackupApi({ store, directory, host, allowRequest });
+  const loopbackHosts = new Set(["127.0.0.1", "localhost", "[::1]"]);
+  const system = createSystemApi({
+    directory,
+    store,
+    log: serverLog,
+    allowRequest,
+    host,
+    translation: () => translationInstaller.status(),
+    serverInfo: () => ({
+      loopbackOnly: origins.every((origin) =>
+        loopbackHosts.has(new URL(origin).hostname),
+      ),
+    }),
+  });
   const server = http.createServer(async (req, res) => {
+    const route = (req.url ?? "").split("?")[0];
+    if (route.startsWith("/api/") && route !== "/api/health")
+      res.on("finish", () => {
+        if (res.statusCode >= 400)
+          serverLog.add(
+            res.statusCode >= 500 ? "error" : "warn",
+            // Long path segments are ids or one-time tokens; never log them.
+            `${req.method} ${route.replace(/\/[A-Za-z0-9_-]{20,}(?=\/|$)/g, "/:id")} → ${res.statusCode}`,
+          );
+      });
     try {
       if (req.url === "/api/health") {
         res.writeHead(["GET", "HEAD"].includes(req.method) ? 200 : 405, {
@@ -68,6 +97,7 @@ export function createNotebookServer({
         return;
       }
       if (await backups.handle(req, res)) return;
+      if (await system.handle(req, res)) return;
       if (req.url?.startsWith("/api/story-audio/")) {
         if (!allowRequest(req)) {
           res.writeHead(403);
@@ -437,8 +467,11 @@ export function createNotebookServer({
         "X-Content-Type-Options": "nosniff",
       });
       res.end(req.method === "HEAD" ? undefined : content);
-    } catch {
-      res.writeHead(404);
+    } catch (error) {
+      // A missing file is an ordinary 404; anything else deserves a log line.
+      if (error?.code !== "ENOENT" && error?.message !== "Not a file")
+        serverLog.add("error", `${req.method} ${route}: ${error?.message}`);
+      if (!res.headersSent) res.writeHead(404);
       res.end("Not found");
     }
   });

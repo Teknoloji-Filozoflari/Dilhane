@@ -22,3 +22,22 @@ await build({
   logLevel: "warning",
 });
 console.log("server-bundle/serve.mjs hazır.");
+
+// The updater is bundled next to the server for the same reason: the packaged
+// app has no node_modules. Electron itself stays external.
+await build({
+  absWorkingDir: root,
+  entryPoints: ["desktop/electron-updater-entry.mjs"],
+  outfile: "server-bundle/electron-updater.mjs",
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  target: "node22",
+  external: ["electron"],
+  legalComments: "inline",
+  banner: {
+    js: 'import { createRequire as __createRequire } from "node:module"; const require = __createRequire(import.meta.url);',
+  },
+  logLevel: "warning",
+});
+console.log("server-bundle/electron-updater.mjs hazır.");
