@@ -17,6 +17,9 @@ let server;
 let window;
 let origin;
 let updater;
+// Replaced once the server module is loaded; reads the offline switch the
+// person set in the app (or forced through ENGLISH_DESK_OFFLINE).
+let offlineNow = () => false;
 const PROJECT_PAGE = "https://github.com/Teknoloji-Filozoflari/English-Desk";
 
 // Use a fixed port when free, so browser storage (theme choice) stays the same
@@ -48,7 +51,9 @@ async function startServer() {
   );
   const port = await freePort(PREFERRED_PORT);
   const origin = `http://127.0.0.1:${port}`;
-  const { createNotebookServer } = await import("../server-bundle/serve.mjs");
+  const { createNotebookServer, readOfflineMode } =
+    await import("../server-bundle/serve.mjs");
+  offlineNow = () => readOfflineMode({ directory: data });
   server = createNotebookServer({ directory: data, port, origins: [origin] });
   await new Promise((resolve, reject) => {
     server.once("error", reject);
@@ -187,6 +192,7 @@ app.whenReady().then(async () => {
     updater = createUpdater({
       getWindow: () => window,
       settingsFile: join(app.getPath("userData"), "update-settings.json"),
+      isOffline: () => offlineNow(),
     });
     // Only the smoke test sets this; it needs a handle on the updater.
     if (process.env.ENGLISH_DESK_TEST_HOOKS === "1")

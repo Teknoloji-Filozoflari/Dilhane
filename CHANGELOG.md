@@ -30,6 +30,16 @@ içinde ayrıca tutulur.
   (AES-256-GCM, scrypt ile türetilen anahtar; `.zip.enc`). Şifreli dosya
   geri yüklenirken önce parola sorulur; yanlış parola birkaç denemeden sonra
   oturumu kapatır. Parola hiçbir yerde saklanmaz.
+- Çevrimdışı mod (`ENGLISH_DESK_OFFLINE=1` ile de zorlanabilir): açıkken
+  uygulama internete hiç bağlanmaz. Dış sözlükler (dictionaryapi.dev,
+  Datamuse, Wiktionary), örnek cümle araması, çeviri kurulumu ve masaüstü
+  güncelleme denetimi durur; kayıtlı önbellek ve yerleşik sözlükler çalışır.
+- Otomatik yedek: seçilen klasöre 1–168 saatte bir tam ZIP yedeği yazılır.
+  Dosya önce geçici adla yazılıp yeniden adlandırılır, en eski yedekler
+  yalnızca `english-desk-auto-*.zip` adlı dosyalar arasından silinir ve
+  klasör kaydedilmeden önce yazılabilirliği denenir. Sunucu yöneticisi
+  `ENGLISH_DESK_BACKUP_ROOT` ile klasörü tek bir dizinle sınırlayabilir.
+- `GET/PUT /api/system/settings` ve `POST /api/system/auto-backup/run`.
 - Yedek ZIP'i için güvenlik testleri: dizin dışına çıkan ya da sembolik bağlantı
   içeren girdiler, yinelenen adlar, ZIP bombası ve yalan söyleyen boyut
   alanları.

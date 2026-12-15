@@ -14,11 +14,11 @@ import { randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 import busboy from "busboy";
 import {
-  makeBackup,
   backupCounts,
   planRestore,
   emptyNotebook,
 } from "../src/backup-core.ts";
+import { collectBackup } from "./backup-export.mjs";
 import {
   MAX_ARCHIVE_BYTES,
   readBackupArchive,
@@ -302,39 +302,12 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
             body.password !== undefined && body.password !== "";
           if (protectedWithPassword) checkPassword(body.password);
           const current = await assertRevision(body.revision);
-          const bundle = makeBackup(current.data ?? emptyNotebook(), {
+          const { bundle, files } = await collectBackup({
+            directory,
+            data: current.data,
             sections: body.sections,
             includeAudio: body.includeAudio,
           });
-          const files = new Map();
-          let total = 0;
-          if (bundle.includeAudio)
-            for (const id of new Set(
-              bundle.data.stories.map((s) => s.audioId).filter(Boolean),
-            )) {
-              const file = join(directory, "story-audio", id + ".mp3");
-              let info;
-              try {
-                info = await stat(file);
-              } catch {
-                throw Error(
-                  "Bir hikâyenin ses dosyası bulunamadı. Sesleri hariç tutarak yeniden dene.",
-                );
-              }
-              if (!info.isFile() || !info.size || info.size > 512_000_000)
-                throw Error("Bir hikâyenin ses dosyası boş veya okunamıyor.");
-              total += info.size;
-              files.set(id, file);
-            }
-          if (Buffer.byteLength(JSON.stringify(bundle)) > 20_000_000)
-            throw Error(
-              "JSON içeriği 20 MB sınırını aşıyor; bölümleri ayrı aktar.",
-            );
-          if (
-            total + Buffer.byteLength(JSON.stringify(bundle)) >
-            MAX_ARCHIVE_BYTES
-          )
-            throw Error("Yedek 2 GB sınırını aşıyor; bölümleri ayrı aktar.");
           temporary = await mkdtemp(join(tmpdir(), "english-desk-backup-"));
           let file = join(temporary, "backup.zip");
           await writeBackupArchive(file, bundle, files);

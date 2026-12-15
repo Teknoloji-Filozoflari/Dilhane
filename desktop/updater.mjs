@@ -13,7 +13,13 @@ import {
   updatesAllowed,
 } from "./update-settings.mjs";
 
-export function createUpdater({ getWindow, settingsFile, log = console }) {
+export function createUpdater({
+  getWindow,
+  settingsFile,
+  // Offline mode: update checks contact GitHub, so they wait while it is on.
+  isOffline = () => false,
+  log = console,
+}) {
   let settings = { ...DEFAULT_UPDATE_SETTINGS };
   let updater = null;
   let busy = false;
@@ -156,6 +162,16 @@ export function createUpdater({ getWindow, settingsFile, log = console }) {
           detail: app.isPackaged
             ? "Yardım menüsünden açabilirsin."
             : "Geliştirme çalıştırmasında güncelleme denetlenmez.",
+        });
+      return;
+    }
+    if (isOffline()) {
+      if (manual)
+        void say({
+          type: "info",
+          message: "Çevrimdışı mod açık.",
+          detail:
+            "Güncelleme denetimi internete bağlanır. Çevrimdışı modu kapatınca tekrar dene.",
         });
       return;
     }

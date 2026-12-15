@@ -7,14 +7,18 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { createStore } from "./notebook-store.mjs";
 import { dataDirectory } from "./paths.mjs";
-import { lookupWord } from "./dictionary.mjs";
+import { createDictionaryService } from "./dictionary.mjs";
 import { createBackupApi } from "./backup-api.mjs";
 import { createServerLog } from "./diagnostics.mjs";
 import { createSystemApi } from "./system-api.mjs";
+import { createSettingsStore } from "./settings.mjs";
+import { createAutoBackup } from "./auto-backup.mjs";
 import { translationReady, stopTranslation } from "./translator.mjs";
 import { createTranslationInstaller } from "./translation-setup.mjs";
 import { analyzeText } from "./text-level.mjs";
 import { apkgToText, MAX_APKG_BYTES, wordsToApkg } from "./anki-package.mjs";
+
+export { readOfflineMode } from "./settings.mjs";
 
 // Keeps the end of the installer's output so a failure can be diagnosed from the
 // server console without sending local paths to the page.
@@ -34,6 +38,12 @@ export function createNotebookServer({
   port = 8081,
   origins = [`http://127.0.0.1:${port}`],
   serverLog = createServerLog(),
+  settings = createSettingsStore({ directory }),
+  // Offline mode is read on every lookup, so the switch works immediately.
+  lookup = createDictionaryService({
+    allowNetwork: () => !settings.get().offlineMode,
+  }),
+  backupRoot = process.env.ENGLISH_DESK_BACKUP_ROOT ?? "",
   translationInstaller = createTranslationInstaller({
     onFinished: stopTranslation,
     log: installLog(serverLog),
@@ -60,6 +70,12 @@ export function createNotebookServer({
     ".woff2": "font/woff2",
   };
   const backups = createBackupApi({ store, directory, host, allowRequest });
+  const autoBackup = createAutoBackup({
+    store,
+    directory,
+    settings,
+    log: serverLog,
+  });
   const loopbackHosts = new Set(["127.0.0.1", "localhost", "[::1]"]);
   const system = createSystemApi({
     directory,
@@ -68,10 +84,15 @@ export function createNotebookServer({
     allowRequest,
     host,
     translation: () => translationInstaller.status(),
+    settings,
+    autoBackup,
+    backupRoot,
     serverInfo: () => ({
       loopbackOnly: origins.every((origin) =>
         loopbackHosts.has(new URL(origin).hostname),
       ),
+      accessProtected: false,
+      offlineMode: settings.get().offlineMode,
     }),
   });
   const server = http.createServer(async (req, res) => {
@@ -183,7 +204,11 @@ export function createNotebookServer({
           return;
         }
         if (req.url === "/api/words/status" && req.method === "GET") {
-          send(200, { translationReady: translationReady(), instanceId });
+          send(200, {
+            translationReady: translationReady(),
+            instanceId,
+            offline: settings.get().offlineMode,
+          });
           return;
         }
         if (req.url !== "/api/words/lookup" || req.method !== "POST") {
@@ -219,7 +244,7 @@ export function createNotebookServer({
             typeof body.word !== "string"
           )
             throw new Error("Kelime gerekli.");
-          send(200, await lookupWord(body));
+          send(200, await lookup(body));
         } catch (error) {
           send(400, { error: error.message });
         } finally {
@@ -338,6 +363,13 @@ export function createNotebookServer({
           return;
         }
         if (req.url === "/api/translation/install" && req.method === "POST") {
+          if (settings.get().offlineMode) {
+            send(409, {
+              error:
+                "Çevrimdışı mod açık; çeviri kurulumu internetten dosya indirir. Önce çevrimdışı modu kapat.",
+            });
+            return;
+          }
           try {
             void translationInstaller.start();
             send(202, await translationInstaller.status());
@@ -475,7 +507,9 @@ export function createNotebookServer({
       res.end("Not found");
     }
   });
+  server.once("listening", () => autoBackup.start());
   server.on("close", () => {
+    autoBackup.stop();
     void backups.close();
     store.close();
     stopTranslation();

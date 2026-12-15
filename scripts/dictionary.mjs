@@ -7,6 +7,7 @@ import { lookupOffline } from "./offline-dictionary.mjs";
 import { lookupStudyExample } from "./study-examples.mjs";
 import { turkishTranslations } from "./wiktionary.mjs";
 import { dataDirectory } from "./paths.mjs";
+import { readOfflineMode } from "./settings.mjs";
 
 const cacheDir = join(dataDirectory(), "dictionary-cache");
 const clean = (value, max = 4000) =>
@@ -94,6 +95,11 @@ export function dictionaryEntry(payload, requestedType = "") {
 }
 const sleep = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
+// Raised instead of a network call while offline mode is on. It is expected,
+// so lookups carry on with local data and do not warn about it.
+const offlineError = () =>
+  Object.assign(new Error("Çevrimdışı mod açık."), { code: "OFFLINE" });
+const isOffline = (error) => error?.code === "OFFLINE";
 function failureMessage(error, name) {
   if (error?.status === 429)
     return `${name} istek sınırına ulaştı; daha sonra yeniden dene.`;
@@ -111,6 +117,10 @@ export function createDictionaryService({
   directory = cacheDir,
   useWiktionary = fetcher === fetch,
   preferOffline = fetcher === fetch,
+  // Offline mode: never contact the internet; saved answers still work.
+  allowNetwork = fetcher === fetch
+    ? () => !readOfflineMode({ directory: dataDirectory() })
+    : () => true,
 } = {}) {
   const cooldowns = new Map();
   async function cached(
@@ -138,6 +148,11 @@ export function createDictionaryService({
         return saved.value;
     } catch {
       /* Cache is disposable. */
+    }
+    if (!allowNetwork()) {
+      // An old answer beats none while offline.
+      if (saved && "value" in saved) return saved.value;
+      throw offlineError();
     }
     let value;
     try {
@@ -173,6 +188,7 @@ export function createDictionaryService({
     return value;
   }
   async function json(url, allowMissing = false, allowRetry = true) {
+    if (!allowNetwork()) throw offlineError();
     const host = new URL(url).host;
     if ((cooldowns.get(host) ?? 0) > Date.now()) {
       const error = new Error("Servis geçici olarak beklemede.");
@@ -261,7 +277,8 @@ export function createDictionaryService({
           86400000,
         );
       } catch (error) {
-        warnings.push(failureMessage(error, "Free Dictionary API"));
+        if (!isOffline(error))
+          warnings.push(failureMessage(error, "Free Dictionary API"));
       }
     }
     let entry = dictionaryEntry(dictionary, clean(input.type, 100));
@@ -310,7 +327,7 @@ export function createDictionaryService({
               "Datamuse açıklaması (WordNet / Wiktionary): https://www.datamuse.com/api/",
           };
       } catch (error) {
-        warnings.push(failureMessage(error, "Datamuse"));
+        if (!isOffline(error)) warnings.push(failureMessage(error, "Datamuse"));
       }
     }
     const type = clean(input.type, 100) || entry.type;
@@ -326,6 +343,8 @@ export function createDictionaryService({
     const example = clean(input.example, 2000) || entry.example;
     const levelInfo = level(word, type);
     if (levelInfo.levelNote) warnings.push(levelInfo.levelNote);
+    if (!entry.definition && !allowNetwork())
+      warnings.push("Çevrimdışı mod açık: internet sözlükleri sorgulanmadı.");
     if (!entry.definition)
       warnings.push(
         "İngilizce açıklama bulunamadı; kartı elle tamamlayabilirsin.",
@@ -364,7 +383,8 @@ export function createDictionaryService({
           meaningSource = `Türkçe karşılık: English Wiktionary (CC BY-SA 4.0) https://en.wiktionary.org/wiki/${encodeURIComponent(word)}`;
         }
       } catch (error) {
-        warnings.push(failureMessage(error, "Wiktionary"));
+        if (!isOffline(error))
+          warnings.push(failureMessage(error, "Wiktionary"));
       }
     }
     try {
