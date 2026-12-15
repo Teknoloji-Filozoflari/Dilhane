@@ -176,7 +176,7 @@ export type Token = {
 
 export function tokenize(text: string): Token[] {
   const tokens: Token[] = [];
-  const pattern = /[A-Za-z]+(?:['’\-][A-Za-z]+)*/g;
+  const pattern = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g;
   let cursor = 0;
   for (const match of text.matchAll(pattern)) {
     const start = match.index!;

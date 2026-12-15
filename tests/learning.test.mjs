@@ -24,7 +24,6 @@ import {
   cardKey,
   validateLearning,
   validateGrammarExercises,
-  emptyLearning,
 } from "../src/learning.ts";
 import { dailyStudy } from "../src/daily-study.ts";
 import { applyEditor } from "../src/notebook/services/editor.ts";

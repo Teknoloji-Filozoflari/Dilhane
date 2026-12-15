@@ -78,7 +78,7 @@ export async function previewRestore(
 export async function applyBackup(
   source: BackupImport,
   options: RestoreOptions,
-  current: Notebook,
+  _current: Notebook,
 ): Promise<Notebook> {
   const result = await api("restore", {
     token: source.token,

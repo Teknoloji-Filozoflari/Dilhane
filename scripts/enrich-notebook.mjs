@@ -1,11 +1,9 @@
 import { appAddress } from "./server-config.mjs";
 import {
-  addRelatedCards,
   mergeLookup,
   normalizeWord,
   relatedWords,
 } from "../src/word-enrichment.ts";
-import { randomUUID } from "node:crypto";
 const base = appAddress().slice(0, -1);
 async function api(path, method = "GET", body) {
   const response = await fetch(base + path, {

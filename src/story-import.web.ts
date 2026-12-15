@@ -38,7 +38,8 @@ async function loadEngine(): Promise<typeof PdfJs> {
       }
       script.onload = () => {
         clearTimeout(timer);
-        window.EnglishDeskPdf ? resolve(window.EnglishDeskPdf) : fail();
+        if (window.EnglishDeskPdf) resolve(window.EnglishDeskPdf);
+        else fail();
       };
       script.onerror = fail;
       document.head.appendChild(script);
@@ -136,12 +137,16 @@ export async function readStoryFile(
         : [],
     };
   } catch (error) {
-    if (signal.aborted) throw new Error("İçe aktarma iptal edildi.");
+    if (signal.aborted)
+      throw new Error("İçe aktarma iptal edildi.", { cause: error });
     if (error instanceof Error && error.name === "PasswordException")
-      throw new Error("Bu PDF şifreli. Şifresiz bir kopyasını seç.");
+      throw new Error("Bu PDF şifreli. Şifresiz bir kopyasını seç.", {
+        cause: error,
+      });
     if (error instanceof Error && error.name === "InvalidPDFException")
       throw new Error(
         "PDF okunamadı; dosya bozuk veya desteklenmeyen bir yapıda olabilir.",
+        { cause: error },
       );
     throw error;
   } finally {

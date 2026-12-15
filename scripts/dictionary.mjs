@@ -12,7 +12,7 @@ const cacheDir = join(dataDirectory(), "dictionary-cache");
 const clean = (value, max = 4000) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 const validWord = (value) =>
-  /^[a-z]+(?:[ '\-][a-z]+)*$/.test(value) && value.length <= 100;
+  /^[a-z]+(?:[ '-][a-z]+)*$/.test(value) && value.length <= 100;
 const unique = (values) => [
   ...new Set(
     values.map((value) => normalizeWord(clean(value, 100))).filter(validWord),

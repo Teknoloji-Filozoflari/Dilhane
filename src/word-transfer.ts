@@ -116,8 +116,8 @@ export function checkTransferFile(name: string, size: number) {
 export function decodeTransferBytes(bytes: Uint8Array): string {
   if (!bytes.length || bytes.length > MAX_TRANSFER_BYTES)
     throw Error("Kelime dosyası boş olmamalı ve en fazla 5 MB olmalı.");
-  let part = "",
-    parts: string[] = [];
+  let part = "";
+  const parts: string[] = [];
   for (let i = 0; i < bytes.length;) {
     const first = bytes[i++];
     let code = first,

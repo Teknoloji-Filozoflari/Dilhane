@@ -205,8 +205,9 @@ npm run preview
 
 ```sh
 npm ci
+npm run lint
 npm run typecheck
-npm test
+npm run test:coverage
 npm run build:web
 npx playwright install chromium
 npm run test:e2e
@@ -217,7 +218,7 @@ Derleme ve uçtan uca testleri sırayla çalıştır. Kurulu Chrome için PowerS
 
 8 Aralık 2026 son kalite kontrolünde **228 birim/entegrasyon ve 169 masaüstü/mobil tarayıcı testi geçti** (yalnız masaüstüne özgü 1 klavye testi mobilde atlanır). TypeScript, web ve native JavaScript derlemeleri başarılıydı. Fiziksel cihaz testi yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
 
-GitHub **CI** workflow'u tip, birim, web/native derleme ve tarayıcı kontrollerini çalıştırır. **Docker** workflow'u imajı derler; yerel API, veri volume'ü, yeniden oluşturma ve yedekleme testlerinden sonra yeni sürümün amd64 arşivini yayımlar. Yayımlanan sürüm tekrar yazılmaz; yeni yayın için uygulama sürümü artırılır.
+GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native derleme ve tarayıcı kontrollerini çalıştırır; **Security** workflow'u çalışma zamanı bağımlılıklarını haftalık denetler. **Docker** workflow'u imajı derler; yerel API, veri volume'ü, yeniden oluşturma ve yedekleme testlerinden sonra yeni sürümün amd64 arşivini yayımlar. Yayımlanan sürüm tekrar yazılmaz; yeni yayın için uygulama sürümü artırılır.
 
 ## Belgeler
 
@@ -236,5 +237,7 @@ GitHub **CI** workflow'u tip, birim, web/native derleme ve tarayıcı kontroller
 ## Lisans ve katkı
 
 Copyright © 2026 English Desk contributors. Kaynak kodu [GNU GPL 3.0 veya sonraki sürümleri](LICENSE) altında sunulur (`GPL-3.0-or-later`). Yerel dil kaynakları kendi lisanslarını korur: [WordNet](resources/WORDNET-LICENSE.txt), [CEFR-J / Octanove](resources/cefr/README.md), [Words-CEFR-Dataset](resources/cefr/Words-CEFR-Dataset-LICENSE.txt).
+
+Katkı vermek için [CONTRIBUTING.md](CONTRIBUTING.md), değişiklikler için [CHANGELOG.md](CHANGELOG.md), güvenlik bildirimleri için [SECURITY.md](SECURITY.md) dosyasına bak.
 
 Bir sorun bildirirken ekranı, beklediğin davranışı ve tekrar etme adımlarını [Issues](https://github.com/Teknoloji-Filozoflari/English-Desk/issues) üzerinden paylaşabilirsin. Kişisel defterini veya yedeklerini eklemene gerek yoktur.

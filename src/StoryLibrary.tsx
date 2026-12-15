@@ -19,7 +19,6 @@ type Props = {
   stories: Story[];
   wide: boolean;
   onRead: (story: Story) => void;
-  onEdit: (story: Story) => void;
   onAdd: (level?: Level) => void;
   onImport: () => void;
   disabled: boolean;
@@ -58,7 +57,6 @@ export function StoryLibrary({
   stories,
   wide,
   onRead,
-  onEdit,
   onAdd,
   onImport,
   disabled,

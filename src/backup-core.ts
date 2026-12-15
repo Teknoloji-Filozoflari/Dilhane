@@ -87,10 +87,13 @@ export const emptyNotebook = (): Notebook => ({
   audioTimings: {},
   exams: { tests: [], attempts: [] },
 });
-const record = (value: unknown): Record<string, any> => {
+// Untrusted input: each field is validated by the caller right after.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type LooseRecord = Record<string, any>;
+const record = (value: unknown): LooseRecord => {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw Error("Yedek içeriği geçersiz.");
-  return value as Record<string, any>;
+  return value as LooseRecord;
 };
 export function checkSections(value: unknown): BackupSection[] {
   if (

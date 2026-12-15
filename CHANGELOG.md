@@ -1,0 +1,63 @@
+# Değişiklik günlüğü
+
+Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenini ve
+[anlamsal sürümlemeyi](https://semver.org/lang/tr/) izler. Yayın notları için
+aynı kayıtlar kullanılır; Docker yayın metni `docs/docker-release-notes.md`
+içinde ayrıca tutulur.
+
+## [Yayınlanmamış]
+
+### Eklendi
+
+- ESLint (TypeScript ve React Hooks kuralları) ve `npm run lint` komutu; CI'da
+  uyarısız geçmesi gerekir.
+- `npm run test:coverage` ile birim test kapsamı ve alt sınırlar (satır %80,
+  dal %85, işlev %85). CI özeti kapsamı gösterir.
+- Haftalık Dependabot güncellemeleri (npm, GitHub Actions, Docker) ve
+  çalışma zamanı bağımlılıkları için ayrı `Security` iş akışı.
+- Docker iş akışında imaj güvenlik taraması (düzeltilebilir kritik açıklar
+  yayını durdurur).
+- `CHANGELOG.md`, `CONTRIBUTING.md` ve `SECURITY.md`.
+
+### Değişti
+
+- `npm audit fix` ile geçişli bağımlılıklardaki kritik ve yüksek riskli
+  açıklar giderildi (`cross-spawn`, `shell-quote`, `node-forge`, `ws`, `zod`
+  ve diğerleri). Kalan uyarılar yalnızca derleme araçlarındadır.
+- Kullanılmayan `onEdit` özelliği `StoryLibrary` bileşeninden kaldırıldı; hata
+  zincirleri artık `cause` ile korunuyor.
+
+## [0.2.0] - 2026-12-08
+
+### Eklendi
+
+- Electron masaüstü uygulaması: Windows kurulumu, Linux AppImage, `.deb`,
+  `.rpm`, `.pacman` ve NixOS paketi.
+- Uygulama içinden Türkçe çeviri kurulumu.
+- FSRS aralıklı tekrar ve çalışma serisi.
+- Hikâyenin tahmini CEFR seviyesi ve muhtemelen bilinmeyen kelimelerin
+  işaretlenmesi.
+- Anki `.apkg` paketlerini içe ve dışa aktarma.
+- Defterin SQLite'ta saklanması; her kayıtta yalnız değişen kartlar yazılır.
+- Koyu tema, çalışma kartı klavye kısayolları, tek tıkla kelime kaydı ve sesli
+  telaffuz, istatistiklerde günlük cevap grafiği ve zayıf kelime mini testi.
+- Otomatik defter kopyaları sınırlandı ve geri yüklenebilir hâle geldi.
+
+### Değişti
+
+- Uygulama adresi tek yerden okunur; 8081 sabit kodlanmadı.
+- Tüm kod Prettier ile biçimlendirildi ve CI'da denetleniyor.
+- Android ve iOS kaynakları deneysel olarak işaretlendi.
+
+## [0.1.0] - 2026-10-20
+
+### Eklendi
+
+- Hikâye, kelime, ezber, gramer ve sınav çalışma alanları.
+- 1, 3, 7, 14, 30 ve 60. gün ezber takvimi.
+- Kapsamlı ve bölümlü yedekleme, kalıcı Docker kurulumu, GPL-3.0-or-later
+  lisansı.
+
+[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/English-Desk/compare/main...HEAD
+[0.2.0]: https://github.com/Teknoloji-Filozoflari/English-Desk/releases
+[0.1.0]: https://github.com/Teknoloji-Filozoflari/English-Desk/releases

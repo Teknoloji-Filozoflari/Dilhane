@@ -46,6 +46,21 @@ jobs:
         run: docker build --build-arg VERSION="$VERSION" --build-arg REVISION="$GITHUB_SHA" --tag english-desk:docker --tag "english-desk:$VERSION" .
       - name: Verify container APIs and persistent volumes
         run: npm run test:docker -- --image english-desk:docker
+      # Fixable critical vulnerabilities block the image. High ones are listed
+      # for review without failing the run; unfixed ones are not actionable.
+      - name: Scan image for known vulnerabilities (critical gate)
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          ghcr.io/aquasecurity/trivy:latest image
+          --severity CRITICAL --ignore-unfixed --exit-code 1 --no-progress
+          english-desk:docker
+      - name: Scan image for known vulnerabilities (high, report only)
+        continue-on-error: true
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          ghcr.io/aquasecurity/trivy:latest image
+          --severity HIGH --ignore-unfixed --exit-code 0 --no-progress
+          english-desk:docker
       - name: Decide whether this version needs a release
         id: release
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release))

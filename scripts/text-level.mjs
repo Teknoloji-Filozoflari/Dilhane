@@ -165,7 +165,7 @@ export function analyzeText(text) {
   const counts = Object.fromEntries(LEVELS.map((level) => [level, 0]));
   let rated = 0;
   let unrated = 0;
-  const pattern = /[A-Za-z]+(?:['’\-][A-Za-z]+)*/g;
+  const pattern = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g;
   for (const match of text.matchAll(pattern)) {
     const token = match[0];
     const key = token.toLowerCase();

@@ -74,7 +74,6 @@ export function StoriesScreen({
         onAdd={(level) =>
           openEditor("stories", undefined, { level: level ?? "" })
         }
-        onEdit={(row) => openEditor("stories", row)}
         onRead={onRead}
       />
       <View style={styles.sectionHeading}>

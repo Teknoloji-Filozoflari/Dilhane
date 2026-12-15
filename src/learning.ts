@@ -67,10 +67,13 @@ export const emptyLearning = (): LearningData => ({
 });
 const normalize = (s: string) =>
   s.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
-const object = (v: unknown): Record<string, any> => {
+// Untrusted input: each field is validated by the caller right after.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type LooseRecord = Record<string, any>;
+const object = (v: unknown): LooseRecord => {
   if (!v || typeof v !== "object" || Array.isArray(v))
     throw Error("Çalışma kaydı geçersiz.");
-  return v as Record<string, any>;
+  return v as LooseRecord;
 };
 const text = (v: unknown, required = false, max = 500000): string => {
   if (typeof v !== "string" || v.length > max || (required && !v.trim()))
