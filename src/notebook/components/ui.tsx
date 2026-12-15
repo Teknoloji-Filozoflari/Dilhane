@@ -79,6 +79,36 @@ export function Field({
     </View>
   );
 }
+export function PasswordField({
+  label,
+  value,
+  onChange,
+  onSubmit,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit?: () => void;
+}) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        value={value}
+        onChangeText={onChange}
+        onSubmitEditing={onSubmit}
+        secureTextEntry
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="off"
+        maxLength={256}
+        placeholderTextColor={theme.muted}
+        style={styles.input}
+      />
+    </View>
+  );
+}
 export function Blank({
   title,
   description,

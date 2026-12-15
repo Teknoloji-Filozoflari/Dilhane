@@ -26,6 +26,22 @@ içinde ayrıca tutulur.
   hikâye, not metni ve klasör yolları girmez.
 - Sunucu, 4xx/5xx API yanıtlarını (yol ve durum kodu olarak) bellekte kısa bir
   günlükte tutar; rapor bunları gösterir.
+- Parolalı yedek: yedek, indirirken isteğe bağlı olarak parolayla şifrelenir
+  (AES-256-GCM, scrypt ile türetilen anahtar; `.zip.enc`). Şifreli dosya
+  geri yüklenirken önce parola sorulur; yanlış parola birkaç denemeden sonra
+  oturumu kapatır. Parola hiçbir yerde saklanmaz.
+- Yedek ZIP'i için güvenlik testleri: dizin dışına çıkan ya da sembolik bağlantı
+  içeren girdiler, yinelenen adlar, ZIP bombası ve yalan söyleyen boyut
+  alanları.
+
+### Düzeltildi
+
+- Anki `.apkg` içe aktarma: alan metnini temizleyen düzenli ifadeler özel
+  hazırlanmış girdilerde saniyelerce kilitlenebiliyordu (ReDoS). Temizleme
+  doğrusal zamanlı yazıldı ve rastgele girdilerle eski sonuçla birebir aynı
+  çıktı verdiği doğrulandı.
+- Anki koleksiyonu açılırken zstd çıktısı sınırsızdı; artık üst sınırı aşan
+  koleksiyon "çok büyük" hatasıyla reddediliyor.
 
 ### Değişti
 

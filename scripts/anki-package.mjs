@@ -12,7 +12,7 @@ const MAX_COLLECTION_BYTES = 512 * 1024 * 1024;
 const MAX_NOTES = 10_000;
 const FIELD_SEPARATOR = "\x1f";
 
-function unzipEntries(buffer, wanted) {
+function unzipEntries(buffer, wanted, limit = MAX_COLLECTION_BYTES) {
   return new Promise((resolve, reject) => {
     yauzl.fromBuffer(buffer, { lazyEntries: true }, (error, zip) => {
       if (error) return reject(new Error("Anki paketi açılamadı."));
@@ -21,7 +21,7 @@ function unzipEntries(buffer, wanted) {
       zip.on("end", () => resolve(found));
       zip.on("entry", (entry) => {
         if (!wanted.includes(entry.fileName)) return zip.readEntry();
-        if (entry.uncompressedSize > MAX_COLLECTION_BYTES)
+        if (entry.uncompressedSize > limit)
           return reject(new Error("Anki koleksiyonu çok büyük."));
         zip.openReadStream(entry, (failure, stream) => {
           if (failure) return reject(new Error("Anki paketi okunamadı."));
@@ -29,7 +29,7 @@ function unzipEntries(buffer, wanted) {
           let size = 0;
           stream.on("data", (chunk) => {
             size += chunk.length;
-            if (size > MAX_COLLECTION_BYTES) {
+            if (size > limit) {
               stream.destroy();
               reject(new Error("Anki koleksiyonu çok büyük."));
             } else chunks.push(chunk);
@@ -56,23 +56,100 @@ const entities = {
 };
 // Anki fields are HTML. Keep the text a learner reads and drop markup, sounds
 // and pictures, which this app cannot show from a card.
+//
+// A package is untrusted input. A regular expression such as /<[^>]*>/ rescans
+// the rest of the text from every "<" when no ">" follows, which a crafted
+// field turns into minutes of work that blocks the whole server. The passes
+// below therefore run in linear time (see replaceSpans), and a differential
+// test keeps them equal to the plain regular expressions on ordinary input.
+
+// Lower-cases A-Z only, so indexes stay aligned with the original text (the
+// Turkish "İ" would otherwise grow by one character).
+const asciiLower = (text) =>
+  text.replace(/[A-Z]/g, (letter) =>
+    String.fromCharCode(letter.charCodeAt(0) + 32),
+  );
+
+// Removes every span that starts with one of `kinds[].open`, optionally runs
+// to the first `avoid` character (the end of the opening piece), and then to
+// the first `kinds[].close` after it. A start without an end is left in the
+// text. Remembering that no end exists past a point keeps the scan linear.
+function replaceSpans(text, kinds, avoid, caseInsensitive = false) {
+  const hay = caseInsensitive ? asciiLower(text) : text;
+  const state = kinds.map((kind) => ({ ...kind, next: -2, noClose: Infinity }));
+  let avoidAt = -1;
+  let noAvoid = Infinity;
+  let result = "";
+  let cursor = 0;
+  let from = 0;
+  for (;;) {
+    let best = null;
+    for (const kind of state) {
+      if (kind.next === -1) continue;
+      if (kind.next < from) kind.next = hay.indexOf(kind.open, from);
+      if (kind.next !== -1 && (!best || kind.next < best.next)) best = kind;
+    }
+    if (!best) break;
+    const start = best.next;
+    let bodyStart = start + best.open.length;
+    if (avoid) {
+      if (avoidAt !== -1 && avoidAt < bodyStart) avoidAt = -1;
+      if (avoidAt === -1 && noAvoid > bodyStart) {
+        avoidAt = hay.indexOf(avoid, bodyStart);
+        if (avoidAt === -1) noAvoid = bodyStart;
+      }
+      if (avoidAt === -1) {
+        from = start + 1;
+        continue;
+      }
+      bodyStart = avoidAt + 1;
+    }
+    let end = bodyStart;
+    if (best.close !== undefined) {
+      if (best.noClose <= bodyStart) end = -1;
+      else {
+        const at = hay.indexOf(best.close, bodyStart);
+        if (at === -1) {
+          best.noClose = bodyStart;
+          end = -1;
+        } else end = at + best.close.length;
+      }
+    }
+    if (end === -1) {
+      from = start + 1;
+      continue;
+    }
+    result += text.slice(cursor, start);
+    cursor = from = end;
+  }
+  return result + text.slice(cursor);
+}
+const decodeEntity = (match, code) => {
+  if (code[0] !== "#") return entities[code.toLowerCase()] ?? match;
+  const point =
+    code[1].toLowerCase() === "x"
+      ? parseInt(code.slice(2), 16)
+      : Number(code.slice(1));
+  return Number.isSafeInteger(point) && point >= 0 && point <= 0x10ffff
+    ? String.fromCodePoint(point)
+    : match;
+};
 export function fieldText(html) {
-  return html
-    .replace(/\[sound:[^\]]*\]/g, "")
-    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, "")
-    .replace(/<br\s*\/?>|<\/(div|p|li)>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code) => {
-      if (code[0] === "#")
-        return String.fromCodePoint(
-          code[1].toLowerCase() === "x"
-            ? parseInt(code.slice(2), 16)
-            : Number(code.slice(1)),
-        );
-      return entities[code.toLowerCase()] ?? match;
-    })
+  let text = replaceSpans(html, [{ open: "[sound:" }], "]");
+  text = replaceSpans(
+    text,
+    [
+      { open: "<script", close: "</script>" },
+      { open: "<style", close: "</style>" },
+    ],
+    ">",
+    true,
+  );
+  text = text.replace(/<br\s*\/?>|<\/(div|p|li)>/gi, "\n");
+  return replaceSpans(text, [{ open: "<" }], ">")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity)
     .replace(/[ \t]+/g, " ")
-    .replace(/\s*\n\s*/g, "\n")
+    .replace(/\s+/g, (run) => (run.includes("\n") ? "\n" : run))
     .trim();
 }
 
@@ -110,20 +187,31 @@ const tsvCell = (value) =>
 
 // Turns an .apkg file into Anki's own plain-text note export, which the word
 // import preview already reads, so mapping and duplicate checks stay the same.
-export async function apkgToText(buffer) {
+export async function apkgToText(
+  buffer,
+  { maxCollectionBytes = MAX_COLLECTION_BYTES } = {},
+) {
   if (!buffer.length || buffer.length > MAX_APKG_BYTES)
     throw new Error("Anki paketi boş olmamalı ve en fazla 200 MB olmalı.");
-  const entries = await unzipEntries(buffer, [
-    "collection.anki21b",
-    "collection.anki21",
-    "collection.anki2",
-  ]);
+  const entries = await unzipEntries(
+    buffer,
+    ["collection.anki21b", "collection.anki21", "collection.anki2"],
+    maxCollectionBytes,
+  );
   let collection;
   if (entries["collection.anki21b"]) {
     try {
-      collection = zstdDecompressSync(entries["collection.anki21b"]);
-    } catch {
-      throw new Error("Yeni Anki paket biçimi çözülemedi.");
+      // A few kilobytes of zstd can expand to terabytes; cap the output.
+      collection = zstdDecompressSync(entries["collection.anki21b"], {
+        maxOutputLength: maxCollectionBytes,
+      });
+    } catch (error) {
+      throw new Error(
+        error?.code === "ERR_BUFFER_TOO_LARGE"
+          ? "Anki koleksiyonu çok büyük."
+          : "Yeni Anki paket biçimi çözülemedi.",
+        { cause: error },
+      );
     }
   } else
     collection = entries["collection.anki21"] ?? entries["collection.anki2"];

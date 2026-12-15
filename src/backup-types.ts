@@ -45,6 +45,8 @@ export type RestorePlan = {
 };
 export type BackupImport = {
   token?: string;
+  // A password-protected backup: nothing is known about it until it is opened.
+  locked?: boolean;
   bundle?: BackupBundle;
   sections: BackupSection[];
   counts: BackupCounts;
@@ -53,6 +55,8 @@ export type BackupImport = {
 export type BackupOptions = {
   sections: BackupSection[];
   includeAudio: boolean;
+  // Web only: protect the downloaded ZIP with a password (at least 8 characters).
+  password?: string;
 };
 export type RestoreOptions = { sections: BackupSection[]; mode: RestoreMode };
 export const emptyCounts = (): Record<BackupSection, number> => ({

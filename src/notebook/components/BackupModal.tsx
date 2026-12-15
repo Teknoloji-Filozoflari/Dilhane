@@ -18,7 +18,7 @@ import {
 import type { Notebook } from "../../model";
 import type { BackupController } from "../hooks/useBackup";
 import { styles, colors } from "../styles";
-import { Button } from "./ui";
+import { Button, PasswordField } from "./ui";
 
 type Props = {
   controller: BackupController;
@@ -74,12 +74,14 @@ export function BackupModal({ controller: c, data, disabled }: Props) {
       <View style={styles.overlay}>
         <View style={styles.modal}>
           <View style={styles.modalHeader}>
-            <Text style={styles.h2}>
+            <Text accessibilityRole="header" style={styles.h2}>
               {c.dialog === "loading"
                 ? "Yedek okunuyor"
-                : restoring
-                  ? "Yedeği geri yükle"
-                  : "Yedeği indir"}
+                : c.dialog === "unlock"
+                  ? "Şifreli yedek"
+                  : restoring
+                    ? "Yedeği geri yükle"
+                    : "Yedeği indir"}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -91,7 +93,50 @@ export function BackupModal({ controller: c, data, disabled }: Props) {
               <Text style={styles.closeText}>×</Text>
             </Pressable>
           </View>
-          {c.dialog === "loading" ? (
+          {c.dialog === "unlock" ? (
+            <>
+              <View style={[styles.modalBody, { paddingTop: 20, gap: 14 }]}>
+                <Text style={styles.muted}>
+                  Bu yedek parolayla korunuyor. Parolayı gir; dosya bu
+                  bilgisayarda açılır ve parola saklanmaz.
+                </Text>
+                <PasswordField
+                  label="Yedek parolası"
+                  value={c.password}
+                  onChange={c.setPassword}
+                  onSubmit={() => {
+                    void c.unlock();
+                  }}
+                />
+                {!!c.error && (
+                  <Text accessibilityRole="alert" style={styles.errorText}>
+                    {c.error}
+                  </Text>
+                )}
+                {c.working && (
+                  <View style={s.row}>
+                    <ActivityIndicator color={colors.blue} />
+                    <Text accessibilityLiveRegion="polite" style={styles.hint}>
+                      Yedek açılıyor…
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <View style={styles.modalFooter}>
+                <Button secondary disabled={c.working} onPress={c.close}>
+                  Vazgeç
+                </Button>
+                <Button
+                  disabled={c.working || !c.password}
+                  onPress={() => {
+                    void c.unlock();
+                  }}
+                >
+                  {c.working ? "Açılıyor…" : "Yedeği aç"}
+                </Button>
+              </View>
+            </>
+          ) : c.dialog === "loading" ? (
             <View style={s.loading}>
               <ActivityIndicator color={colors.blue} />
               <Text style={styles.hint}>
@@ -154,12 +199,59 @@ export function BackupModal({ controller: c, data, disabled }: Props) {
                     </View>
                   </Pressable>
                 )}
+                {!restoring && Platform.OS === "web" && (
+                  <>
+                    <Pressable
+                      accessibilityRole="checkbox"
+                      accessibilityLabel="Parola ile şifrele"
+                      aria-checked={c.encrypt}
+                      accessibilityState={{ checked: c.encrypt }}
+                      disabled={c.working}
+                      onPress={() => c.setEncrypt(!c.encrypt)}
+                      style={[s.section, c.encrypt && s.selected]}
+                    >
+                      <Text
+                        style={[s.check, c.encrypt && { color: colors.blue }]}
+                      >
+                        {c.encrypt ? "☑" : "☐"}
+                      </Text>
+                      <View style={{ flex: 1 }}>
+                        <Text style={s.label}>Parola ile şifrele</Text>
+                        <Text style={styles.hint}>
+                          Yedek AES-256 ile şifrelenir; parolasız açılamaz.
+                          Bulut klasörü veya harici diskte saklayacaksan
+                          önerilir.
+                        </Text>
+                      </View>
+                    </Pressable>
+                    {c.encrypt && (
+                      <View style={{ gap: 10 }}>
+                        <PasswordField
+                          label="Parola (en az 8 karakter)"
+                          value={c.password}
+                          onChange={c.setPassword}
+                        />
+                        <PasswordField
+                          label="Parolayı tekrar yaz"
+                          value={c.confirmation}
+                          onChange={c.setConfirmation}
+                        />
+                        <Text style={s.warning}>
+                          Parola saklanmaz ve kurtarılamaz. Kaybedersen bu
+                          yedeği kimse açamaz.
+                        </Text>
+                      </View>
+                    )}
+                  </>
+                )}
                 {!restoring && (
                   <Text style={styles.hint}>
                     Hikâye notları ve ses zamanlamaları hikâyelerle; sınav
                     oturumları ve sonuçları sınavlarla birlikte yedeklenir.{" "}
                     {Platform.OS === "web"
-                      ? "ZIP dosyası indirilecek."
+                      ? c.encrypt
+                        ? "Şifreli .zip.enc dosyası indirilecek."
+                        : "ZIP dosyası indirilecek."
                       : "JSON dosyası paylaşılacak."}
                   </Text>
                 )}

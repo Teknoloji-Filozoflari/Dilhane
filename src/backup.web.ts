@@ -43,6 +43,7 @@ export async function chooseBackup(): Promise<BackupImport | null> {
       "application/x-zip-compressed",
       "application/json",
       "text/plain",
+      "application/octet-stream",
     ],
     multiple: false,
   });
@@ -62,6 +63,12 @@ export async function chooseBackup(): Promise<BackupImport | null> {
   const source = await response.json();
   if (!response.ok) throw Error(source.error ?? "Yedek okunamadı.");
   return source;
+}
+export async function unlockBackup(
+  source: BackupImport,
+  password: string,
+): Promise<BackupImport> {
+  return api("unlock", { token: source.token, password });
 }
 export async function previewRestore(
   source: BackupImport,

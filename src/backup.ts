@@ -53,6 +53,12 @@ export async function chooseBackup(): Promise<BackupImport | null> {
     warnings: [],
   };
 }
+export async function unlockBackup(
+  _source: BackupImport,
+  _password: string,
+): Promise<BackupImport> {
+  throw Error("Şifreli yedekler yalnız bilgisayardaki sürümde açılır.");
+}
 export async function previewRestore(
   source: BackupImport,
   options: RestoreOptions,

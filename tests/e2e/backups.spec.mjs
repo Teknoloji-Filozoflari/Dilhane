@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, writeFile, rm, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createWriteStream } from "node:fs";
@@ -9,6 +9,10 @@ import {
   writeBackupArchive,
   readBackupArchive,
 } from "../../scripts/backup-archive.mjs";
+import {
+  decryptBackupFile,
+  isEncryptedBackup,
+} from "../../scripts/backup-crypto.mjs";
 import { makeBackup, emptyNotebook } from "../../src/backup-core.ts";
 import { notebookFixture } from "./fixture.mjs";
 
@@ -278,4 +282,74 @@ test("canceling a preview and a stale-revision restore cannot change current rec
   expect((await snapshot(request)).data.stories[0].title).toBe(
     "A quiet morning",
   );
+});
+
+test("a password-protected backup downloads encrypted and restores only with the right password", async ({
+  page,
+  request,
+}) => {
+  const directory = await mkdtemp(join(tmpdir(), "e2e-encrypted-backup-"));
+  try {
+    const data = notebookFixture();
+    data.words = [card()];
+    await seed(request, data);
+    await page.reload();
+    await page.getByRole("button", { name: /Yedeği indir/ }).click();
+    await page
+      .getByRole("checkbox", { name: "Parola ile şifrele", exact: true })
+      .click();
+    const create = page.getByRole("button", {
+      name: "Yedeği oluştur ve indir",
+      exact: true,
+    });
+    await page.getByLabel("Parola (en az 8 karakter)").fill("short");
+    await page.getByLabel("Parolayı tekrar yaz").fill("short");
+    await create.click();
+    await expect(page.getByRole("alert")).toContainText("en az 8");
+    await page.getByLabel("Parola (en az 8 karakter)").fill("correct horse");
+    await page.getByLabel("Parolayı tekrar yaz").fill("correct hors");
+    await create.click();
+    await expect(page.getByRole("alert")).toContainText("eşleşmiyor");
+    await page.getByLabel("Parolayı tekrar yaz").fill("correct horse");
+    const pending = page.waitForEvent("download");
+    await create.click();
+    const downloaded = await pending;
+    expect(downloaded.suggestedFilename()).toMatch(/\.zip\.enc$/);
+    const encrypted = join(directory, "backup.zip.enc");
+    await downloaded.saveAs(encrypted);
+    expect(await isEncryptedBackup(encrypted)).toBe(true);
+    expect((await readFile(encrypted)).includes("quiet")).toBe(false);
+    const plain = join(directory, "backup.zip");
+    await decryptBackupFile(encrypted, plain, "correct horse");
+    const opened = await readBackupArchive(plain, join(directory, "out"));
+    expect(opened.bundle.data.words[0]).toMatchObject(card());
+
+    const empty = notebookFixture();
+    await seed(request, empty);
+    await page.reload();
+    await upload(page, encrypted);
+    await expect(
+      page.getByRole("heading", { name: "Şifreli yedek" }),
+    ).toBeVisible();
+    const unlock = page.getByRole("button", { name: "Yedeği aç", exact: true });
+    await expect(unlock).toBeDisabled();
+    await page.getByLabel("Yedek parolası").fill("wrong password");
+    await unlock.click();
+    await expect(page.getByRole("alert")).toContainText("Parola yanlış");
+    expect((await snapshot(request)).data.words).toHaveLength(0);
+    await page.getByLabel("Yedek parolası").fill("correct horse");
+    await unlock.click();
+    await expect(
+      page.getByRole("heading", { name: "Yedeği geri yükle" }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Yedeği yükle", exact: true })
+      .click();
+    await expect
+      .poll(async () => (await snapshot(request)).data.words.length)
+      .toBe(1);
+    expect((await snapshot(request)).data.words[0]).toMatchObject(card());
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
