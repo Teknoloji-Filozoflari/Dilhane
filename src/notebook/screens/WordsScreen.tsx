@@ -12,6 +12,7 @@ import { MemorizationScreen } from "./MemorizationScreen";
 import { enrollMemorization, recordWordReview } from "../services/repetition";
 import { WordPracticeScreen } from "./WordPracticeScreen";
 import { useState } from "react";
+import { WordPackModal } from "../components/WordPackModal";
 import { WordTransferModal } from "../components/WordTransferModal";
 type Props = {
   wordReview: StudyView["wordReview"];
@@ -47,8 +48,17 @@ export function WordsScreen({
 }: Props) {
   const { wordSection, setWordSection } = wordReview;
   const [transfer, setTransfer] = useState(false);
+  const [packs, setPacks] = useState(false);
   return (
     <>
+      {packs && (
+        <WordPackModal
+          data={data}
+          persist={persist}
+          disabled={busy || !!storageError}
+          onClose={() => setPacks(false)}
+        />
+      )}
       {transfer && (
         <WordTransferModal
           data={data}
@@ -194,6 +204,14 @@ export function WordsScreen({
                 maxWidth: "100%",
               }}
             >
+              <Button
+                small
+                secondary
+                disabled={busy || !!storageError}
+                onPress={() => setPacks(true)}
+              >
+                Hazır kelime paketleri
+              </Button>
               <Button
                 small
                 secondary

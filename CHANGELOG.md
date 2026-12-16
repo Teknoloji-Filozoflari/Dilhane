@@ -85,6 +85,13 @@ içinde ayrıca tutulur.
   yavaş) okunur, duyduğun yazılır; sözcük sözcük doğru / yazımı yakın / yanlış /
   eksik olarak işaretlenir. Karar hedef kelimeye bağlıdır; yanlışta yalnızca
   “sonraki kart” sunulur. Ses kaydı veya dış servis kullanılmaz.
+- **Hazır kelime paketleri** (Kelimelerim → Hazır kelime paketleri): altı çevrimdışı
+  paket (günlük hayat A1, seyahat A2, iş hayatı B1, öbek fiiller B1, fikir ve
+  tartışma B2, deyimler B2; her biri 40 kelime). İçerik bu proje için yazıldı,
+  dışarıdan liste alınmadı. Paket önizlenir; yalnızca defterinde olmayan
+  kelimeler etiketli ve seviyeli yeni kart olarak eklenir. Mevcut kartlar (türü
+  henüz boş olanlar dahil) hiç değişmez; her örnek cümlede kelimenin kendisi
+  geçtiği için kartlar boşluk doldurma ve dikte modlarında hemen kullanılabilir.
 
 ### Değişti
 

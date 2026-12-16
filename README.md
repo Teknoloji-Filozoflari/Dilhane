@@ -113,6 +113,7 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 | **Gramer**          | Tense, Modality ve kişisel başlıklarda not tut; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap.                                 |
 | **Sınavlar**        | Test hazırla, çalışma/deneme modunu kullan, yarım oturuma devam et; yanlışlarını yeniden çöz ve haftalık karma mini sınav yap.                     |
 | **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; son 14 günün doğru/yanlış grafiğini, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör; sık unuttuğun kelimelerle tekrar tarihlerini değiştirmeyen mini sınav çöz. |
+| **Hazır paketler**  | Altı hazır kelime paketinden (günlük hayat, seyahat, iş hayatı, öbek fiiller, fikir ve tartışma, deyimler) birini önizle, tek tıkla ekle; defterinde olan kelimeler atlanır. |
 | **Aktarım**         | CSV/TSV ya da Anki .apkg dosyasını önizle ve sütunları eşleştir; onayla içe aktar; CSV, TSV, Anki metni veya Anki paketi olarak dışa aktar.                                      |
 
 ### Tek tıkla kelime ve telaffuz
@@ -250,6 +251,7 @@ GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native de
 | [Gramer ve sınav tekrarları](docs/GRAMMAR-EXAM-LEARNING.md) | Yanlışlar, gramer alıştırmaları ve haftalık karma          |
 | [İstatistikler](docs/LEARNING-PROGRESS.md)                  | Gerçek geçmiş, tekilleştirme ve ölçüm sınırları            |
 | [Kelime aktarımı](docs/WORD-TRANSFER.md)                    | CSV/TSV, eşleştirme, yinelenenler ve Anki metni            |
+| [Hazır kelime paketleri](docs/WORD-PACKS.md)                | Paket içeriği, ekleme kuralları ve yeni paket hazırlama    |
 | [Arayüz](docs/UI-POLISH.md)                                 | Mevcut tema korunarak yapılan iyileştirmeler               |
 
 ## Lisans ve katkı

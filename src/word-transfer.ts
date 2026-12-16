@@ -40,6 +40,10 @@ export type TransferOptions = {
   header: boolean;
   duplicates: "skip" | "fill";
   tags: "auto" | "anki";
+  // A card whose word type is still empty counts as the same word whatever
+  // type the row names. Built-in packs use this so they never add a second
+  // copy of a card the learner has not typed yet.
+  matchUntyped?: boolean;
 };
 export type TransferRow = {
   row: number;
@@ -157,7 +161,9 @@ export function planWordImport(
         group = lookup.get(key) ?? [];
       const candidates = group.filter(
         (w) =>
-          !record.type || typeIdentity(w.type) === typeIdentity(record.type),
+          !record.type ||
+          typeIdentity(w.type) === typeIdentity(record.type) ||
+          (options.matchUntyped === true && !w.type.trim()),
       );
       if (candidates.length > 1) {
         rows.push({
