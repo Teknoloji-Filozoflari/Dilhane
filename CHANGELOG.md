@@ -92,6 +92,11 @@ içinde ayrıca tutulur.
   kelimeler etiketli ve seviyeli yeni kart olarak eklenir. Mevcut kartlar (türü
   henüz boş olanlar dahil) hiç değişmez; her örnek cümlede kelimenin kendisi
   geçtiği için kartlar boşluk doldurma ve dikte modlarında hemen kullanılabilir.
+- **Gramer → Konu anlatımları**: koşul cümleleri, edilgen çatı, dolaylı anlatım,
+  edatlar ve tanımlıklar için salt okunur, çevrimdışı Türkçe anlatımlar
+  (kalıplar, örnekler ve çevirileri, sık yapılan hatalar). **Notuma ekle**, kısa
+  bir özeti normal gramer notu düzenleyicisinde açar; kaydedersen kendi notun
+  olur. Anlatımların kendisi deftere kaydedilmez ve veri modeli değişmez.
 
 ### Değişti
 

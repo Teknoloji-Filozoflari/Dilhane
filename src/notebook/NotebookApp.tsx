@@ -49,7 +49,7 @@ import { StoriesScreen } from "./screens/StoriesScreen";
 import { WordsScreen } from "./screens/WordsScreen";
 import { DailyStudyScreen } from "./screens/DailyStudyScreen";
 import { colors, styles } from "./styles";
-import { type Page } from "./types";
+import { type GrammarSection, type Page } from "./types";
 export function NotebookApp() {
   const { wordReview, readerSettings, noteFilters } = useStudyView();
   const { width } = useWindowDimensions();
@@ -71,9 +71,7 @@ export function NotebookApp() {
   const [storyId, setStoryId] = useState<string | null>(null);
   const [storyBrowser, setStoryBrowser] =
     useState<BrowserState>(initialBrowserState);
-  const [grammarSection, setGrammarSection] = useState<
-    "notes" | "tenses" | "modality"
-  >("notes");
+  const [grammarSection, setGrammarSection] = useState<GrammarSection>("notes");
   const [grammarTopicId, setGrammarTopicId] = useState("");
   const [examTopicId, setExamTopicId] = useState("osym");
   const [examsExpanded, setExamsExpanded] = useState(false);
@@ -219,6 +217,12 @@ export function NotebookApp() {
     setGrammarExpanded(true);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }
+  function goToLessons() {
+    setPage("grammar");
+    setGrammarSection("lessons");
+    setGrammarExpanded(true);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }
   function addTenseNote(tense: TenseName) {
     openEditor("grammar", undefined, { tense });
   }
@@ -298,6 +302,7 @@ export function NotebookApp() {
           go={go}
           goToTenses={goToTenses}
           goToModality={goToModality}
+          goToLessons={goToLessons}
           storageError={storageError}
           busy={busy}
           backup={backupController.backup}
@@ -533,6 +538,7 @@ export function NotebookApp() {
               disabled={busy || !!storageError}
               goToTenses={goToTenses}
               goToModality={goToModality}
+              goToLessons={goToLessons}
               deleteGuideTopic={deleteGuideTopic}
               restoreGuideTopic={restoreGuideTitle}
               addTenseNote={addTenseNote}

@@ -1,5 +1,6 @@
 import type { Notebook, StoryNoteCategory } from "../model";
 export type Page = "today" | "stories" | "words" | "grammar" | "exams";
+export type GrammarSection = "notes" | "tenses" | "modality" | "lessons";
 export type Editor = {
   kind: "stories" | "words" | "grammar" | "storyNotes";
   id?: string;
