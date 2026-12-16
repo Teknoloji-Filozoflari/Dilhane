@@ -109,7 +109,7 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 | **Hikâyeler**       | PDF, TXT veya Markdown ekle; seviyeye göre ara/filtrele; okundu işaretle; kayıtlı ses ve cümle zamanlamalarıyla çalış.                             |
 | **Kelimelerim**     | Hikâyeden kelime ve ifade kaydet; çoklu anlam, özgün kaynak cümle, kendi örneklerin, etiket ve fiil çekimlerini aynı kartta tut.                   |
 | **Ezber**           | Seçtiğin kelimeleri ilk öğrenme tarihine bağlı **1, 3, 7, 14, 30 ve 60. günlerde** tekrar et.                                                      |
-| **Kelime testleri** | Klasik kart, İngilizce→Türkçe, Türkçe→İngilizce, yazılı cevap ve cümleden boşluk doldurma modlarıyla çalış.                                        |
+| **Kelime testleri** | Klasik kart, İngilizce→Türkçe, Türkçe→İngilizce, yazılı cevap, cümleden boşluk doldurma ve dikte (dinle ve yaz) modlarıyla çalış.                  |
 | **Gramer**          | Tense, Modality ve kişisel başlıklarda not tut; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap.                                 |
 | **Sınavlar**        | Test hazırla, çalışma/deneme modunu kullan, yarım oturuma devam et; yanlışlarını yeniden çöz ve haftalık karma mini sınav yap.                     |
 | **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; son 14 günün doğru/yanlış grafiğini, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör; sık unuttuğun kelimelerle tekrar tarihlerini değiştirmeyen mini sınav çöz. |

@@ -15,12 +15,12 @@ function englishVoice() {
     voices.find((voice) => voice.lang?.startsWith("en"))
   );
 }
-export function speak(text: string) {
+export function speak(text: string, rate = 0.9) {
   const value = text.trim();
   if (!value || !speechAvailable()) return;
   const utterance = new SpeechSynthesisUtterance(value);
   utterance.lang = "en-US";
-  utterance.rate = 0.9;
+  utterance.rate = rate;
   const voice = englishVoice();
   if (voice) utterance.voice = voice;
   window.speechSynthesis.cancel();

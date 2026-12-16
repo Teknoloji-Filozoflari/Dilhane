@@ -81,6 +81,10 @@ içinde ayrıca tutulur.
   Sabit tohumlu sentetik öğrenciyle sınanır.
 - `tests/helpers/fsrs-learner.mjs`: sabit tohumlu sentetik öğrenci (birim ve
   tarayıcı testlerinde ortak).
+- Kelime testlerinde **Dikte** modu: kayıtlı cümle cihazın sesiyle (normal ve
+  yavaş) okunur, duyduğun yazılır; sözcük sözcük doğru / yazımı yakın / yanlış /
+  eksik olarak işaretlenir. Karar hedef kelimeye bağlıdır; yanlışta yalnızca
+  “sonraki kart” sunulur. Ses kaydı veya dış servis kullanılmaz.
 
 ### Değişti
 

@@ -1,8 +1,8 @@
 # Aktif hatırlama ve kelime testleri
 
 **Kelimelerim → Kelime testleri** mevcut kartları kullanır. Klasik kart,
-İngilizceden Türkçeye, Türkçeden İngilizceye, yazılı cevap ve boşluk doldurma
-modları vardır. Yazılı cevapta iki yön de seçilebilir.
+İngilizceden Türkçeye, Türkçeden İngilizceye, yazılı cevap, boşluk doldurma ve
+dikte modları vardır. Yazılı cevapta iki yön de seçilebilir.
 
 Klasik ve yönlü kartlarda kullanıcı cevabı görmeden hatırlamaya çalışır ve kartı
 açınca kendisini değerlendirir. Yazılı ve boşluk doldurma modlarında önce cevap
@@ -31,6 +31,35 @@ Aynı arka yüz eski Tekrar et ekranında da kullanılır.
   sınırlarıyla aranır, tüm geçişleri gizlenir. Cümlenin çekimli bir biçimini tahmin
   eden yeni içerik üretilmez. Uygun cümlesi olmayan kartlar bu modda gösterilmez.
   Burada hedefin yerine başka bir eş anlamlı yazmak otomatik kabul edilmez.
+
+## Dikte (dinle ve yaz)
+
+Dikte, kelimeyi kayıtlı bir cümlenin içinde **duyarak** tanımayı çalıştırır.
+Boşluk doldurmadaki cümleler kullanılır (kelimenin kendi örneği, hikâyeden
+kaydedilen veya kişisel bağlamlar); cümlesi olmayan kartlar bu modda gösterilmez.
+Cihazın konuşma sentezi yoksa mod boş durumla uyarır, sesli içerik üretilmez.
+
+- **▶ Cümleyi dinle** cümleyi normal hızda, **Yavaş dinle** daha yavaş okur.
+  Cümle, cevap kontrol edilene kadar ekranda gösterilmez; kaç kez dinlendiği
+  sayılır ve yalnızca bilgi olarak gösterilir.
+- Duyduğunu yazıp **Cevabı kontrol et**e basarsın. Büyük/küçük harf ve noktalama
+  değerlendirilmez; `3` ile `three` aynı sayılır, `’` ve `'` aynıdır.
+- Cevap, kayıtlı cümleyle sözcük sözcük hizalanır (Needleman–Wunsch). Her sözcük
+  doğru, yazımı yakın (bir iki harflik hata), yanlış veya yazılmadı olarak
+  işaretlenir; fazladan yazılanlar ayrıca listelenir. Doğruluk yüzdesi bilgi
+  içindir ve tek başına kayıt oluşturmaz.
+- Karar yalnızca **hedef kelimeye** bağlıdır: hedef doğru yazıldıysa ve cümlenin en
+  az %80’i doğruysa “doğru”, hedef yaklaşık yazıldıysa veya cümlede eksikler
+  varsa “belirsiz” (üç düğmeyle kendin değerlendirirsin), hedef yanlışsa
+  “yanlış” sayılır. Yanlış cevapta “hatırladım” seçeneği sunulmaz.
+- Sonuç kaydı boşluk doldurmayla aynı yoldan geçer; ezber adımı veya Tekrar et
+  motoru aşağıdaki kurallara göre bir kez ilerler.
+
+Ses kaydı kullanılmaz: uygulamada hikâye sesi ile cümle zamanlaması üreten bir
+akış olmadığı için okuma cihazın kendi sesiyle yapılır. Hiçbir ses veya yazı
+dışarı gönderilmez. Değerlendirme `src/dictation.ts`, kart
+`src/notebook/components/DictationCard.tsx` içindedir; testler
+`tests/dictation.test.mjs` ve `tests/e2e/dictation.spec.mjs` dosyalarındadır.
 
 ## Tekrar kaydı
 
