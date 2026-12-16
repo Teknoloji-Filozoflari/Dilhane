@@ -5,13 +5,31 @@ import {
   isCalendarDay,
   memorizationDue,
 } from "./memorization.ts";
-import { isDue } from "./review.ts";
+import { reviewQueue } from "./review-queue.ts";
 import { learningWrongGroups, grammarCards, grammarDue } from "./learning.ts";
+import { checkRetention, checkWeights } from "./fsrs.ts";
 
 export const DEFAULT_NEW_WORD_GOAL = 5;
+export const MAX_DAILY_REVIEW_LIMIT = 1000;
+// What fitting the scheduler to a person's own answers found, kept so the
+// screen can say when it was done and how much better the fit is.
+export type FsrsFit = {
+  day: string;
+  reviews: number;
+  cards: number;
+  before: number;
+  after: number;
+};
 export type StudyPreferences = {
   dailyNewWordGoal: number;
   weeklyReviewGoal?: number;
+  // 0.70–0.97; the scheduler's default is 0.90.
+  desiredRetention?: number;
+  // Most scheduled words shown per day; no limit when absent.
+  dailyReviewLimit?: number;
+  // A personal FSRS weight set, when one was fitted and accepted.
+  fsrsWeights?: number[];
+  fsrsFit?: FsrsFit;
 };
 export type StudyActivity = {
   startedOn?: string;
@@ -38,11 +56,78 @@ export function validateStudyPreferences(value: unknown): StudyPreferences {
     throw Error(
       "Haftalık başarılı tekrar hedefi 0–1000 arasında tam sayı olmalı.",
     );
+  if (row.desiredRetention !== undefined) checkRetention(row.desiredRetention);
+  if (
+    row.dailyReviewLimit !== undefined &&
+    (!Number.isInteger(row.dailyReviewLimit) ||
+      row.dailyReviewLimit < 1 ||
+      row.dailyReviewLimit > MAX_DAILY_REVIEW_LIMIT)
+  )
+    throw Error(
+      `Günlük tekrar sınırı 1–${MAX_DAILY_REVIEW_LIMIT} arasında tam sayı olmalı.`,
+    );
+  const weights =
+    row.fsrsWeights !== undefined ? checkWeights(row.fsrsWeights) : undefined;
+  const fit = row.fsrsFit !== undefined ? checkFit(row.fsrsFit) : undefined;
   return {
     dailyNewWordGoal: row.dailyNewWordGoal,
     ...(row.weeklyReviewGoal !== undefined
       ? { weeklyReviewGoal: row.weeklyReviewGoal }
       : {}),
+    ...(row.desiredRetention !== undefined
+      ? { desiredRetention: row.desiredRetention }
+      : {}),
+    ...(row.dailyReviewLimit !== undefined
+      ? { dailyReviewLimit: row.dailyReviewLimit }
+      : {}),
+    ...(weights ? { fsrsWeights: weights } : {}),
+    ...(fit ? { fsrsFit: fit } : {}),
+  };
+}
+// Changes some preferences and drops the ones set to null; the rest stay as
+// they were. A notebook that never saved any starts from the default goal.
+export function updateStudyPreferences(
+  current: StudyPreferences | undefined,
+  patch: { [K in keyof StudyPreferences]?: StudyPreferences[K] | null },
+): StudyPreferences {
+  const next: Record<string, unknown> = {
+    dailyNewWordGoal: DEFAULT_NEW_WORD_GOAL,
+    ...current,
+  };
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === null) delete next[key];
+    else if (value !== undefined) next[key] = value;
+  }
+  return validateStudyPreferences(next);
+}
+function checkFit(value: unknown): FsrsFit {
+  const row = value as FsrsFit;
+  const loss = (number: unknown) =>
+    typeof number === "number" &&
+    Number.isFinite(number) &&
+    number >= 0 &&
+    number <= 20;
+  const count = (number: unknown) =>
+    Number.isInteger(number) &&
+    (number as number) >= 0 &&
+    (number as number) <= 10_000_000;
+  if (
+    !row ||
+    typeof row !== "object" ||
+    Array.isArray(row) ||
+    !isCalendarDay(row.day) ||
+    !count(row.reviews) ||
+    !count(row.cards) ||
+    !loss(row.before) ||
+    !loss(row.after)
+  )
+    throw Error("FSRS uyum bilgisi geçersiz.");
+  return {
+    day: row.day,
+    reviews: row.reviews,
+    cards: row.cards,
+    before: row.before,
+    after: row.after,
   };
 }
 export function validateStudyActivity(value: unknown): StudyActivity {
@@ -124,7 +209,12 @@ export function dailyStudy(data: Notebook, now = Date.now()) {
       memorizationDue(word.memorization, today),
   );
   // Unanswered cards have no scheduled legacy review yet: they are new words.
-  const reviewDue = words.filter((word) => word.review && isDue(word, now));
+  const queue = reviewQueue(
+    words.filter((word) => word.review),
+    now,
+    data.studyPreferences?.dailyReviewLimit ?? null,
+  );
+  const reviewDue = queue.cards;
   const pendingIds = new Set(
     [...memoryDue, ...reviewDue].map((word) => word.id),
   );
@@ -155,6 +245,11 @@ export function dailyStudy(data: Notebook, now = Date.now()) {
     completed: completed.length,
     memoryDue: memoryDue.length,
     reviewDue: reviewDue.length,
+    // Due words the daily limit leaves for the next days, and how far behind
+    // the schedule is.
+    reviewWaiting: queue.waiting,
+    reviewLimit: queue.limit,
+    backlog: { overdue: queue.overdue, oldestDays: queue.oldestDays },
     learned: learned.length,
     remainingNew,
     availableNew: available.length,

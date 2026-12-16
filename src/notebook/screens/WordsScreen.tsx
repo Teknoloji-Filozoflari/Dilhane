@@ -150,6 +150,7 @@ export function WordsScreen({
               ? data.words.filter((word) => !!word.review)
               : data.words
           }
+          limit={data.studyPreferences?.dailyReviewLimit ?? null}
           disabled={busy || !!storageError}
           onReview={(wordId, result, expected) =>
             persist((current) =>

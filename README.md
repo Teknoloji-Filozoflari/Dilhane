@@ -134,6 +134,13 @@ Sol menüdeki **Tema** bağlantısı Sistem, Açık ve Koyu arasında geçiş ya
 
 Gecikmiş ezber tekrarlarında gerçek cevap günü saklanır; ilk öğrenme gününe bağlı takvim kaymaz ve günde bir adım tamamlanır. Ezber dışındaki **Tekrar et** alanı FSRS aralıklı tekrar algoritmasını kullanır: her kelimenin ne kadar zor olduğunu ve ne kadar sağlam hatırlandığını cevaplarından öğrenir, kartı unutmak üzereyken tekrar sorar. FSRS öncesinden kalan kartlar bir kez sıfırdan başlar: hepsi tekrar sırasına girer ve ilk cevaptan itibaren yeniden planlanır. **Bugün** sayfasındaki **Çalışma serisi** art arda kelime çalıştığın günleri sayar.
 
+**Bugün → Tekrar ayarların** ile tekrarı kendine göre ayarlarsın:
+
+- **Hedef hatırlama oranı** (%80–%95, önerilen %90): yüksek oran daha sık, düşük oran daha seyrek tekrar demektir.
+- **Günlük tekrar sınırı**: zamanı gelen kelime çoksa en çok unutulanlar önce gelir, kalanlar sonraki günleri bekler; yeni kelime hedefinden ayrıdır.
+- **Geride kaldım**: bir günden fazla gecikmiş kelime sayısı 10'a ulaşınca çıkar. Yığılmayı günde 10/20/30/50 kelimeyle günlere yayar; kelimelerin hafıza bilgisi değişmez, yalnız tekrar günleri ileri alınır.
+- **Parametreleri cevaplarına göre uyarla**: yeterli geçmişin (en az 300 tekrar ve 50 kelime) olunca zamanlayıcının sayılarını kendi cevaplarına göre bu cihazda ayarlar. Kelimelerin beşte biri hesaptan ayrı tutulur; yeni sayılar yalnızca bu kelimelerde belirgin biçimde daha iyi tahmin ediyorsa önerilir. **Varsayılana dön** ile geri alınır.
+
 Hikâyeden kaydedilen ifadenin özgün cümlesi korunur. Aynı ifade farklı hikâyelerde geçtiğinde kaynaklar birlikte saklanır. Phrasal verbs, collocations, farklı anlamlara ait örnekler ve kişisel cümleler desteklenir.
 
 ![Gramer başlıkları ve kişisel notlar](docs/images/grammar.png)

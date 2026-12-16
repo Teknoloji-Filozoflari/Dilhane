@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { ExamAttempt } from "../../exams";
 import type { Grammar, Notebook, Story, Word } from "../../model";
+import { CatchUpPanel } from "../components/CatchUpPanel";
 import { ProgressPanel } from "../components/ProgressPanel";
+import { ReviewSettingsPanel } from "../components/ReviewSettingsPanel";
 import { dailyStudy, validateStudyPreferences } from "../../daily-study";
 import { theme } from "../../theme";
 import { StudyHeader } from "../../StudyHeader";
@@ -214,11 +216,24 @@ export function DailyStudyScreen(props: Props) {
             onPress={props.onReview}
           >{`Tekrar et alanını aç · ${plan.reviewDue}`}</Button>
         </View>
+        {plan.reviewWaiting > 0 && (
+          <Text style={s.hint}>
+            {`Günlük tekrar sınırın (${plan.reviewLimit}) nedeniyle ${plan.reviewWaiting} kelime sonraki günleri bekliyor; en çok unutulanlar önce gelir.`}
+          </Text>
+        )}
         <Text style={s.hint}>
           Süre tahmini: her tekrar adımı için 30 sn, yeni kelime için 90 sn.
           Gramer ve okuma bu tahmine dahil değildir.
         </Text>
       </View>
+      <CatchUpPanel
+        data={props.data}
+        now={now}
+        overdue={plan.backlog.overdue}
+        oldestDays={plan.backlog.oldestDays}
+        disabled={props.disabled}
+        persist={props.persist}
+      />
       <View style={s.panel}>
         <Text style={s.title}>Yeni kelime hedefin</Text>
         <Text style={s.hint}>
@@ -273,6 +288,12 @@ export function DailyStudyScreen(props: Props) {
           </Text>
         )}
       </View>
+      <ReviewSettingsPanel
+        data={props.data}
+        now={now}
+        disabled={props.disabled}
+        persist={props.persist}
+      />
       <View style={s.grid}>
         <View style={s.section}>
           <Text style={s.title}>Gramerden bir konu</Text>

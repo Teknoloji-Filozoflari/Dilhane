@@ -6,7 +6,7 @@ import {
   learnMemorization,
   type Memorization,
 } from "../../memorization.ts";
-import { isDue, reviewWord } from "../../review.ts";
+import { isDue, reviewWord, schedulerSettings } from "../../review.ts";
 import { firstLearnedDay } from "../../daily-study.ts";
 import { appendWordAnswer } from "../../word-history.ts";
 
@@ -106,7 +106,12 @@ export function recordWordReview(
     return appendWordAnswer(
       word,
       {
-        ...reviewWord(word, result, now),
+        ...reviewWord(
+          word,
+          result,
+          now,
+          schedulerSettings(data.studyPreferences),
+        ),
         studyActivity: {
           ...activity,
           ...(startedOn ? { startedOn } : {}),

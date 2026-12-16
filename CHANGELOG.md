@@ -66,6 +66,29 @@ içinde ayrıca tutulur.
   dosyasından verilebilir (varsayılan yalnızca `127.0.0.1`). Docker imajında
   otomatik yedek klasörü `/app/data/auto-backups` ile sınırlıdır; Docker
   doğrulaması bu yolu da dener.
+- **Bugün → Tekrar ayarların**: hedef hatırlama oranı (%70–%97, varsayılan %90;
+  FSRS aralıklarını buna göre ölçekler), günlük tekrar sınırı (1–1000; en çok
+  unutulan kartlar önce gelir, kalanlar bekler, tekrar ekranında "10 tekrar
+  daha çalış" ile aşılabilir) ve kişisel FSRS parametreleri.
+- **Geride kaldım**: bir günden fazla gecikmiş 10 ve üzeri kelimede, birikimi
+  günde 10/20/30/50 kelimeyle sonraki günlere yayar. Yalnızca tekrar günü
+  ileri alınır; hafıza bilgisi ve son cevap anı korunur, günlük sınır aynı
+  kayıtla ayarlanır.
+- FSRS parametre eniyileme (`src/fsrs-optimizer.ts`): cevap geçmişinden 17
+  ağırlığı cihazda ayarlar (varsayılana çekimli, kartların beşte biri ayrı
+  tutulur); yeni ağırlıklar yalnızca ayrı tutulan kartlarda belirgin biçimde
+  daha iyi tahmin ediyorsa önerilir. En az 300 tekrar ve 50 kelime gerekir.
+  Sabit tohumlu sentetik öğrenciyle sınanır.
+- `tests/helpers/fsrs-learner.mjs`: sabit tohumlu sentetik öğrenci (birim ve
+  tarayıcı testlerinde ortak).
+
+### Değişti
+
+- `Choices` seçim satırı `ui.tsx` içine taşındı (Sistem ve gizlilik ile
+  Tekrar ayarları ortak kullanır).
+- Zamanlayıcı artık `src/review.ts` içindeki `reviewWord(word, sonuç, an,
+  ayarlar)` ile hedef oranı ve kişisel ağırlıkları alır; ayar yoksa önceki
+  davranış ve aralıklar aynıdır.
 
 ### Düzeltildi
 

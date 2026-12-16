@@ -10,7 +10,7 @@ import {
 import { theme } from "../../theme";
 import type { SystemController } from "../hooks/useSystem";
 import { colors, styles } from "../styles";
-import { Button, Field } from "./ui";
+import { Button, Choices, Field } from "./ui";
 
 const when = (time: number) =>
   new Date(time).toLocaleString("tr-TR", {
@@ -67,51 +67,6 @@ function Toggle({
     </Pressable>
   );
 }
-function Choices({
-  label,
-  value,
-  options,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  options: { value: number; label: string }[];
-  disabled: boolean;
-  onChange: (value: number) => void;
-}) {
-  // A value set outside the app still shows up as the selected choice.
-  const all = options.some((item) => item.value === value)
-    ? options
-    : [...options, { value, label: `${value}` }];
-  return (
-    <View style={{ gap: 8 }}>
-      <Text style={styles.label}>{label}</Text>
-      <View accessibilityRole="radiogroup" style={s.row}>
-        {all.map((item) => {
-          const checked = item.value === value;
-          return (
-            <Pressable
-              key={item.value}
-              accessibilityRole="radio"
-              accessibilityLabel={item.label}
-              aria-checked={checked}
-              accessibilityState={{ checked, disabled }}
-              disabled={disabled}
-              onPress={() => onChange(item.value)}
-              style={[s.chip, checked && s.selected]}
-            >
-              <Text style={[s.chipText, checked && { color: colors.blue }]}>
-                {item.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
 export function SystemModal({
   controller: c,
 }: {
@@ -376,15 +331,6 @@ const s = StyleSheet.create({
     gap: 10,
     alignItems: "center",
   },
-  chip: {
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-  },
-  chipText: { fontSize: 14, fontWeight: "600", color: colors.ink },
   status: {
     padding: 14,
     borderRadius: 10,
