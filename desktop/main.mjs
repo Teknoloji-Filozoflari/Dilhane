@@ -3,7 +3,8 @@
 // Node.js, npm or browser. Personal data lives in the user's app-data folder:
 //   Windows: %APPDATA%\English Desk\data
 //   Linux:   ~/.config/English Desk/data
-import { app, BrowserWindow, dialog, Menu, shell } from "electron";
+import { app, BrowserWindow, dialog, Menu, session, shell } from "electron";
+import { randomBytes } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { join } from "node:path";
@@ -20,6 +21,10 @@ let updater;
 // Replaced once the server module is loaded; reads the offline switch the
 // person set in the app (or forced through ENGLISH_DESK_OFFLINE).
 let offlineNow = () => false;
+// The local server only answers requests that carry this per-launch secret, so
+// other programs (or other users) on the same computer cannot read the notebook
+// through the open port. The window gets it as a cookie; nothing is stored.
+let accessToken = "";
 const PROJECT_PAGE = "https://github.com/Teknoloji-Filozoflari/English-Desk";
 
 // Use a fixed port when free, so browser storage (theme choice) stays the same
@@ -51,13 +56,31 @@ async function startServer() {
   );
   const port = await freePort(PREFERRED_PORT);
   const origin = `http://127.0.0.1:${port}`;
-  const { createNotebookServer, readOfflineMode } =
-    await import("../server-bundle/serve.mjs");
+  const {
+    createNotebookServer,
+    readOfflineMode,
+    issueSession,
+    sessionCookieName,
+  } = await import("../server-bundle/serve.mjs");
   offlineNow = () => readOfflineMode({ directory: data });
-  server = createNotebookServer({ directory: data, port, origins: [origin] });
+  accessToken = randomBytes(32).toString("base64url");
+  server = createNotebookServer({
+    directory: data,
+    port,
+    origins: [origin],
+    accessToken,
+  });
   await new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(port, "127.0.0.1", resolve);
+  });
+  await session.defaultSession.cookies.set({
+    url: origin,
+    name: sessionCookieName(port),
+    value: issueSession(accessToken),
+    httpOnly: true,
+    sameSite: "strict",
+    expirationDate: Math.floor(Date.now() / 1000) + 29 * 86400,
   });
   return origin;
 }
@@ -66,7 +89,9 @@ async function startServer() {
 // record counts, with no notebook text and no folder paths.
 async function saveDiagnostics() {
   try {
-    const response = await fetch(origin + "/api/system/diagnostics");
+    const response = await fetch(origin + "/api/system/diagnostics", {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
     if (!response.ok) throw new Error(`Sunucu ${response.status} döndürdü.`);
     const day = new Date().toISOString().slice(0, 10);
     const { canceled, filePath } = await dialog.showSaveDialog(window, {

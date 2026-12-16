@@ -40,6 +40,17 @@ içinde ayrıca tutulur.
   klasör kaydedilmeden önce yazılabilirliği denenir. Sunucu yöneticisi
   `ENGLISH_DESK_BACKUP_ROOT` ile klasörü tek bir dizinle sınırlayabilir.
 - `GET/PUT /api/system/settings` ve `POST /api/system/auto-backup/run`.
+- İsteğe bağlı erişim parolası (`ENGLISH_DESK_ACCESS_TOKEN`, en az 8 karakter):
+  ayarlandığında `/api/health` dışındaki her istek, uygulamanın kendi sayfaları
+  dahil, giriş yapılana kadar reddedilir. Giriş sayfası betiksiz de çalışır;
+  oturum 30 gün geçerli, imzalı, `HttpOnly` ve `SameSite=Strict` bir çerezdir.
+  Hatalı denemeler istemci başına ve genel olarak sınırlanır; betikler
+  `Authorization: Bearer` kullanabilir. Parola ayarlı ama geçersizse sunucu
+  açılmaz; ağdan erişilecek adreste parola yoksa uyarı verir.
+- Masaüstü uygulaması her açılışta rastgele bir gizli anahtar üretir ve
+  pencereye çerez olarak verir; bilgisayardaki diğer programlar açık porttan
+  defteri okuyamaz.
+- Oturum süresi dolarsa sayfa kendiliğinden giriş ekranına döner.
 - Yedek ZIP'i için güvenlik testleri: dizin dışına çıkan ya da sembolik bağlantı
   içeren girdiler, yinelenen adlar, ZIP bombası ve yalan söyleyen boyut
   alanları.

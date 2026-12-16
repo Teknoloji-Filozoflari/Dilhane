@@ -56,6 +56,9 @@ export function createSystemApi({
       access: {
         protected: !!info.accessProtected,
         loopbackOnly: !!info.loopbackOnly,
+        // The desktop app protects itself with a per-launch secret; there is
+        // no password to type and nothing to sign out of.
+        desktop: !!process.versions.electron,
       },
     };
   }

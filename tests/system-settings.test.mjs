@@ -80,7 +80,11 @@ test("settings start with the defaults and describe the server", async () => {
     assert.equal(json.autoBackupStatus.running, false);
     assert.equal(json.autoBackupStatus.lastSuccessAt, null);
     assert.equal(json.autoBackupStatus.nextRunAt, null);
-    assert.deepEqual(json.access, { protected: false, loopbackOnly: true });
+    assert.deepEqual(json.access, {
+      protected: false,
+      loopbackOnly: true,
+      desktop: false,
+    });
     assert.equal(json.backupRoot, "");
   });
 });

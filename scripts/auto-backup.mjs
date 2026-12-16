@@ -70,6 +70,8 @@ export function folderProblem(error) {
 // server administrator's choice) the folder must lie inside it.
 export async function checkBackupFolder(folder, { root = "" } = {}) {
   try {
+    // The administrator's root is created on demand (a fresh volume has none).
+    if (root) await mkdir(root, { recursive: true });
     await mkdir(folder, { recursive: true });
     if (!(await stat(folder)).isDirectory())
       throw Object.assign(new Error("not a folder"), { code: "ENOTDIR" });

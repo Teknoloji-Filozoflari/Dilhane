@@ -45,3 +45,33 @@ test("local tools follow the configured port", async () => {
     "http://127.0.0.1:8095/",
   );
 });
+
+test("local tools send the access token only when one is set", async () => {
+  const { appFetch } = await import("../scripts/server-config.mjs");
+  const real = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url, init) => {
+    seen.push({ url, init });
+    return new Response("{}");
+  };
+  try {
+    await appFetch(
+      "http://127.0.0.1:8081/api/notebook",
+      { headers: { Range: "bytes=0-1" } },
+      {},
+    );
+    await appFetch(
+      "http://127.0.0.1:8081/api/notebook",
+      { method: "PUT", headers: { "Content-Type": "application/json" } },
+      { ENGLISH_DESK_ACCESS_TOKEN: " secret-token " },
+    );
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.deepEqual(seen[0].init, { headers: { Range: "bytes=0-1" } });
+  assert.equal(seen[1].init.method, "PUT");
+  assert.deepEqual(seen[1].init.headers, {
+    "Content-Type": "application/json",
+    Authorization: "Bearer secret-token",
+  });
+});

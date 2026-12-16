@@ -13,12 +13,23 @@ import { createServerLog } from "./diagnostics.mjs";
 import { createSystemApi } from "./system-api.mjs";
 import { createSettingsStore } from "./settings.mjs";
 import { createAutoBackup } from "./auto-backup.mjs";
+import {
+  accessTokenFromEnv,
+  createAccessGate,
+  exposureWarning,
+  isLoopbackOrigin,
+} from "./access-control.mjs";
 import { translationReady, stopTranslation } from "./translator.mjs";
 import { createTranslationInstaller } from "./translation-setup.mjs";
 import { analyzeText } from "./text-level.mjs";
 import { apkgToText, MAX_APKG_BYTES, wordsToApkg } from "./anki-package.mjs";
 
 export { readOfflineMode } from "./settings.mjs";
+export {
+  accessTokenFromEnv,
+  issueSession,
+  sessionCookieName,
+} from "./access-control.mjs";
 
 // Keeps the end of the installer's output so a failure can be diagnosed from the
 // server console without sending local paths to the page.
@@ -44,6 +55,8 @@ export function createNotebookServer({
     allowNetwork: () => !settings.get().offlineMode,
   }),
   backupRoot = process.env.ENGLISH_DESK_BACKUP_ROOT ?? "",
+  // Optional password protection; see access-control.mjs.
+  accessToken = "",
   translationInstaller = createTranslationInstaller({
     onFinished: stopTranslation,
     log: installLog(serverLog),
@@ -52,6 +65,15 @@ export function createNotebookServer({
   let activeLookups = 0;
   const host = new URL(origins[0]).host;
   const allowRequest = createRequestPolicy(origins);
+  const address = new URL(origins[0]);
+  const access = createAccessGate({
+    token: accessToken,
+    port: Number(address.port) || (address.protocol === "https:" ? 443 : 80),
+    secure: address.protocol === "https:",
+    allowRequest,
+  });
+  const exposed = exposureWarning(origins, access.enabled);
+  if (exposed) serverLog.add("warn", exposed);
   const store = createStore(directory);
   const root = fileURLToPath(new URL("../dist/", import.meta.url));
   const instanceId = createHash("sha256")
@@ -76,7 +98,6 @@ export function createNotebookServer({
     settings,
     log: serverLog,
   });
-  const loopbackHosts = new Set(["127.0.0.1", "localhost", "[::1]"]);
   const system = createSystemApi({
     directory,
     store,
@@ -88,10 +109,8 @@ export function createNotebookServer({
     autoBackup,
     backupRoot,
     serverInfo: () => ({
-      loopbackOnly: origins.every((origin) =>
-        loopbackHosts.has(new URL(origin).hostname),
-      ),
-      accessProtected: false,
+      loopbackOnly: origins.every(isLoopbackOrigin),
+      accessProtected: access.enabled,
       offlineMode: settings.get().offlineMode,
     }),
   });
@@ -117,6 +136,8 @@ export function createNotebookServer({
         );
         return;
       }
+      // Everything below needs the access token when one is configured.
+      if (await access.handle(req, res)) return;
       if (await backups.handle(req, res)) return;
       if (await system.handle(req, res)) return;
       if (req.url?.startsWith("/api/story-audio/")) {
@@ -521,8 +542,16 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const config = serverConfig();
+  let config;
+  try {
+    config = { ...serverConfig(), accessToken: accessTokenFromEnv() };
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
   const server = createNotebookServer(config);
+  const warning = exposureWarning(config.origins, !!config.accessToken);
+  if (warning) console.warn("Uyarı: " + warning);
   server.on("error", (error) => {
     console.error(
       error.code === "EADDRINUSE"
@@ -544,6 +573,8 @@ if (
       });
     });
   server.listen(config.port, config.bind, () =>
-    console.log(`English Desk: ${config.origins[0]}`),
+    console.log(
+      `English Desk: ${config.origins[0]}${config.accessToken ? " (parola korumalı)" : ""}`,
+    ),
   );
 }

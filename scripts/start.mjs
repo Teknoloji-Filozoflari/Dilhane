@@ -14,7 +14,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
 const runtime = join(root, ".runtime");
 const digest = (value) => createHash("sha256").update(value).digest("hex");
-import { appAddress } from "./server-config.mjs";
+import { appAddress, appFetch } from "./server-config.mjs";
 const address = appAddress();
 const instanceId = digest(root);
 const env = { ...process.env, EXPO_OFFLINE: "1", EXPO_NO_TELEMETRY: "1" };
@@ -63,7 +63,7 @@ function openBrowser() {
 async function waitForServer() {
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
-      const response = await fetch(address + "api/words/status", {
+      const response = await appFetch(address + "api/words/status", {
         signal: AbortSignal.timeout(1000),
       });
       if (response.ok && (await response.json()).instanceId === instanceId)
@@ -98,9 +98,15 @@ async function main() {
     throw Error("Node.js 24 veya üzeri gerekli: https://nodejs.org");
   // Avoid installing over a running copy of this notebook.
   try {
-    const r = await fetch(address + "api/words/status", {
+    const r = await appFetch(address + "api/words/status", {
       signal: AbortSignal.timeout(1500),
     });
+    if (r.status === 401) {
+      // Something answered but wants a password: this notebook, already open.
+      console.log("Uygulama zaten açık (parola korumalı): " + address);
+      openBrowser();
+      return;
+    }
     if (r.ok) {
       const status = await r.json();
       if (status.instanceId !== instanceId)
