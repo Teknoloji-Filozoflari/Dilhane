@@ -64,7 +64,7 @@ Compose ve doğrudan `docker run` örnekleri farklı adlı veri volume’leri ku
 
 | Volume / dizin                          | İçerik                                                    |
 | --------------------------------------- | --------------------------------------------------------- |
-| `notebook-data` → `/app/data`           | Defter, hikâye sesleri, otomatik yedekler ve önbellekler. |
+| `notebook-data` → `/app/data`           | Defter, hikâye sesleri, otomatik kopyalar ve önbellekler. |
 | `translation-runtime` → `/app/.runtime` | İsteğe bağlı çeviri modeli ve kurulum dosyaları.          |
 | `translation-python` → `/app/.venv`     | İsteğe bağlı çeviri ortamı.                               |
 
@@ -126,7 +126,39 @@ Sağlık kontrolü `/api/health` adresini kullanır. Başlangıç başarılı ol
 - **Ekran açılıyor ama kayıt yapılamıyor:** Compose’un ayarladığı `127.0.0.1` veya `localhost` adresini kullan; farklı Host/Origin kayıt API’si tarafından reddedilir.
 - **Eski kayıtlar görünmüyor:** Kullandığın kurulumun volume’ünü kontrol et veya ZIP yedeğini geri yükle.
 
-Varsayılan port yayını `127.0.0.1` ile bilgisayarına sınırlıdır. Uygulamada hesap/giriş sistemi yoktur; bu kurulum kişisel yerel kullanım içindir.
+Varsayılan port yayını `127.0.0.1` ile bilgisayarına sınırlıdır ve parola istemez; bu, kişisel yerel kullanım içindir.
+
+## Yerel ağdan erişim (isteğe bağlı)
+
+Uygulamayı telefondan veya ağdaki başka bir bilgisayardan açmak için üç ayarı **birlikte** yap. `Docker.env.example` dosyasını `.env` olarak kopyala ve şunları ekle (adresi kendi bilgisayarınınkiyle değiştir):
+
+```dotenv
+# Portu tüm ağ arayüzlerinde (ya da yalnızca bu adreste) yayımla.
+ENGLISH_DESK_BIND=0.0.0.0
+# Tarayıcıda yazacağın adresler; yerel adresleri de listede tut.
+ENGLISH_DESK_PUBLIC_ORIGINS=http://127.0.0.1:8081,http://192.168.1.20:8081
+# En az 8 karakterlik erişim parolası.
+ENGLISH_DESK_ACCESS_TOKEN=uzun-ve-tahmin-edilmesi-zor-bir-parola
+```
+
+Sonra `docker compose up -d --wait` çalıştır ve ağdaki cihazdan `http://192.168.1.20:8081` adresini aç; bir giriş sayfası parolayı ister. Doğrudan `docker run` kullanıyorsan `-p 127.0.0.1:8081:8081` yerine `-p 0.0.0.0:8081:8081` ver ve `-e ENGLISH_DESK_PUBLIC_ORIGINS=... -e ENGLISH_DESK_ACCESS_TOKEN=...` ekle.
+
+**Parola olmadan ağa açma.** Parola yoksa ve ağ adresi tanımlıysa uygulama başlangıçta bunu günlüğe uyarı olarak yazar; ağdaki herkes defterini okuyabilir. Parola ağ trafiğini şifrelemez: yalnızca güvendiğin bir ağda kullan, daha geniş erişim için VPN veya HTTPS sonlandıran bir ters vekil ekle. Ayrıntılar: [SECURITY-AND-DATA.md](SECURITY-AND-DATA.md).
+
+## Klasöre otomatik yedek
+
+Uygulamadaki **Sistem ve gizlilik → Klasöre otomatik yedek**, tam ZIP yedeğini düzenli olarak bir klasöre yazar. Docker imajında bu klasör `/app/data/auto-backups` ile sınırlıdır (`ENGLISH_DESK_BACKUP_ROOT`); uygulamada klasör olarak bu yolu gir.
+
+Varsayılan olarak bu klasör defterle aynı volume'de durur; volume kaybolursa yedekler de gider. Yedekleri başka bir diske almak için ana makinedeki bir klasörü bu yola bağla. Compose için `compose.override.yaml` dosyası oluştur:
+
+```yaml
+services:
+  english-desk:
+    volumes:
+      - /mnt/yedek-diski/english-desk:/app/data/auto-backups
+```
+
+Doğrudan `docker run` için `-v /mnt/yedek-diski/english-desk:/app/data/auto-backups` ekle. Bağlanan klasörün container kullanıcısı (`node`, uid 1000) tarafından yazılabilir olması gerekir: `sudo chown 1000:1000 /mnt/yedek-diski/english-desk`. Yedekler **şifresiz** ZIP dosyalarıdır; önemli yedekleri ayrıca uygulamadan parola ile şifreleyerek indir.
 
 ## Geliştiriciler için doğrulama
 

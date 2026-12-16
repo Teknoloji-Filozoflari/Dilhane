@@ -348,7 +348,99 @@ test("choosing a folder creates it, proves it is writable and honours a root", a
       checkBackupFolder(join(allowed, "link"), { root: allowed }),
       (error) => error.status === 400,
     );
+    await assert.rejects(
+      checkBackupFolder(join(allowed, "link", "deeper"), { root: allowed }),
+      (error) => error.status === 400,
+    );
+    assert.deepEqual(await readdir(fresh), []);
+    // A folder outside the root is refused before anything is created there.
+    const elsewhere = join(root, "elsewhere", "deep");
+    await assert.rejects(
+      checkBackupFolder(elsewhere, { root: allowed }),
+      (error) => error.status === 400 && /yalnızca/.test(error.message),
+    );
+    await assert.rejects(
+      checkBackupFolder(join(allowed, "..", "elsewhere"), { root: allowed }),
+      (error) => error.status === 400,
+    );
+    assert.equal(
+      (await readdir(root)).includes("elsewhere"),
+      false,
+      "nothing is created outside the root",
+    );
+    // A name that merely starts with two dots is an ordinary folder.
+    await checkBackupFolder(join(allowed, "..yedek"), { root: allowed });
+    // The root itself is a valid folder.
+    await checkBackupFolder(allowed, { root: allowed });
   } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("the status never reports another folder's backup or error", async () => {
+  await withBackup(async ({ root, folder, settings, clock, backup }) => {
+    const first = await backup.run();
+    let status = await backup.status();
+    assert.equal(status.lastFile, first.file);
+    assert.ok(status.lastBytes > 0);
+
+    // A new, empty folder starts clean: nothing was backed up there yet.
+    const other = join(root, "baska-klasor");
+    await mkdir(other);
+    await settings.update({ autoBackup: { folder: other } });
+    status = await backup.status();
+    assert.equal(status.lastFile, "");
+    assert.equal(status.lastBytes, 0);
+    assert.equal(status.lastSuccessAt, null);
+    // Nothing is there yet, so the next backup is due now, not in six hours.
+    assert.equal(status.nextRunAt, clock.time);
+    assert.equal(await backup.tick().then((result) => !!result?.file), true);
+    assert.equal((await names(other)).length, 1);
+
+    // An error belongs to the folder it happened in.
+    await rm(folder, { recursive: true });
+    await settings.update({ autoBackup: { folder } });
+    await assert.rejects(() => backup.run(), /bulunamadı|klasör/i);
+    assert.notEqual((await backup.status()).lastError, "");
+    await settings.update({ autoBackup: { folder: other } });
+    assert.equal((await backup.status()).lastError, "");
+  });
+});
+
+test("a scheduled run keeps to the administrator's root", async () => {
+  const root = await mkdtemp(join(tmpdir(), "english-desk-root-"));
+  const directory = join(root, "data");
+  const allowed = join(root, "allowed");
+  const outside = join(root, "outside");
+  await mkdir(allowed);
+  await mkdir(outside);
+  const store = createStore(directory);
+  await store.save(notebookFixture(), null);
+  const settings = createSettingsStore({ directory, env: {} });
+  // An old setting from before the root existed points outside it.
+  await settings.update({
+    autoBackup: { enabled: true, folder: outside, everyHours: 6, keep: 3 },
+  });
+  const backup = createAutoBackup({
+    store,
+    directory,
+    settings,
+    root: allowed,
+  });
+  try {
+    await assert.rejects(
+      backup.run(),
+      (error) => error.status === 409 && /yalnızca/.test(error.message),
+    );
+    assert.equal(await backup.tick(), null);
+    assert.deepEqual(await readdir(outside), []);
+    await settings.update({ autoBackup: { folder: allowed } });
+    const result = await backup.run();
+    assert.match(result.file, /^english-desk-auto-/);
+    assert.equal((await readdir(allowed)).length, 1);
+  } finally {
+    backup.stop();
+    store.close();
     await rm(root, { recursive: true, force: true });
   }
 });

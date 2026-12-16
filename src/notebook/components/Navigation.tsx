@@ -37,6 +37,7 @@ type Props = {
   backup: () => void;
   restore: () => void;
   snapshots?: () => void;
+  system?: () => void;
   translationSetup?: () => void;
   translationInstalling?: boolean;
 };
@@ -72,6 +73,7 @@ export function Navigation({
   backup,
   restore,
   snapshots,
+  system,
   translationSetup,
   translationInstalling = false,
 }: Props) {
@@ -267,6 +269,15 @@ export function Navigation({
             style={styles.textButton}
           >
             <Text style={styles.footerLink}>⟲ Otomatik kopyalar</Text>
+          </Pressable>
+        )}
+        {system && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={system}
+            style={styles.textButton}
+          >
+            <Text style={styles.footerLink}>⚙ Sistem ve gizlilik</Text>
           </Pressable>
         )}
         {translationSetup && (

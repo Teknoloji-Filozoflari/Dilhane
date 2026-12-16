@@ -48,6 +48,7 @@ export function Field({
   multiline = false,
   placeholder = "",
   large = false,
+  plain = false,
 }: {
   label: string;
   value: string;
@@ -55,6 +56,8 @@ export function Field({
   multiline?: boolean;
   placeholder?: string;
   large?: boolean;
+  // For paths and codes: no automatic capitals or spelling corrections.
+  plain?: boolean;
 }) {
   return (
     <View style={styles.field}>
@@ -66,7 +69,8 @@ export function Field({
         multiline={multiline}
         placeholder={placeholder}
         placeholderTextColor={theme.muted}
-        autoCapitalize="sentences"
+        autoCapitalize={plain ? "none" : "sentences"}
+        autoCorrect={!plain}
         maxLength={large ? 100000 : multiline ? 10000 : 500}
         style={[
           styles.input,

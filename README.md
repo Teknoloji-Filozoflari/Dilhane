@@ -37,7 +37,7 @@ English Desk, React Native ve Expo ile geliştirilen kişisel İngilizce çalı�
 
 Paketle kurduğunda uygulama menüde **English Desk** adıyla görünür; terminalden `english-desk` ile de açılır.
 
-**Güncellemeler.** Paketle kurulan masaüstü uygulaması açıldıktan kısa süre sonra GitHub Releases'ta yeni sürüm olup olmadığına bakar; bunun için yalnızca sürüm bilgisi istenir. Yeni sürüm varsa sorar, sen onaylamadan hiçbir şey indirmez; defterin, yedeklerin ve seslerin güncellemeden etkilenmez. Windows kurulumu, AppImage, `.deb`, `.rpm` ve `.pacman` bu yolla güncellenebilir; NixOS paketi güncellemeyi Nix'e bırakır. **Alt** tuşuyla açılan menüde **Yardım → Güncellemeleri denetle** elle denetler, **Açılışta güncellemeleri denetle** seçeneği bunu kapatır (`ENGLISH_DESK_DISABLE_UPDATES=1` ortam değişkeni de kapatır).
+**Güncellemeler.** Paketle kurulan masaüstü uygulaması açıldıktan kısa süre sonra GitHub Releases'ta yeni sürüm olup olmadığına bakar; bunun için yalnızca sürüm bilgisi istenir. Yeni sürüm varsa sorar, sen onaylamadan hiçbir şey indirmez; defterin, yedeklerin ve seslerin güncellemeden etkilenmez. Windows kurulumu, AppImage, `.deb`, `.rpm` ve `.pacman` bu yolla güncellenebilir; NixOS paketi güncellemeyi Nix'e bırakır. **Alt** tuşuyla açılan menüde **Yardım → Güncellemeleri denetle** elle denetler, **Açılışta güncellemeleri denetle** seçeneği bunu kapatır (`ENGLISH_DESK_DISABLE_UPDATES=1` ortam değişkeni de kapatır). **Sistem ve gizlilik → Çevrimdışı mod** açıkken güncelleme denetimi de yapılmaz.
 
 **Sorun raporu.** **Yardım → Sorun raporu paketini kaydet** sürüm, sistem, dosya boyutları ve kayıt sayılarını içeren bir JSON dosyası oluşturur. Kelime, hikâye ve not metni ile klasör yolları rapora girmez; bir sorun bildirirken ekleyebilirsin.
 
@@ -156,7 +156,13 @@ Hikâyeden kaydedilen ifadenin özgün cümlesi korunur. Aynı ifade farklı hik
 
 Defter `data/notebook.sqlite` SQLite veritabanında tutulur; her kayıtta yalnız değişen kartlar yazılır. Önceki sürümden kalan `notebook.json` ilk kayıtta otomatik taşınır ve `notebook.pre-sqlite.json` adıyla korunur. Defter değişmeden önce en fazla 10 dakikada bir (geri yüklemelerden önce her zaman) JSON kopyası alınır; son 50 kopya ve son 30 günün her günü için bir kopya saklanır. **Otomatik kopyalar** bağlantısından istediğin kopyaya dönebilirsin; defter dosyası bozulursa da aynı ekran açılır ve bozuk dosya `backups/corrupt-…` adıyla korunur.
 
-CSV/TSV kelime aktarımı tam yedek değildir; çalışma geçmişi, sınav sonuçları ve sesler için JSON/ZIP kullan. ZIP sınırı 2 GB, JSON içeriği sınırı 20 MB'dır. Yedekler şifrelenmez. İçe aktarma önizleme ve onay olmadan mevcut kayıtları topluca değiştirmez.
+CSV/TSV kelime aktarımı tam yedek değildir; çalışma geçmişi, sınav sonuçları ve sesler için JSON/ZIP kullan. ZIP sınırı 2 GB, JSON içeriği sınırı 20 MB'dır. İçe aktarma önizleme ve onay olmadan mevcut kayıtları topluca değiştirmez.
+
+**Parola ile şifreli yedek.** **Yedeği indir** penceresinde **Parola ile şifrele**yi seçersen yedek AES-256-GCM ile şifrelenir (`.zip.enc`); geri yüklerken parola sorulur. Parolayı unutursan yedek açılamaz.
+
+**Klasöre otomatik yedek.** **Sistem ve gizlilik → Klasöre otomatik yedek** tam yedeği (isteğe bağlı sesleriyle) seçtiğin klasöre düzenli yazar ve eskileri siler; harici disk veya eşitlenen bir klasör seçebilirsin. Bu yedekler şifresizdir. Uygulama ya da sunucu açıkken çalışır.
+
+Gizlilik, parola koruması, çevrimdışı mod ve yedeklerin ayrıntıları: [Güvenlik ve veri](docs/SECURITY-AND-DATA.md).
 
 ### Güncelleme ve durdurma
 
@@ -180,10 +186,10 @@ ZIP ile kurduysan yeni kaynak arşivini ayrı klasöre açıp Docker rehberindek
 ## Çevrimdışı kullanım ve platformlar
 
 - Yerel sunucu açıkken kayıtlı içerik ve çalışma akışları internet gerektirmez. Sunucusuz PWA, bulut hesabı veya otomatik cihaz senkronizasyonu yoktur.
-- Docker imajında temel yerel kaynaklar vardır. Argos Türkçe çeviri modeli ayrıca kurulur; bazı sözlük sorguları kelimeyi internet servislerine gönderir. PDF metin çıkarma cihazda yapılır.
+- Docker imajında temel yerel kaynaklar vardır. Argos Türkçe çeviri modeli ayrıca kurulur; bazı sözlük sorguları kelimeyi internet servislerine gönderir. PDF metin çıkarma cihazda yapılır. **Sistem ve gizlilik → Çevrimdışı mod** internet sözlüklerini, çeviri kurulumunu ve güncelleme denetimini tamamen kapatır; uygulamanın hangi durumda hangi adrese bağlandığı [Güvenlik ve veri](docs/SECURITY-AND-DATA.md#internete-ne-zaman-bağlanır) belgesinde tablo olarak yer alır.
 - **Desteklenen platform Linux ve Windows bilgisayardaki yerel web uygulamasıdır.** Android/iOS kaynakları deneysel olarak duruyor ve yalnız JavaScript derlemesinin bozulmadığı denetlenir; **hazır APK/IPA bulunmaz, mobil sürüm desteklenmez ve yeni özellik almaz**. Native sürümde JSON paylaşımı vardır; PDF, ZIP/ses aktarımı, ses oynatımı ve sözlük yalnız bilgisayarda çalışır.
 - Anki `.apkg` paketlerinden not alanları ve etiketler alınır; ses, resim, cloze ve Anki tekrar takvimi aktarılmaz. Dışa aktarılan paket kelimeleri yeni kart olarak “English Desk” destesine ekler.
-- Uygulamada hesap/giriş sistemi yoktur. Varsayılan Docker portu yalnız `127.0.0.1` üzerinden açılır; kişisel yerel kullanım içindir.
+- Hesap sistemi yoktur. Varsayılan kurulum yalnız bu bilgisayardan (`127.0.0.1`) erişilir ve parola istemez. Uygulamayı yerel ağa açacaksan `ENGLISH_DESK_ACCESS_TOKEN` ile erişim parolası belirle; Docker için [ağdan erişim adımları](docs/DOCKER.md#yerel-ağdan-erişim-isteğe-bağlı) ve güvenlik notları belgededir. Masaüstü uygulaması her açılışta rastgele bir anahtar kullanır.
 
 İki pencere aynı defteri değiştirirse eski revizyonla yazma reddedilir; sayfayı yenileyip güncel kayıttan devam et. Dosya okunamayacak kadar bozulduysa uygulama içi geri yükleme de revizyonu okuyamaz: bozuk dosyayı ve yedekleri koruyarak ayrı dosya kurtarma gerekir.
 
@@ -229,6 +235,7 @@ GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native de
 | Rehber                                                      | Kapsam                                                     |
 | ----------------------------------------------------------- | ---------------------------------------------------------- |
 | [Docker](docs/DOCKER.md)                                    | Kurulum, hazır imaj, port, taşıma, çeviri ve sorun giderme |
+| [Güvenlik ve veri](docs/SECURITY-AND-DATA.md)               | Veri konumu, internet bağlantıları, parola, şifreli yedek  |
 | [Günlük panel](docs/DAILY-STUDY.md)                         | Hedefler, sayaçlar ve süre tahmini                         |
 | [Tekrar sistemi](docs/REPETITION-INTEGRITY.md)              | Sabit takvim, kalıcılık ve veri bütünlüğü                  |
 | [Kelime testleri](docs/WORD-PRACTICE.md)                    | Modlar, cevap değerlendirme ve tekrar kaydı                |

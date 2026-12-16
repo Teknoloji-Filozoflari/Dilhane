@@ -7,11 +7,14 @@ services:
     init: true
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${ENGLISH_DESK_PORT:-8081}:8081"
+      # Varsayılan: yalnızca bu bilgisayar. Ağa açmak için ENGLISH_DESK_BIND,
+      # ENGLISH_DESK_PUBLIC_ORIGINS ve ENGLISH_DESK_ACCESS_TOKEN birlikte
+      # ayarlanır (docs/DOCKER.md, docs/SECURITY-AND-DATA.md).
+      - "${ENGLISH_DESK_BIND:-127.0.0.1}:${ENGLISH_DESK_PORT:-8081}:8081"
     environment:
-      ENGLISH_DESK_PUBLIC_ORIGINS: "http://127.0.0.1:${ENGLISH_DESK_PORT:-8081},http://localhost:${ENGLISH_DESK_PORT:-8081}"
+      ENGLISH_DESK_PUBLIC_ORIGINS: "${ENGLISH_DESK_PUBLIC_ORIGINS:-http://127.0.0.1:${ENGLISH_DESK_PORT:-8081},http://localhost:${ENGLISH_DESK_PORT:-8081}}"
       # Boşsa parola istenmez. Ağdaki başka cihazlardan açacaksan en az 8
-      # karakterlik bir parola ayarla (docs/SECURITY-AND-DATA.md).
+      # karakterlik bir parola ayarla.
       ENGLISH_DESK_ACCESS_TOKEN: "${ENGLISH_DESK_ACCESS_TOKEN:-}"
     volumes:
       - notebook-data:/app/data

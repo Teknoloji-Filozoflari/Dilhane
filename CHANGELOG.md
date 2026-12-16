@@ -54,6 +54,18 @@ içinde ayrıca tutulur.
 - Yedek ZIP'i için güvenlik testleri: dizin dışına çıkan ya da sembolik bağlantı
   içeren girdiler, yinelenen adlar, ZIP bombası ve yalan söyleyen boyut
   alanları.
+- **Sistem ve gizlilik** penceresi (kenar çubuğunun altı): çevrimdışı mod,
+  klasöre otomatik yedek (klasör, sıklık, saklanacak yedek sayısı, sesler,
+  **Şimdi yedekle**, son yedek ve hata durumu), erişim durumu ve **Oturumu
+  kapat**, sorun raporu indirme.
+- `docs/SECURITY-AND-DATA.md`: veri konumu, uygulamanın internete bağlandığı
+  her yer (sunucu, gönderilen bilgi, ne zaman), erişim parolası, şifreli yedek,
+  otomatik yedek, içe aktarma sınırları ve güvenlik modelinin sınırları.
+- Docker Compose ile ağdan erişim: `ENGLISH_DESK_BIND`,
+  `ENGLISH_DESK_PUBLIC_ORIGINS` ve `ENGLISH_DESK_ACCESS_TOKEN` `.env`
+  dosyasından verilebilir (varsayılan yalnızca `127.0.0.1`). Docker imajında
+  otomatik yedek klasörü `/app/data/auto-backups` ile sınırlıdır; Docker
+  doğrulaması bu yolu da dener.
 
 ### Düzeltildi
 
@@ -63,6 +75,13 @@ içinde ayrıca tutulur.
   çıktı verdiği doğrulandı.
 - Anki koleksiyonu açılırken zstd çıktısı sınırsızdı; artık üst sınırı aşan
   koleksiyon "çok büyük" hatasıyla reddediliyor.
+- Otomatik yedek durumu başka bir klasörün son yedeğini ve hatasını
+  gösterebiliyordu; durum artık seçili klasöre aittir ve klasör değişince
+  sıfırlanır.
+- Sunucu yöneticisinin yedek kökü dışındaki bir klasör seçilirse klasör
+  oluşturulmadan önce reddedilir (önceden önce oluşturulup sonra
+  reddediliyordu); eski bir ayar kökün dışını gösteriyorsa zamanlanmış çalışma
+  da bu sınıra uyar.
 
 ### Değişti
 

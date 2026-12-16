@@ -13,7 +13,7 @@ import {
   stat,
   writeFile,
 } from "node:fs/promises";
-import { isAbsolute, join, relative } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { randomUUID } from "node:crypto";
 import { writeBackupArchive } from "./backup-archive.mjs";
 import { collectBackup } from "./backup-export.mjs";
@@ -21,6 +21,7 @@ import { collectBackup } from "./backup-export.mjs";
 export const AUTO_NAME = /^english-desk-auto-(\d{8})-(\d{6})\.zip$/;
 const TEMPORARY = /^\.english-desk-auto-.*\.tmp$/;
 const ALL_SECTIONS = ["stories", "words", "grammar", "exams"];
+const HOUR = 3_600_000;
 
 const problem = (message, status = 400, cause) =>
   Object.assign(new Error(message), { status, cause });
@@ -65,26 +66,50 @@ export function folderProblem(error) {
   return reasons[error?.code] ?? "Klasöre yazılamadı.";
 }
 
+const isInside = (parent, child) => {
+  const path = relative(parent, child);
+  return (
+    path === "" ||
+    (path !== ".." && !path.startsWith(".." + sep) && !isAbsolute(path))
+  );
+};
+// The real location of the deepest part of a path that exists, so a link
+// inside the root that leads elsewhere is seen before anything is created.
+async function deepestExisting(path) {
+  for (let current = path; ; current = dirname(current)) {
+    try {
+      return await realpath(current);
+    } catch (error) {
+      if (error?.code !== "ENOENT" && error?.code !== "ENOTDIR") throw error;
+    }
+    if (dirname(current) === current) return current;
+  }
+}
+
 // Called once when the person picks or changes the folder: creates it if
 // needed and proves that a file can be written there. With a root set (a
-// server administrator's choice) the folder must lie inside it.
+// server administrator's choice) the folder must lie inside it, and a folder
+// outside it is refused before anything is created.
 export async function checkBackupFolder(folder, { root = "" } = {}) {
+  const outside = () =>
+    problem(`Bu sunucuda yedek klasörü yalnızca ${root} içinde olabilir.`);
   try {
-    // The administrator's root is created on demand (a fresh volume has none).
-    if (root) await mkdir(root, { recursive: true });
+    let real = "";
+    if (root) {
+      if (!isInside(resolve(root), resolve(folder))) throw outside();
+      // The administrator's root is created on demand (a fresh volume has none).
+      await mkdir(root, { recursive: true });
+      real = await realpath(root);
+      if (!isInside(real, await deepestExisting(resolve(folder))))
+        throw outside();
+    }
     await mkdir(folder, { recursive: true });
     if (!(await stat(folder)).isDirectory())
       throw Object.assign(new Error("not a folder"), { code: "ENOTDIR" });
     const probe = join(folder, `.english-desk-write-test-${randomUUID()}`);
     await writeFile(probe, "ok", { flag: "wx" });
     await rm(probe, { force: true });
-    if (root) {
-      const inside = relative(await realpath(root), await realpath(folder));
-      if (inside.startsWith("..") || isAbsolute(inside))
-        throw problem(
-          `Bu sunucuda yedek klasörü yalnızca ${root} içinde olabilir.`,
-        );
-    }
+    if (root && !isInside(real, await realpath(folder))) throw outside();
   } catch (error) {
     if (error?.status) throw error;
     throw problem(folderProblem(error), 400, error);
@@ -144,19 +169,24 @@ export function createAutoBackup({
   now = () => Date.now(),
   checkEveryMs = 10 * 60_000,
   startDelayMs = 30_000,
+  // A server administrator's limit, kept even if an old setting points elsewhere.
+  root = "",
 }) {
   let running = false;
   let timer = null;
   let first = null;
   let soon = null;
   let lastRevision = null;
-  const state = {
+  // What the last runs did belongs to one folder; another folder starts clean.
+  const fresh = (folder) => ({
+    folder,
     lastSuccessAt: null,
     lastFile: "",
     lastBytes: 0,
     lastError: "",
     lastWarning: "",
-  };
+  });
+  let state = fresh("");
 
   // Backs up the whole notebook once. `scheduled` runs are quiet about an
   // unchanged notebook and an empty one; a person's own request is not.
@@ -164,6 +194,10 @@ export function createAutoBackup({
     const config = settings.get().autoBackup;
     if (!config.folder) throw problem("Önce bir yedek klasörü seç.", 409);
     if (running) throw problem("Yedekleme zaten sürüyor.", 409);
+    if (state.folder !== config.folder) {
+      state = fresh(config.folder);
+      lastRevision = null;
+    }
     running = true;
     let temporary = "";
     try {
@@ -175,6 +209,18 @@ export function createAutoBackup({
       }
       if (!info.isDirectory())
         throw problem("Yedek klasörü bir klasör değil.", 409);
+      if (root) {
+        try {
+          if (!isInside(await realpath(root), await realpath(config.folder)))
+            throw problem(
+              `Bu sunucuda yedek klasörü yalnızca ${root} içinde olabilir.`,
+              409,
+            );
+        } catch (error) {
+          if (error?.status) throw error;
+          throw problem(folderProblem(error), 409, error);
+        }
+      }
       const snapshot = await store.read();
       if (!snapshot.data) {
         if (scheduled) return { skipped: "empty" };
@@ -235,8 +281,7 @@ export function createAutoBackup({
     if (!config.enabled || !config.folder || running) return null;
     try {
       const last = await newestAutoBackup(config.folder);
-      if (last !== null && now() - last < config.everyHours * 3_600_000)
-        return null;
+      if (last !== null && now() - last < config.everyHours * HOUR) return null;
       // Nothing was saved since the last backup this run made.
       if (last !== null && lastRevision !== null) {
         const snapshot = await store.read();
@@ -278,23 +323,22 @@ export function createAutoBackup({
     async status() {
       const config = settings.get().autoBackup;
       const last = config.folder ? await newestAutoBackup(config.folder) : null;
+      const own = state.folder === config.folder ? state : fresh(config.folder);
+      const lastSuccessAt = own.lastSuccessAt ?? last;
       return {
         running,
-        lastSuccessAt: state.lastSuccessAt ?? last,
-        lastFile: state.lastFile,
-        lastBytes: state.lastBytes,
-        lastError: state.lastError,
-        lastWarning: state.lastWarning,
+        lastSuccessAt,
+        lastFile: own.lastFile,
+        lastBytes: own.lastBytes,
+        lastError: own.lastError,
+        lastWarning: own.lastWarning,
         // Null while off; "now" while no backup exists yet; otherwise when the
         // interval after the last backup ends.
         nextRunAt:
           config.enabled && config.folder
-            ? (state.lastSuccessAt ?? last) === null
+            ? lastSuccessAt === null
               ? now()
-              : Math.max(
-                  now(),
-                  (state.lastSuccessAt ?? last) + config.everyHours * 3_600_000,
-                )
+              : Math.max(now(), lastSuccessAt + config.everyHours * HOUR)
             : null,
       };
     },

@@ -27,7 +27,7 @@ ENV NODE_ENV=production \
     ENGLISH_DESK_BIND_ADDRESS=0.0.0.0 \
     ENGLISH_DESK_LISTEN_PORT=8081 \
     ENGLISH_DESK_PUBLIC_ORIGINS=http://127.0.0.1:8081,http://localhost:8081 \
-    ENGLISH_DESK_BACKUP_ROOT=/app/data/backups
+    ENGLISH_DESK_BACKUP_ROOT=/app/data/auto-backups
 COPY package.json package-lock.json ./
 COPY LICENSE ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
@@ -35,7 +35,7 @@ COPY --from=build /app/dist/ ./dist/
 COPY --from=build /app/scripts/ ./scripts/
 COPY --from=build /app/resources/ ./resources/
 COPY --from=build /app/src/ ./src/
-RUN mkdir -p /app/data/backups /app/.runtime /app/.venv && chown -R node:node /app/data /app/.runtime /app/.venv
+RUN mkdir -p /app/data/auto-backups /app/.runtime /app/.venv && chown -R node:node /app/data /app/.runtime /app/.venv
 USER node
 EXPOSE 8081
 HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=3 \

@@ -97,6 +97,7 @@ export function createNotebookServer({
     directory,
     settings,
     log: serverLog,
+    root: backupRoot,
   });
   const system = createSystemApi({
     directory,
