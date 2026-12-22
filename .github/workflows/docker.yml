@@ -7,13 +7,19 @@ on:
     branches: [main]
   # release.yml builds the image of a new version.
   workflow_call:
+    inputs:
+      keep-image:
+        description: Upload the verified image as an artifact
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: docker-${{ github.ref }}-${{ github.event_name }}
+  # A release run has a group of its own, so a push to main cannot cancel it.
+  group: docker-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -57,10 +63,10 @@ jobs:
           --severity HIGH --ignore-unfixed --exit-code 0 --no-progress
           english-desk:docker
       - name: Export the verified image
-        if: startsWith(github.ref, 'refs/tags/')
+        if: inputs.keep-image
         run: docker save english-desk:docker | gzip > Dilhane-Docker.tar.gz
       - name: Upload the image
-        if: startsWith(github.ref, 'refs/tags/')
+        if: inputs.keep-image
         uses: actions/upload-artifact@v4
         with:
           name: english-desk-docker

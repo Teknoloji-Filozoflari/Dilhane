@@ -43,6 +43,6 @@ Kaynak koddan masaüstü paketi üretmek için `npm ci` ve ardından `npm run de
 
 1. `package.json`, `package-lock.json` ve `app.json` sürümünü birlikte artır; `app.json` içindeki `versionCode` da büyümeli.
 2. `CHANGELOG.md` içinde **Yayınlanmamış** kayıtlarını yeni sürümün başlığına taşı ve başına kısa bir özet yaz. Yayın metni buradan üretilir: `node scripts/release-notes.mjs v0.3.0`.
-3. `main` yeşilken etiketi gönder: `git tag v0.3.0 && git push origin v0.3.0`.
+3. `main` yeşilken GitHub'da **Actions → Release → Run workflow** düğmesine bas. Etiketi (`v0.3.0`) paketler hazır olunca workflow oluşturur. Komut satırından `git tag v0.3.0 && git push origin v0.3.0` de aynı işi görür.
 
 **Release** workflow'u bütün denetimleri çalıştırır ve paketleri derleyip dener. Hepsi geçerse tek seferde yayımlar; biri geçmezse hiçbir şey yayımlanmaz. Dosya adlarında sürüm yoktur, böylece `releases/latest/download/…` bağlantıları her zaman en yeni sürümü verir. Bu yüzden başka bir yayını **latest** olarak işaretleme: masaüstü uygulaması da güncellemeyi oradan bulur.
