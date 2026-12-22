@@ -117,6 +117,8 @@ içinde ayrıca tutulur.
 
 ### Değişti
 
+- Hikâyedeki **Tahmini seviye** kutusu × ile kapatılabilir. Tercih bu
+  bilgisayarda hatırlanır; menüdeki **Tahmini seviyeyi göster** geri açar.
 - Hikâyede kayıtlı kelimenin çekimli hâlleri de (calls, called, calling,
   children, went, bigger…) işaretlenir: kök renkli, ek normal görünür.
   Kaydedilen ifadeler ("look at") ve çekimli hâlleri ("looked at") metinde tek

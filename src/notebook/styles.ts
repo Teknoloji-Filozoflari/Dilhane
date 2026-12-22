@@ -274,6 +274,18 @@ export const styles = StyleSheet.create({
     padding: 18,
     marginTop: 22,
   },
+  tipClosable: { paddingRight: 52 },
+  tipClose: {
+    position: "absolute",
+    top: 4,
+    right: 4,
+    zIndex: 1,
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tipCloseText: { fontSize: 24, lineHeight: 28, color: theme.accent },
   tipText: { color: theme.accent, fontSize: 14, lineHeight: 23 },
   empty: {
     padding: 32,

@@ -8,12 +8,20 @@ import {
 } from "../../text-level-client";
 import { createWordFinder } from "../../word-forms";
 
-const STORAGE_KEY = "english-desk-reader-level";
-function storedLevel() {
+const LEVEL_KEY = "english-desk-reader-level";
+const BOX_KEY = "english-desk-level-box";
+function stored(key: string, fallback: string) {
   try {
-    return globalThis.localStorage?.getItem(STORAGE_KEY) || "B1";
+    return globalThis.localStorage?.getItem(key) || fallback;
   } catch {
-    return "B1";
+    return fallback;
+  }
+}
+function store(key: string, value: string) {
+  try {
+    globalThis.localStorage?.setItem(key, value);
+  } catch {
+    /* The choice still applies for this session. */
   }
 }
 
@@ -21,7 +29,13 @@ export function useTextLevel(text: string, words: Word[]) {
   const [result, setResult] = useState<TextLevel | null>(null);
   const [error, setError] = useState("");
   const [highlight, setHighlight] = useState(false);
-  const [readerLevel, setReaderLevelState] = useState(storedLevel);
+  const [readerLevel, setReaderLevelState] = useState(() =>
+    stored(LEVEL_KEY, "B1"),
+  );
+  // Closing the estimate hides it in every story until it is asked for again.
+  const [boxOpen, setBoxOpenState] = useState(
+    () => stored(BOX_KEY, "open") !== "closed",
+  );
   useEffect(() => {
     if (!textLevelAvailable || !text.trim()) return;
     const controller = new AbortController();
@@ -44,11 +58,11 @@ export function useTextLevel(text: string, words: Word[]) {
   }, [result, readerLevel, finder]);
   function setReaderLevel(level: string) {
     setReaderLevelState(level);
-    try {
-      globalThis.localStorage?.setItem(STORAGE_KEY, level);
-    } catch {
-      /* The choice still applies for this session. */
-    }
+    store(LEVEL_KEY, level);
+  }
+  function setBoxOpen(open: boolean) {
+    setBoxOpenState(open);
+    store(BOX_KEY, open ? "open" : "closed");
   }
   return {
     available: textLevelAvailable,
@@ -59,5 +73,7 @@ export function useTextLevel(text: string, words: Word[]) {
     readerLevel,
     setReaderLevel,
     hardWords,
+    boxOpen,
+    setBoxOpen,
   };
 }

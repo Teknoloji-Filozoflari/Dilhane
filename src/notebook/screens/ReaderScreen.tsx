@@ -32,6 +32,7 @@ type Props = {
   onBack: () => void;
   openEditor: (kind: Editor["kind"], row?: Story | StoryNote) => void;
   deleteItem: (kind: Editor["kind"], id: string) => void;
+  setNotice: (message: string) => void;
   openChapter: (story: Story) => void;
   pickToken: (token: Token) => void;
   quickSave: boolean;
@@ -59,6 +60,7 @@ export function ReaderScreen({
   onBack,
   openEditor,
   deleteItem,
+  setNotice,
   openChapter,
   pickToken,
   quickSave,
@@ -157,6 +159,14 @@ export function ReaderScreen({
                 active: readerSettingsOpen,
                 onPress: () => setReaderSettingsOpen((value) => !value),
               },
+              ...(level.available && !level.boxOpen
+                ? [
+                    {
+                      label: "Tahmini seviyeyi göster",
+                      onPress: () => level.setBoxOpen(true),
+                    },
+                  ]
+                : []),
               {
                 label: "Düzenle",
                 divided: true,
@@ -216,8 +226,21 @@ export function ReaderScreen({
             </View>
           </View>
         )}
-        {level.available && (level.result || level.error) && (
-          <View style={styles.tip}>
+        {level.available && level.boxOpen && (level.result || level.error) && (
+          <View style={[styles.tip, styles.tipClosable]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Tahmini seviye kutusunu kapat"
+              style={styles.tipClose}
+              onPress={() => {
+                level.setBoxOpen(false);
+                setNotice(
+                  "Tahmini seviye gizlendi. Menüden yeniden açabilirsin.",
+                );
+              }}
+            >
+              <Text style={styles.tipCloseText}>×</Text>
+            </Pressable>
             {level.error ? (
               <Text style={styles.hint}>{level.error}</Text>
             ) : estimate ? (

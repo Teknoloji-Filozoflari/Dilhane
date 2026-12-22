@@ -503,6 +503,7 @@ export function NotebookApp() {
               onBack={() => go("stories")}
               openEditor={openEditor}
               deleteItem={deleteItem}
+              setNotice={setNotice}
               openChapter={openChapter}
               pickToken={pickToken}
               quickSave={quickSave}
