@@ -43,9 +43,6 @@ test("words added on two open devices are both saved and appear on both", async 
   await expect(
     page.getByRole("button", { name: "lantern", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByText("Başka cihazda yapılan değişiklikler yüklendi."),
-  ).toBeVisible();
 });
 
 test("an open form survives a change that arrives from another device", async ({

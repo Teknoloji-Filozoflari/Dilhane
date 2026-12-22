@@ -39,18 +39,19 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+
+      # After the project exists: the cache key comes from its Gradle files.
       - name: Set up Java 17
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
           cache: gradle
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Generate the Android project
-        run: npx expo prebuild --platform android --no-install
 
       # Android installs an update only when it is signed with the same key.
       # Without the repository secrets the build uses the public test key.

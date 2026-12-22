@@ -72,6 +72,8 @@ test("the phone's back button closes a dialog, then the story, then leaves", asy
   await page.keyboard.press("Escape");
   await storyAction(page, "Düzenle");
   await expect(page.locator('[aria-modal="true"]')).toBeVisible();
+  // A dialog listens only once it has finished fading in.
+  await page.waitForFunction(() => !document.getAnimations().length);
   expect(await back()).toBe(true);
   await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
   await expect(
