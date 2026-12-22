@@ -80,7 +80,7 @@ test("hikâyeden kelime kaydetme, düzenleme ve yenileme sonrası koruma", async
   ).toBeHidden();
   await openWords(page);
   await page.getByRole("button", { name: "quiet", exact: true }).click();
-  await expect(page.getByText("sakin", { exact: true })).toBeVisible();
+  await expect(page.getByText("sakin", { exact: true }).first()).toBeVisible();
   await expect(
     page.getByText("Making little noise.", { exact: true }),
   ).toBeVisible();
@@ -99,7 +99,7 @@ test("hikâyeden kelime kaydetme, düzenleme ve yenileme sonrası koruma", async
   await openWords(page);
   await page.getByRole("button", { name: "quiet", exact: true }).click();
   await expect(
-    page.getByText("sessiz ve sakin", { exact: true }),
+    page.getByText("sessiz ve sakin", { exact: true }).first(),
   ).toBeVisible();
   await expect(page.getByText("2. huzurlu", { exact: true })).toBeVisible();
   const { data } = await savedNotebook(request);

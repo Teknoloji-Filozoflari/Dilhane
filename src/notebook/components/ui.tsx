@@ -8,6 +8,7 @@ export function Button({
   danger = false,
   disabled = false,
   small = false,
+  label,
 }: {
   children: string;
   onPress: () => void;
@@ -15,10 +16,13 @@ export function Button({
   danger?: boolean;
   disabled?: boolean;
   small?: boolean;
+  // Tells apart buttons with the same text; starts with that text.
+  label?: string;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [

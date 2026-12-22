@@ -161,8 +161,18 @@ export function WordGraph({
           const r = (nodeRadius(node) * nodeScale(k)) / k;
           const lit = !near || near.has(node.id);
           const shape = {
-            fill: node.kind === "story" ? theme.graphStory : theme.accent,
-            stroke: node.id === selected ? theme.ink : theme.surface,
+            fill:
+              node.kind === "story"
+                ? theme.graphStory
+                : node.missing
+                  ? theme.surface
+                  : theme.accent,
+            stroke:
+              node.id === selected
+                ? theme.ink
+                : node.missing
+                  ? theme.accent
+                  : theme.surface,
             strokeWidth: node.id === selected ? 3 : 2,
             vectorEffect: "non-scaling-stroke" as const,
           };

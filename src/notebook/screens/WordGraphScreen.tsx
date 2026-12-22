@@ -1,12 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import type { Notebook } from "../../model";
 import { theme } from "../../theme";
+import { addMadeWord } from "../../word-family";
 import {
   buildWordGraph,
   neighbours,
   startLayout,
   type EdgeKind,
+  type GraphNode,
   type PlacedNode,
   type StoryLinks,
   type WordGraph as Graph,
@@ -14,6 +23,7 @@ import {
 import { Blank, Button, Choices } from "../components/ui";
 import { graphDrawable, WordGraph } from "../components/WordGraph";
 import { styles } from "../styles";
+import { makeId, type Persist } from "../types";
 
 const STORY_LINKS: StoryLinks[] = ["found", "saved", "none"];
 const LINES: [EdgeKind, string, string, "solid" | "dashed" | "dotted"][] = [
@@ -46,11 +56,17 @@ function usePlacedNodes(graph: Graph): PlacedNode[] | null {
 export function WordGraphScreen({
   data,
   wide,
+  busy,
+  persist,
+  enrichCards,
   onOpenWord,
   onOpenStory,
 }: {
   data: Notebook;
   wide: boolean;
+  busy: boolean;
+  persist: Persist;
+  enrichCards: (ids: string[]) => Promise<void>;
   onOpenWord: (id: string) => void;
   onOpenStory: (id: string) => void;
 }) {
@@ -76,6 +92,22 @@ export function WordGraphScreen({
       )
     : [...graph.nodes].sort((a, b) => b.degree - a.degree);
   const kinds = new Set(graph.edges.map((edge) => edge.kind));
+  function add(entry: GraphNode) {
+    let id = "";
+    void persist((current) => {
+      const result = addMadeWord(
+        current,
+        { name: entry.ref, root: entry.root ?? "" },
+        makeId,
+      );
+      id = result.card.id;
+      return result.data;
+    }).then((saved) => {
+      if (!saved) return;
+      setSelected(`w:${id}`);
+      if (Platform.OS === "web") void enrichCards([id]);
+    });
+  }
   const item = (id: string) => {
     const target = byId.get(id);
     if (!target) return null;
@@ -83,7 +115,7 @@ export function WordGraphScreen({
       <Pressable
         key={id}
         accessibilityRole="button"
-        accessibilityLabel={`${target.label}, ${target.kind === "story" ? "hikâye" : "kelime"}, ${target.degree} bağlantı`}
+        accessibilityLabel={`${target.label}, ${target.kind === "story" ? "hikâye" : target.missing ? "kartı yok" : "kelime"}, ${target.degree} bağlantı`}
         onPress={() => {
           setSelected(id);
           setQuery("");
@@ -95,7 +127,9 @@ export function WordGraphScreen({
             s.dot,
             target.kind === "story"
               ? { backgroundColor: theme.graphStory, borderRadius: 3 }
-              : { backgroundColor: theme.accent },
+              : target.missing
+                ? s.hollow
+                : { backgroundColor: theme.accent },
           ]}
         />
         <Text style={s.itemText}>{target.label}</Text>
@@ -122,17 +156,29 @@ export function WordGraphScreen({
             {node.label}
           </Text>
           {!!word?.meaning && <Text style={styles.muted}>{word.meaning}</Text>}
+          {node.missing && (
+            <Text style={styles.muted}>
+              Henüz kartın yok.
+              {node.root ? ` “${node.root}” ailesinden.` : ""}
+            </Text>
+          )}
           <View style={s.row}>
-            <Button
-              small
-              onPress={() =>
-                node.kind === "word"
-                  ? onOpenWord(node.ref)
-                  : onOpenStory(node.ref)
-              }
-            >
-              {node.kind === "word" ? "Kartı aç" : "Hikâyeyi aç"}
-            </Button>
+            {node.missing ? (
+              <Button small disabled={busy} onPress={() => add(node)}>
+                Kelimelerime ekle
+              </Button>
+            ) : (
+              <Button
+                small
+                onPress={() =>
+                  node.kind === "word"
+                    ? onOpenWord(node.ref)
+                    : onOpenStory(node.ref)
+                }
+              >
+                {node.kind === "word" ? "Kartı aç" : "Hikâyeyi aç"}
+              </Button>
+            )}
             <Button small secondary onPress={() => setSelected(null)}>
               Seçimi bırak
             </Button>
@@ -214,6 +260,12 @@ export function WordGraphScreen({
                 <View style={[s.dot, { backgroundColor: theme.accent }]} />
                 <Text style={styles.meta}>Kelime</Text>
               </View>
+              {graph.nodes.some((entry) => entry.missing) && (
+                <View style={s.key}>
+                  <View style={[s.dot, s.hollow]} />
+                  <Text style={styles.meta}>Kartı olmayan aile üyesi</Text>
+                </View>
+              )}
               {kinds.has("story") && (
                 <View style={s.key}>
                   <View
@@ -280,6 +332,7 @@ const s = StyleSheet.create({
     maxWidth: "100%",
   },
   itemText: { color: theme.ink, fontSize: 15, flexShrink: 1 },
+  hollow: { borderWidth: 2, borderColor: theme.accent },
   dot: { width: 11, height: 11, borderRadius: 6 },
   legend: {
     flexDirection: "row",

@@ -157,6 +157,9 @@ export function WordsScreen({
         <WordGraphScreen
           data={data}
           wide={desktop}
+          busy={busy || !!storageError}
+          persist={persist}
+          enrichCards={enrichCards}
           onOpenWord={onOpenWord}
           onOpenStory={onOpenStory}
         />

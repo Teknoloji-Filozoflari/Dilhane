@@ -15,6 +15,7 @@ import { WORD_TYPES, isVerbType, wordTypeKey } from "../../word-types";
 import { styles } from "../styles";
 import { makeId as id, type Editor, type Persist } from "../types";
 import { wordLinks } from "../../word-links";
+import { BuiltWord, WordFamily } from "./WordFamily";
 import { WordLinks } from "./WordLinks";
 import { ExampleText } from "./ExampleText";
 import { Button } from "./ui";
@@ -86,7 +87,14 @@ export function WordDetailsModal({
               <View
                 style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
               >
-                <Text style={styles.detailTitle}>{selectedWord?.word}</Text>
+                <Text style={styles.detailTitle}>
+                  {selectedWord && (
+                    <BuiltWord
+                      name={selectedWord.word}
+                      root={selectedWord.rootWord}
+                    />
+                  )}
+                </Text>
                 {!!selectedWord && <SpeakButton text={selectedWord.word} />}
               </View>
             </View>
@@ -244,6 +252,14 @@ export function WordDetailsModal({
                   ))}
                 </View>
               )}
+              <WordFamily
+                word={selectedWord}
+                data={data}
+                disabled={busy || !!storageError}
+                persist={persist}
+                enrichCards={enrichCards}
+                onOpen={follow}
+              />
               {!!selectedWord.family?.length && (
                 <View style={styles.detailSection}>
                   <Text style={styles.label}>Kelime ailesi</Text>

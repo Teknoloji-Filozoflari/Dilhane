@@ -9,6 +9,12 @@ içinde ayrıca tutulur.
 
 ### Eklendi
 
+- Kelime ailesi: içinde başka bir kelime geçen kelimeler (place → replace →
+  replacement, displace, misplace) kartta **Aile ağacı** olarak görünür.
+  Uygulama olası bağı sorar, **Aileye ekle** ya da **İlgisiz** ile sen karar
+  verirsin; onaylanan bağlar grafikte de çizilir. Ön ek ve son ekin anlamı
+  **Nasıl oluşmuş?** bölümünde yazar. Bağ `Word.rootWord`, reddedilenler
+  `Word.notRoots` alanında durur ve yedeklerde taşınır.
 - **Kelimelerim → Bağlantı grafiği**: birbirine bağlı kelimeleri ve geçtikleri
   hikâyeleri tek haritada gösterir (eş/zıt anlamlı, kelime ailesi, hikâye).
   Bir noktaya dokununca bağlantıları parlar ve yanda listelenir; oradan kart

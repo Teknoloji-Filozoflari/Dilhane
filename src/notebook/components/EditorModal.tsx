@@ -337,6 +337,7 @@ export function EditorModal({
                   Yalnızca bu alanlara yazdığın kelimeler için kart oluşturulur.
                   Boş bırakırsan ek kart oluşmaz.
                 </Text>
+                {field("rootWord", "Kök kelime (örneğin replace için place)")}
                 {field("example", "İlk anlamın örnek cümlesi", true)}
                 {field("tags", "Kelime etiketleri (virgülle ayır)")}
                 {!!editor.values.sourceSentence && (

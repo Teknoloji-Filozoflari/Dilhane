@@ -81,13 +81,30 @@ Faz 4 doğrulama sonucu: 147 birim/entegrasyon testi ve 90 tarayıcı senaryosu
 başarılı. Son düzenlemelerden sonra dört bağlam senaryosu iki ekran boyutunda
 yeniden geçti. `npm run typecheck` ve `npm run build:web` başarılı.
 
+## Kelime ailesi
+
+Bir kelime başka bir kelimenin üstüne kurulmuşsa (replace = re- + place) kart
+**“replace” kelimesi “place” ailesinden mi?** diye sorar. **Aileye ekle** bağı
+`rootWord` alanına, **İlgisiz** reddi `notRoots` alanına yazar; reddedilen bağ
+bir daha sorulmaz. Onaylanan kartta ek ile kök ayrı renkte görünür, **Nasıl
+oluşmuş?** ekin anlamını, **Aile ağacı** bütün aileyi gösterir. Kendi kartı
+olmayan üyeler **+ Ekle** ile kart olur. Bağ, düzenleme formundaki **Kök
+kelime** alanından elle de yazılır (depth → deep) veya silinir.
+
+Kökler `src/word-root-data.ts` listesinden gelir. Liste CEFR kelimelerinden
+üretilir; "recent = re + cent" gibi rastlantılar elle ayıklanmıştır. Kararlar
+`scripts/build-word-root-data.mjs` içindedir, liste
+`node scripts/build-word-root-data.mjs` ile yeniden üretilir. Listede olmayan
+kelimeler yalnızca defterindeki diğer kartlarla karşılaştırılır.
+
 ## Bağlantı grafiği
 
 **Kelimelerim → Bağlantı grafiği** kelimeleri daire, hikâyeleri kare olarak
 çizer. Çizgiler: eş anlamlı (düz), zıt anlamlı (kesikli), kelime ailesi
 (noktalı) ve hikâyede geçme (ince gri). **Hikâyeler** seçeneği, kelimenin
 geçtiği bütün hikâyeleri (çekimli hâller dahil), yalnızca kaydedildiği hikâyeyi
-veya hiçbirini gösterir. Hiç bağlantısı olmayan kelimeler çizilmez, sayısı
+veya hiçbirini gösterir. İçi boş daire, onaylı bir ailenin henüz kartı
+olmayan üyesidir; seçip karta çevirebilirsin. Hiç bağlantısı olmayan kelimeler çizilmez, sayısı
 grafiğin altında yazar.
 
 Sürükleyerek gezilir; düğmelerle, `Ctrl` + tekerlekle, iki parmakla ya da

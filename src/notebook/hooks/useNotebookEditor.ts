@@ -43,6 +43,7 @@ export function useNotebookEditor(
               type: "",
               synonyms: "",
               antonyms: "",
+              rootWord: "",
               example: "",
               translation: "",
               storyId: "",

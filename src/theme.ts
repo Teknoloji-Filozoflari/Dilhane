@@ -42,6 +42,8 @@ const light = {
   graphSynonym: "#0F9A84",
   graphAntonym: "#A8321F",
   graphFamily: "#5A4FCF",
+  // The part added to a root: re- in replace.
+  affix: "#0B7261",
 };
 export type Palette = typeof light;
 const dark: Palette = {
@@ -83,6 +85,7 @@ const dark: Palette = {
   graphSynonym: "#1FA6A0",
   graphAntonym: "#E0672F",
   graphFamily: "#8F6BE8",
+  affix: "#3FB8AE",
 };
 export type ThemePreference = "system" | "light" | "dark";
 export const THEME_KEY = "english-desk-theme";

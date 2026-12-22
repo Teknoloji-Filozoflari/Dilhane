@@ -12,6 +12,7 @@ import {
 } from "d3-force";
 import type { Notebook } from "./model.ts";
 import { normalizeWord } from "./word-enrichment.ts";
+import { familyTree, madeWords } from "./word-family.ts";
 import { createWordFinder } from "./word-forms.ts";
 import { cardFor, indexWords, linkNames } from "./word-links.ts";
 
@@ -26,6 +27,10 @@ export type GraphNode = {
   ref: string;
   label: string;
   degree: number;
+  // A family member without a card yet; `ref` is the word, `root` what it is
+  // made from.
+  missing?: boolean;
+  root?: string;
 };
 export type GraphEdge = { source: string; target: string; kind: EdgeKind };
 export type WordGraph = {
@@ -37,6 +42,8 @@ export type WordGraph = {
 export type PlacedNode = GraphNode & { x: number; y: number };
 
 const wordNode = (id: string) => `w:${id}`;
+const missingNode = (name: string) => `n:${normalizeWord(name)}`;
+const MISSING_SHOWN = 6;
 const storyNode = (id: string) => `s:${id}`;
 
 export function buildWordGraph(
@@ -65,6 +72,31 @@ export function buildWordGraph(
       (word.family ?? []).map((member) => member.word),
       "family",
     );
+  }
+  const missing = new Map<string, { name: string; root: string }>();
+  const made = madeWords(data.words);
+  const drawn = new Set<string>();
+  for (const card of data.words) {
+    if (!card.rootWord || drawn.has(normalizeWord(card.word))) continue;
+    const tree = familyTree(card.word, data.words, index, made);
+    const roots = new Set(tree.map((node) => node.root));
+    // A large family would crowd out the learner's own words.
+    const spare = tree
+      .filter((node) => !node.cards.length && !roots.has(node.name))
+      .slice(MISSING_SHOWN);
+    const ids = new Map<string, string[]>();
+    for (const node of tree) {
+      if (spare.includes(node)) continue;
+      drawn.add(normalizeWord(node.name));
+      const own = node.cards.length
+        ? node.cards.map((item) => wordNode(item.id))
+        : [missingNode(node.name)];
+      if (!node.cards.length)
+        missing.set(own[0], { name: node.name, root: node.root ?? "" });
+      ids.set(node.name, own);
+      for (const above of ids.get(node.root ?? "") ?? [])
+        for (const id of own) connect(above, id, "family");
+    }
   }
   if (storyLinks !== "none") {
     const stories = new Set(data.stories.map((story) => story.id));
@@ -96,6 +128,17 @@ export function buildWordGraph(
         label: word.word.trim(),
         degree: degree.get(wordNode(word.id))!,
       })),
+      ...[...missing]
+        .filter(([id]) => degree.has(id))
+        .map(([id, { name, root }]) => ({
+          id,
+          kind: "word" as const,
+          ref: name,
+          label: name,
+          degree: degree.get(id)!,
+          missing: true,
+          root,
+        })),
       ...data.stories
         .filter((story) => degree.has(storyNode(story.id)))
         .map((story) => ({
@@ -157,12 +200,8 @@ export function startLayout(graph: WordGraph) {
       return left === 0;
     },
     nodes: (): PlacedNode[] =>
-      points.map(({ id, kind, ref, label, degree, x = 0, y = 0 }) => ({
-        id,
-        kind,
-        ref,
-        label,
-        degree,
+      points.map(({ index: _i, vx: _vx, vy: _vy, x = 0, y = 0, ...node }) => ({
+        ...node,
         x,
         y,
       })),

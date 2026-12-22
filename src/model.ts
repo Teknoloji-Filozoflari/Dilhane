@@ -92,6 +92,10 @@ export type Word = {
   sources?: string;
   generatedFrom?: string;
   family?: WordFamilyMember[];
+  // The word this one is made from (replace → place), once the learner said so,
+  // and the ones the learner said it is not made from.
+  rootWord?: string;
+  notRoots?: string[];
   senses?: WordSense[];
   examples?: { example: string; translation: string; source: string }[];
   verbForms?: VerbForms;
@@ -352,6 +356,17 @@ export function validateNotebook(value: unknown): Notebook {
       }
     audioTimings[storyId] = [...times];
   }
+  const wordName = (value: unknown) =>
+    typeof value === "string" && !!value.trim() && value.length <= 200;
+  for (const word of parsed.words)
+    if (
+      (word.rootWord !== undefined && !wordName(word.rootWord)) ||
+      (word.notRoots !== undefined &&
+        (!Array.isArray(word.notRoots) ||
+          word.notRoots.length > 50 ||
+          !word.notRoots.every(wordName)))
+    )
+      throw new Error("Kelimenin kök bağı geçersiz.");
   for (const word of parsed.words)
     for (const key of [
       "definition",
@@ -610,6 +625,8 @@ export function validateNotebook(value: unknown): Notebook {
           .filter((key) => typeof w[key as keyof Word] === "string")
           .map((key) => [key, w[key as keyof Word]]),
       ),
+      ...(w.rootWord ? { rootWord: w.rootWord.trim() } : {}),
+      ...(w.notRoots?.length ? { notRoots: [...new Set(w.notRoots)] } : {}),
       ...(w.family
         ? {
             family: w.family.map((member) => ({
