@@ -103,6 +103,14 @@ export async function stubVoices(page, langs = ["en-US"]) {
 // The same study steps on the desktop layout and on a phone, where pages are
 // tabs at the bottom and everything about the notebook is behind "Menü".
 export const isPhone = (page) => page.viewportSize().width < 900;
+// Changes the window's size while the app is open. A width on the other side
+// of the phone limit draws the page anew, so what was there before is gone.
+export async function resize(page, size) {
+  await page.setViewportSize(size);
+  await expect(page.getByText("● Kişisel kütüphane")).toHaveCount(
+    isPhone(page) ? 0 : 1,
+  );
+}
 const button = (page, name) =>
   page.getByRole("button", { name, exact: typeof name === "string" });
 export const pageTab = (page, name) =>

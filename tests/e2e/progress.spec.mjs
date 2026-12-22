@@ -4,6 +4,7 @@ import {
   notebookFixture,
   openFigures,
   openPage,
+  resize,
   savedNotebook,
   statistics,
   wordSection,
@@ -457,7 +458,7 @@ test("weekly summary and heat map show the recorded days and fit a narrow phone"
       /2 gün çalışıldı · 4 kayıt · En yoğun gün: 2026-10-19 \(4 kayıt\)\./,
     ),
   ).toBeVisible();
-  await page.setViewportSize({ width: 320, height: 700 });
+  await resize(page, { width: 320, height: 700 });
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
