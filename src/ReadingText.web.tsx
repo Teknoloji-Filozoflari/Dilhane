@@ -1,7 +1,12 @@
 import { theme } from "./theme";
-import React, { useMemo } from "react";
+import React, { useMemo, useRef } from "react";
 import { tokenize, Token, Word, StoryNote } from "./model";
 import { createWordFinder, rootPieces } from "./word-forms";
+import {
+  WordTooltip,
+  type TooltipContent,
+  type TooltipHandle,
+} from "./WordTooltip";
 
 export function ReadingText({
   text,
@@ -35,11 +40,14 @@ export function ReadingText({
       ? []
       : [{ start, end: start + note.selection.length, note }];
   });
+  const tooltip = useRef<TooltipHandle>(null);
   let offset = 0;
   return (
     <div
       lang="en"
       style={{
+        position: "relative",
+        zIndex: 2,
         fontFamily: "Georgia, serif",
         fontSize,
         lineHeight,
@@ -52,7 +60,7 @@ export function ReadingText({
         hyphens: "none",
       }}
     >
-      <style>{`.reading-saved-word[data-meaning]:hover::after,.reading-saved-word[data-meaning]:focus-visible::after{content:attr(data-meaning);position:absolute;z-index:10;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);padding:7px 11px;border-radius:8px;background:${theme.ink};color:${theme.onAccent};font:14px/1.35 system-ui,sans-serif;white-space:normal;width:max-content;max-width:min(300px,80vw);box-shadow:0 5px 18px #252B3540;pointer-events:none}`}</style>
+      <WordTooltip ref={tooltip} />
       {text.split(/(\n\n+)/).map((part, index) => {
         const start = offset;
         offset += part.length;
@@ -108,20 +116,35 @@ export function ReadingText({
                   (range) =>
                     absolute.start < range.end && absolute.end > range.start,
                 )?.note;
+                const tip: TooltipContent = [];
+                if (meaning)
+                  tip.push({
+                    title:
+                      name === token.text ? undefined : savedWord?.word.trim(),
+                    text: meaning,
+                  });
+                if (note) tip.push({ title: note.title, text: note.body });
+                if (hardLevel)
+                  tip.push({ text: `${hardLevel} seviyesinde kelime` });
                 return token.isWord ? (
                   <span
                     key={tokenIndex}
                     role="button"
                     tabIndex={0}
-                    className={savedWord ? "reading-saved-word" : undefined}
-                    data-meaning={meaning || undefined}
-                    title={
-                      meaning ||
-                      (note ? `${note.title}: ${note.body}` : undefined) ||
-                      (hardLevel
-                        ? `${hardLevel} seviyesinde kelime`
-                        : undefined)
-                    }
+                    onPointerEnter={(event) => {
+                      // A tap opens the card; the balloon is for pointing.
+                      if (event.pointerType !== "touch" && tip.length)
+                        tooltip.current?.show(event.currentTarget, tip);
+                    }}
+                    onPointerLeave={() => tooltip.current?.hide()}
+                    onFocus={(event) => {
+                      if (
+                        tip.length &&
+                        event.currentTarget.matches(":focus-visible")
+                      )
+                        tooltip.current?.show(event.currentTarget, tip);
+                    }}
+                    onBlur={() => tooltip.current?.hide()}
                     aria-label={
                       meaning
                         ? `${name}: ${meaning}`
@@ -131,7 +154,10 @@ export function ReadingText({
                             ? `${token.text}, ${hardLevel} seviyesinde kelime. Seç`
                             : `${token.text} kelimesini seç`
                     }
-                    onClick={() => onPick(absolute)}
+                    onClick={() => {
+                      tooltip.current?.hide();
+                      onPick(absolute);
+                    }}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();

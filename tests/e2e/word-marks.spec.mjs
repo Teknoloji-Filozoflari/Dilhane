@@ -92,3 +92,48 @@ test("tapping a form opens the saved card instead of a new one", async ({
   await page.getByRole("button", { name: /^called/ }).click();
   await expect(word).toHaveValue("called");
 });
+
+test("the meaning balloon is readable: whole, on screen and off its word", async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name.startsWith("mobile"),
+    "Touch opens the card instead of the balloon.",
+  );
+  const meaning =
+    "çağırmak, seslenmek; birine telefon etmek; bir şeye ad vermek veya onu bir adla anmak";
+  const { data, revision } = await (await request(page)).json();
+  data.words[0].meaning = meaning;
+  data.stories[0].text = "Call me. ".repeat(60).trim();
+  await page.request.put("/api/notebook", { data: { data, revision } });
+  await page.reload();
+  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await page
+    .getByRole("button", { name: "A quiet morning", exact: true })
+    .click();
+  const balloon = page.getByRole("tooltip");
+  const calls = page.getByRole("button", { name: `Call: ${meaning}` });
+  for (const width of [1280, 360]) {
+    await page.setViewportSize({ width, height: 720 });
+    for (let i = 0; i < 24; i++) {
+      const word = calls.nth(i);
+      await word.scrollIntoViewIfNeeded();
+      await word.hover();
+      await expect(balloon).toHaveText(meaning);
+      const box = await balloon.boundingBox();
+      const at = await word.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(box.y + box.height).toBeLessThanOrEqual(720);
+      expect(
+        box.y + box.height <= at.y + 1 || box.y >= at.y + at.height - 1,
+      ).toBe(true);
+    }
+  }
+  // Nothing else, such as the browser's own title balloon, covers the text.
+  await expect(page.locator('div[lang="en"] [title]')).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(balloon).toHaveCount(0);
+});
+const request = (page) => page.request.get("/api/notebook");

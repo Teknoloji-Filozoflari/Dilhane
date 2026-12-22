@@ -142,6 +142,10 @@ içinde ayrıca tutulur.
 
 ### Düzeltildi
 
+- Hikâyede kelimenin üzerine gelince çıkan anlam balonu okunmuyordu: koyu
+  temada açık zeminde beyaz yazı vardı, tarayıcının kendi balonu da üstüne
+  biniyordu. Artık tek ve okunaklı bir balon çıkar, metin sütununa sığar,
+  yukarıda yer yoksa kelimenin altında açılır; Esc ile kapanır.
 - Linux uygulamasının ikonu menüde ve görev çubuğunda görünmüyordu: paketler
   yalnızca 1024×1024 boyutlu ikonu kuruyordu, masaüstü ortamları ise bu
   klasöre hiç bakmıyor. Paketler artık 16–512 piksel arası bütün standart
