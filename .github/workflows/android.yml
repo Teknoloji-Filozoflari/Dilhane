@@ -130,22 +130,6 @@ jobs:
           disable-animations: true
           script: node --disable-warning=ExperimentalWarning tests/android/smoke.mjs installers/*.apk
 
-      # Temporary: small copies in the log, to look at the screens from there.
-      - name: Print small screenshots
-        if: always()
-        run: |
-          pip install --quiet pillow
-          python3 - <<'PY'
-          import base64, glob, io
-          from PIL import Image
-          for path in sorted(glob.glob("test-results/android/*.png")):
-              image = Image.open(path).convert("RGB")
-              image.thumbnail((360, 800))
-              data = io.BytesIO()
-              image.save(data, "JPEG", quality=55)
-              print("SHOT", path.split("/")[-1], base64.b64encode(data.getvalue()).decode())
-          PY
-
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
