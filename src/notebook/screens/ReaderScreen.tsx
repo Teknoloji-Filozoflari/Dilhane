@@ -4,6 +4,7 @@ import type { Notebook, Story, StoryNote, Token, Word } from "../../model";
 import { ReadingText } from "../../ReadingText";
 import { StoryAudio } from "../../StoryAudio";
 import { StorySeriesPanel } from "../../StorySeriesPanel";
+import { ActionMenu } from "../components/ActionMenu";
 import { Blank, Button } from "../components/ui";
 import type { StudyView } from "../hooks/useStudyView";
 import { styles } from "../styles";
@@ -84,26 +85,89 @@ export function ReaderScreen({
         <Text style={styles.textButtonLabel}>← Hikâyelerime dön</Text>
       </Pressable>
       <View style={[styles.reader, !desktop && { padding: 22 }]}>
-        <View style={styles.tag}>
-          <Text style={styles.tagText}>
-            {story.level}
-            {story.sample ? " · Örnek hikâye" : ""}
-          </Text>
+        <View style={styles.readerTop}>
+          <View style={styles.readerTags}>
+            <View style={[styles.tag, { marginBottom: 0 }]}>
+              <Text style={styles.tagText}>
+                {story.level}
+                {story.sample ? " · Örnek hikâye" : ""}
+              </Text>
+            </View>
+            {story.read && <Text style={styles.readMark}>✓ Okundu</Text>}
+          </View>
+          <ActionMenu
+            label="Hikâye menüsü"
+            actions={[
+              {
+                label: "Kelime/ifade kaydet",
+                hint: "Birkaç kelimeyi tek kart yap.",
+                onPress: onSelectWordPhrase,
+              },
+              {
+                label: quickSave
+                  ? "⚡ Tek tıkla kaydet: Açık"
+                  : "⚡ Tek tıkla kaydet",
+                hint: "Dokunduğun kelime hemen eklenir.",
+                active: quickSave,
+                onPress: () => setQuickSave(!quickSave),
+              },
+              {
+                label: phraseMode ? "Seçimi iptal et" : "İfade seç",
+                hint: phraseMode ? undefined : "Birkaç kelimeye not ekle.",
+                active: phraseMode,
+                onPress: () => {
+                  setPhraseToWord(false);
+                  setPhraseMode(!phraseMode);
+                  setPhraseStart(null);
+                  setSentenceMode(false);
+                },
+              },
+              {
+                label: sentenceMode ? "Cümle seçimini iptal et" : "Cümleyi seç",
+                hint: sentenceMode ? undefined : "Bütün cümleye not ekle.",
+                active: sentenceMode,
+                onPress: () => {
+                  setSentenceMode(!sentenceMode);
+                  setPhraseMode(false);
+                  setPhraseStart(null);
+                },
+              },
+              {
+                label: story.read ? "✓ Okundu · Geri al" : "Okudum",
+                divided: true,
+                disabled: busy,
+                onPress: () => {
+                  void persist((current) => ({
+                    ...current,
+                    stories: current.stories.map((s) =>
+                      s.id === story.id ? { ...s, read: !s.read } : s,
+                    ),
+                  }));
+                },
+              },
+              {
+                label: "Okuma görünümü",
+                active: readerSettingsOpen,
+                onPress: () => setReaderSettingsOpen((value) => !value),
+              },
+              {
+                label: "Düzenle",
+                divided: true,
+                onPress: () => openEditor("stories", story),
+              },
+              {
+                label: "Sil",
+                danger: true,
+                onPress: () => deleteItem("stories", story.id),
+              },
+            ]}
+          />
         </View>
         <Text style={styles.readerTitle}>{story.title}</Text>
         <Text style={styles.hint}>
-          Tek kelimeye dokunarak kartını aç. Kelime/ifade kaydet ile birden
-          fazla kelimeyi birlikte öğren; İfade seç veya Cümleyi seç ile hikâyene
-          not ekle.
+          Bir kelimeye dokununca kartı açılır. Birkaç kelimeyi birlikte
+          kaydetmek veya not eklemek için sağ üstteki menüyü kullan.
         </Text>
-        <View style={styles.actions}>
-          <Button
-            secondary
-            onPress={() => setReaderSettingsOpen((value) => !value)}
-          >
-            Okuma görünümü
-          </Button>
-        </View>
         {readerSettingsOpen && (
           <View style={styles.tip}>
             <Text style={styles.hint}>
@@ -145,58 +209,6 @@ export function ReaderScreen({
             </View>
           </View>
         )}
-        <View style={styles.actions}>
-          <Button secondary onPress={onSelectWordPhrase}>
-            Kelime/ifade kaydet
-          </Button>
-          <Button
-            secondary={!quickSave}
-            onPress={() => setQuickSave(!quickSave)}
-          >
-            {quickSave ? "⚡ Tek tıkla kaydet: Açık" : "⚡ Tek tıkla kaydet"}
-          </Button>
-          <Button
-            secondary
-            onPress={() => {
-              setPhraseToWord(false);
-              setPhraseMode(!phraseMode);
-              setPhraseStart(null);
-              setSentenceMode(false);
-            }}
-          >
-            {phraseMode ? "Seçimi iptal et" : "İfade seç"}
-          </Button>
-          <Button
-            secondary
-            onPress={() => {
-              setSentenceMode(!sentenceMode);
-              setPhraseMode(false);
-              setPhraseStart(null);
-            }}
-          >
-            {sentenceMode ? "Cümle seçimini iptal et" : "Cümleyi seç"}
-          </Button>
-          <Button
-            secondary
-            disabled={busy}
-            onPress={() => {
-              void persist((current) => ({
-                ...current,
-                stories: current.stories.map((s) =>
-                  s.id === story.id ? { ...s, read: !s.read } : s,
-                ),
-              }));
-            }}
-          >
-            {story.read ? "✓ Okundu · Geri al" : "Okudum"}
-          </Button>
-          <Button secondary onPress={() => openEditor("stories", story)}>
-            Düzenle
-          </Button>
-          <Button danger onPress={() => deleteItem("stories", story.id)}>
-            Sil
-          </Button>
-        </View>
         {level.available && (level.result || level.error) && (
           <View style={styles.tip}>
             {level.error ? (
@@ -273,6 +285,11 @@ export function ReaderScreen({
               Bir kelimeye dokununca cümlesiyle birlikte hemen kartlarına
               eklenir. Zaten kayıtlı kelimeler düzenleme formunda açılır.
             </Text>
+            <View style={styles.actions}>
+              <Button small secondary onPress={() => setQuickSave(false)}>
+                Tek tıkla kaydetmeyi kapat
+              </Button>
+            </View>
           </View>
         )}
         {phraseMode && (
@@ -282,6 +299,18 @@ export function ReaderScreen({
                 ? `“${phraseStart.text}” seçildi. Şimdi ifadenin son kelimesine dokun.`
                 : "İfadenin ilk ve son kelimesine dokun. Tek kelime için aynı kelimeye iki kez dokun."}
             </Text>
+            <View style={styles.actions}>
+              <Button
+                small
+                secondary
+                onPress={() => {
+                  setPhraseMode(false);
+                  setPhraseStart(null);
+                }}
+              >
+                Seçimi iptal et
+              </Button>
+            </View>
           </View>
         )}
         {sentenceMode && (
@@ -289,6 +318,11 @@ export function ReaderScreen({
             <Text accessibilityLiveRegion="polite" style={styles.tipText}>
               Not almak istediğin cümlenin içindeki herhangi bir kelimeye dokun.
             </Text>
+            <View style={styles.actions}>
+              <Button small secondary onPress={() => setSentenceMode(false)}>
+                Cümle seçimini iptal et
+              </Button>
+            </View>
           </View>
         )}
         <StorySeriesPanel

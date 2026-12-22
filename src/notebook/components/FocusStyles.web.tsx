@@ -6,7 +6,7 @@ export function FocusStyles() {
   return (
     <style>{`
     html, body { background: ${theme.background}; color-scheme: ${scheme}; }
-    :is([role="button"], [role="tab"], [role="checkbox"], input, textarea, select, a):focus-visible {
+    :is([role="button"], [role="tab"], [role="checkbox"], [role="menuitem"], input, textarea, select, a):focus-visible {
       outline: 2px solid ${theme.accent};
       outline-offset: 2px;
     }

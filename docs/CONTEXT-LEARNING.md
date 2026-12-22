@@ -1,8 +1,9 @@
 # Bağlam içinde kelimeler ve ifadeler
 
-Hikâyede tek kelimeye dokunarak veya **Kelime/ifade kaydet** düğmesinden
-ifadenin ilk ve son kelimesini seçerek kelime kartı açılır. **İfade seç** ve
-**Cümleyi seç** önceki hikâye notu akışlarını korur.
+Hikâyede tek kelimeye dokunarak veya kartın sağ üstündeki **Menü → Kelime/ifade
+kaydet** ile ifadenin ilk ve son kelimesini seçerek kelime kartı açılır. Aynı
+menüdeki **İfade seç** ve **Cümleyi seç** önceki hikâye notu akışlarını korur.
+Açık olan seçim modu metnin üstünde anlatılır ve oradan da kapatılabilir.
 
 Mevcut kelime, büyük/küçük harf ve boşluk farkları normalize edilerek bulunur.
 Birden fazla türde aynı kelime varsa önce mevcut hikâyeyle ilişkili kart,

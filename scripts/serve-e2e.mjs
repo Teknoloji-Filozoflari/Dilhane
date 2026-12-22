@@ -7,7 +7,7 @@ import { notebookFixture } from "../tests/e2e/fixture.mjs";
 
 // Each run owns a new temporary directory, independent of data/notebook.json.
 const directory = await mkdtemp(join(tmpdir(), "english-desk-e2e-"));
-const port = 8082;
+const port = Number(process.env.E2E_PORT) || 8082;
 await createStore(directory).save(notebookFixture(), null);
 const server = createNotebookServer({ directory, port });
 let closing = false;

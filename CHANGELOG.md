@@ -117,6 +117,10 @@ içinde ayrıca tutulur.
 
 ### Değişti
 
+- Hikâye üstündeki düğmeler (Kelime/ifade kaydet, Tek tıkla kaydet, İfade seç,
+  Cümleyi seç, Okudum, Okuma görünümü, Düzenle, Sil) kartın sağ üstündeki tek
+  **Menü** düğmesinde toplandı. Menü klavyeyle de gezilir; açık seçim modu
+  metnin üstündeki kutudan kapatılabilir, okunan hikâyede "✓ Okundu" yazar.
 - `Choices` seçim satırı `ui.tsx` içine taşındı (Sistem ve gizlilik ile
   Tekrar ayarları ortak kullanır).
 - Zamanlayıcı artık `src/review.ts` içindeki `reviewWord(word, sonuç, an,

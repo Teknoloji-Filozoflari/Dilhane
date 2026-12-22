@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, storyAction } from "./fixture.mjs";
 
 async function notebook(request) {
   return (await (await request.get("/api/notebook")).json()).data;
@@ -25,7 +25,7 @@ test("quick save adds a story word with its sentence in one click", async ({
   page,
   request,
 }) => {
-  await page.getByRole("button", { name: "⚡ Tek tıkla kaydet" }).click();
+  await storyAction(page, "⚡ Tek tıkla kaydet");
   await page
     .getByRole("button", { name: "garden kelimesini seç", exact: true })
     .click();
@@ -54,7 +54,7 @@ test("the speaker button reads a word aloud with an English voice", async ({
     window.speechSynthesis.speak = (utterance) =>
       window.__spoken.push([utterance.text, utterance.lang]);
   });
-  await page.getByRole("button", { name: "⚡ Tek tıkla kaydet" }).click();
+  await storyAction(page, "⚡ Tek tıkla kaydet");
   await page
     .getByRole("button", { name: "garden kelimesini seç", exact: true })
     .click();

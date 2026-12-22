@@ -50,3 +50,11 @@ export function notebookFixture() {
     },
   };
 }
+
+// The reader keeps its actions in one menu at the top right of the story.
+export async function storyAction(page, name) {
+  await page
+    .getByRole("button", { name: "Hikâye menüsü", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+}

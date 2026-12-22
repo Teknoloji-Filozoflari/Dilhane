@@ -294,7 +294,26 @@ export const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: 20,
     padding: 48,
+    // The open story menu may reach past a short card.
+    zIndex: 1,
   },
+  // Above the text below it, so the open menu is never covered.
+  readerTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    marginBottom: 16,
+    zIndex: 20,
+  },
+  readerTags: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 10,
+    flexShrink: 1,
+  },
+  readMark: { fontSize: 12, fontWeight: "600", color: theme.success },
   readerTitle: {
     fontFamily: serif,
     fontSize: 42,
