@@ -97,6 +97,16 @@ içinde ayrıca tutulur.
   (kalıplar, örnekler ve çevirileri, sık yapılan hatalar). **Notuma ekle**, kısa
   bir özeti normal gramer notu düzenleyicisinde açar; kaydedersen kendi notun
   olur. Anlatımların kendisi deftere kaydedilmez ve veri modeli değişmez.
+- **Haftalık özet** (İlerlemem): çalışılan gün, ilk öğrenilen, tekrar ve cevap
+  başarısı; geçen haftanın aynı günleriyle karşılaştırılır. Sayılar panelin
+  diğer bölümleriyle aynı kayıtlardan gelir.
+- **Çalışma yoğunluğu** haritası (İlerlemem): son 16 haftanın gün gün kayıt
+  sayısı. Uygulama cevabın saatini saklamadığı için saat değil gün gösterir ve
+  çalışma süresi iddia etmez.
+- **Sana uygun sıradaki hikâyeler** (Hikâyeler): okunmamış hikâyeler, metindeki
+  sözcüklerin ne kadarını bildiğine (öğrenme kaydı olan kartlar, çekimleri ve
+  temel sözcükler; özel adlar hariç) göre %96,5 hedefine yakınlıkla sıralanır;
+  yeni sözcükler listelenir. Öğrenilmiş kart yoksa sıralama yapılmaz.
 
 ### Değişti
 
@@ -105,6 +115,9 @@ içinde ayrıca tutulur.
 - Zamanlayıcı artık `src/review.ts` içindeki `reviewWord(word, sonuç, an,
   ayarlar)` ile hedef oranı ve kişisel ağırlıkları alır; ayar yoksa önceki
   davranış ve aralıklar aynıdır.
+- Çekimli sözcükleri köke indiren kod `src/lemma.ts` içine taşındı; metin
+  seviyesi analizi ve hikâye önerileri aynı kuralları kullanır (davranış
+  değişmedi).
 
 ### Düzeltildi
 

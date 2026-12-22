@@ -24,6 +24,8 @@ type Props = {
   disabled: boolean;
   browserState: BrowserState;
   onBrowserStateChange: (state: BrowserState) => void;
+  // Shown between the reading progress and the story list.
+  recommendations?: React.ReactNode;
 };
 function Action({
   label,
@@ -62,6 +64,7 @@ export function StoryLibrary({
   disabled,
   browserState,
   onBrowserStateChange,
+  recommendations,
 }: Props) {
   const [seriesOpen, setSeriesOpen] = useState(false);
   return (
@@ -119,6 +122,7 @@ export function StoryLibrary({
           />
         </View>
       </View>
+      {recommendations}
       <CollectionBrowser
         kind="stories"
         wide={wide}

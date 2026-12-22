@@ -29,6 +29,9 @@ bir üst menü veya ekran sistemi oluşturulmadı. Grafikler mevcut React Native
   oturum süreleri gösterilir. Boş cevaplar toplam soru sayısına dahildir.
   Yarım oturumlar sınav sonucuna eklenmez, ölçülen süreleri süre toplamına girer.
 
+Haftalık özet ve çalışma yoğunluğu haritası aynı kayıtlardan hesaplanır; ayrıntı
+için [İlerleme içgörüleri](STUDY-INSIGHTS.md).
+
 ## Ölçümün sınırları
 
 İlk öğrenme tarihi kalıcı öğrenmenin kanıtı değildir. İçe aktarma tek başına

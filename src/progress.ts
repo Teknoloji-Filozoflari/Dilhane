@@ -1,6 +1,11 @@
 import type { Notebook, Word } from "./model.ts";
 import { addDays, calendarDay, memorizationDue } from "./memorization.ts";
-import { firstLearnedDay, DEFAULT_NEW_WORD_GOAL } from "./daily-study.ts";
+import {
+  firstLearnedDay,
+  studyDays,
+  DEFAULT_NEW_WORD_GOAL,
+} from "./daily-study.ts";
+import { emptyDay, type Daily } from "./study-insights.ts";
 import {
   grammarCards,
   grammarDue,
@@ -187,6 +192,25 @@ export function progressReport(data: Notebook, now = Date.now()) {
       successful: rows.filter((e) => e.right).length,
     };
   };
+  // One row per calendar day for the heat map and the weekly summary. Every
+  // number comes from the same de-duplicated records as the totals above, so
+  // the new views can never disagree with the old ones.
+  const daily: Daily = {};
+  const slot = (day: string) => (daily[day] ??= emptyDay());
+  for (const e of responses) {
+    const row = slot(e.day);
+    row.answers++;
+    if (e.right) row.right++;
+  }
+  for (const e of reviewResponses) {
+    const row = slot(e.day);
+    row.reviews++;
+    if (e.right) row.reviewsRight++;
+  }
+  for (const e of legacyDays) slot(e.day).legacy++;
+  for (const rows of known) slot(learnedDay(rows)!).learned++;
+  for (const day of studyDays({ ...data, words: personal }))
+    if (day <= today) slot(day).studied = true;
   const trend = Array.from({ length: 14 }, (_, i) => {
     const day = addDays(today, i - 13),
       rows = responses.filter((e) => e.day === day);
@@ -359,6 +383,7 @@ export function progressReport(data: Notebook, now = Date.now()) {
       ),
     ),
     trend,
+    daily,
     difficult,
     grammarTopics,
     legacyReviewDays: legacyDays.length,

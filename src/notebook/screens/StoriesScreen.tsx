@@ -5,6 +5,7 @@ import type { Notebook, Story, StoryNoteCategory } from "../../model";
 import { STORY_NOTE_CATEGORIES } from "../../model";
 import { StoryLibrary } from "../../StoryLibrary";
 import { Blank, Button } from "../components/ui";
+import { StoryRecommendations } from "../components/StoryRecommendations";
 import type { StudyView } from "../hooks/useStudyView";
 import { styles } from "../styles";
 import { storyNoteLabels, type Editor } from "../types";
@@ -75,6 +76,7 @@ export function StoriesScreen({
           openEditor("stories", undefined, { level: level ?? "" })
         }
         onRead={onRead}
+        recommendations={<StoryRecommendations data={data} onRead={onRead} />}
       />
       <View style={styles.sectionHeading}>
         <Text style={styles.h2}>Hikâye notlarım</Text>
