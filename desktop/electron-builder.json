@@ -22,7 +22,7 @@
   ],
   "linux": {
     "target": ["AppImage", "deb", "rpm", "pacman"],
-    "icon": "desktop/icon.png",
+    "icon": "desktop/icons",
     "category": "Education",
     "syncDesktopName": true,
     "maintainer": "Teknoloji Filozofları",

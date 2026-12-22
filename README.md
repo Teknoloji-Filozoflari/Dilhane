@@ -37,6 +37,8 @@ English Desk, React Native ve Expo ile geliştirilen kişisel İngilizce çalı�
 
 Paketle kurduğunda uygulama menüde **English Desk** adıyla görünür; terminalden `english-desk` ile de açılır.
 
+**İkon.** `.deb`, `.rpm` ve `.pacman` paketleri uygulamayı ikonuyla menüye ekler. AppImage kurulum yapmadığı için menüye kendiliğinden girmez, ama açılan pencere ve görev çubuğu ikonu gösterir.
+
 **Güncellemeler.** Paketle kurulan masaüstü uygulaması açıldıktan kısa süre sonra GitHub Releases'ta yeni sürüm olup olmadığına bakar; bunun için yalnızca sürüm bilgisi istenir. Yeni sürüm varsa sorar, sen onaylamadan hiçbir şey indirmez; defterin, yedeklerin ve seslerin güncellemeden etkilenmez. Windows kurulumu, AppImage, `.deb`, `.rpm` ve `.pacman` bu yolla güncellenebilir; NixOS paketi güncellemeyi Nix'e bırakır. **Alt** tuşuyla açılan menüde **Yardım → Güncellemeleri denetle** elle denetler, **Açılışta güncellemeleri denetle** seçeneği bunu kapatır (`ENGLISH_DESK_DISABLE_UPDATES=1` ortam değişkeni de kapatır). **Sistem ve gizlilik → Çevrimdışı mod** açıkken güncelleme denetimi de yapılmaz.
 
 **Sorun raporu.** **Yardım → Sorun raporu paketini kaydet** sürüm, sistem, dosya boyutları ve kayıt sayılarını içeren bir JSON dosyası oluşturur. Kelime, hikâye ve not metni ile klasör yolları rapora girmez; bir sorun bildirirken ekleyebilirsin.

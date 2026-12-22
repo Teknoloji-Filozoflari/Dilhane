@@ -46,6 +46,14 @@ jobs:
       - name: Build installers
         run: node desktop/build.mjs ${{ matrix.target }}
 
+      - name: Check the installed icon (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          files=$(dpkg-deb --contents release/*.deb)
+          for size in 48x48 128x128 256x256; do
+            grep -q "/icons/hicolor/$size/apps/english-desk.png" <<<"$files"
+          done
+
       - name: Start the packaged app (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run -a node tests/desktop/smoke.mjs
@@ -92,6 +100,7 @@ jobs:
           nix-build packaging/nix --arg appimage "\"$appimage\""
           test -x result/bin/english-desk
           grep -q '^Exec=english-desk' result/share/applications/english-desk.desktop
+          test -f result/share/icons/hicolor/256x256/apps/english-desk.png
 
   release:
     if: startsWith(github.ref, 'refs/tags/')

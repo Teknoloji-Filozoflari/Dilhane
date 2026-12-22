@@ -20,8 +20,7 @@ appimageTools.wrapType2 {
       $out/share/applications/english-desk.desktop
     substituteInPlace $out/share/applications/english-desk.desktop \
       --replace-fail 'Exec=AppRun --no-sandbox %U' 'Exec=english-desk %U'
-    install -Dm444 ${contents}/english-desk.png \
-      $out/share/icons/hicolor/512x512/apps/english-desk.png
+    cp -r ${contents}/usr/share/icons $out/share/icons
   '';
   meta = {
     description = "Kişisel İngilizce çalışma masası";

@@ -129,6 +129,11 @@ içinde ayrıca tutulur.
 
 ### Düzeltildi
 
+- Linux uygulamasının ikonu menüde ve görev çubuğunda görünmüyordu: paketler
+  yalnızca 1024×1024 boyutlu ikonu kuruyordu, masaüstü ortamları ise bu
+  klasöre hiç bakmıyor. Paketler artık 16–512 piksel arası bütün standart
+  boyutları kurar; pencere de kendi ikonunu taşır, böylece AppImage görev
+  çubuğunda ikonuyla görünür.
 - Anki `.apkg` içe aktarma: alan metnini temizleyen düzenli ifadeler özel
   hazırlanmış girdilerde saniyelerce kilitlenebiliyordu (ReDoS). Temizleme
   doğrusal zamanlı yazıldı ve rastgele girdilerle eski sonuçla birebir aynı

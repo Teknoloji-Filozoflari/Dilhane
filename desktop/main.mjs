@@ -8,9 +8,15 @@ import { randomBytes } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createUpdater } from "./updater.mjs";
 
 const PREFERRED_PORT = 18181;
+// Windows takes the icon from the .exe. On Linux the panel finds it through the
+// installed .desktop file, but an AppImage has none, so the window carries it.
+const WINDOW_ICON = fileURLToPath(
+  new URL("./icons/256x256.png", import.meta.url),
+);
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -177,6 +183,7 @@ function createWindow() {
     minWidth: 420,
     minHeight: 500,
     title: "English Desk",
+    ...(process.platform === "linux" ? { icon: WINDOW_ICON } : {}),
     autoHideMenuBar: true,
     backgroundColor: "#F5F2EC",
     show: false,
