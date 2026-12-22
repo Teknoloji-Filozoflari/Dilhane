@@ -3,6 +3,7 @@ import React, { useMemo } from "react";
 import { Platform, Text } from "react-native";
 import { tokenize, Token, Word, StoryNote } from "./model";
 import { createWordFinder, rootPieces } from "./word-forms";
+import { inFocus } from "./note-focus";
 export function ReadingText({
   text,
   savedWords,
@@ -29,7 +30,9 @@ export function ReadingText({
   );
   const noteRanges = savedNotes.flatMap((note) => {
     const start = text.indexOf(note.selection);
-    return start < 0 ? [] : [{ start, end: start + note.selection.length }];
+    return start < 0
+      ? []
+      : [{ start, end: start + note.selection.length, focus: note.focus }];
   });
   return (
     <Text
@@ -47,6 +50,24 @@ export function ReadingText({
         const match = matches.find(
           (item) => item.start < token.end && item.end > token.start,
         );
+        const marked = noteRanges.filter(
+          (range) =>
+            range.focus?.length &&
+            token.start < range.end &&
+            token.end > range.start,
+        );
+        const focused = marked.some((range) =>
+          inFocus(
+            range.focus,
+            token.start - range.start,
+            token.end - range.start,
+          ),
+        );
+        const ink = focused
+          ? theme.noteFocus
+          : marked.length
+            ? theme.noteInk
+            : undefined;
         const meaning = match?.word.meaning.trim();
         const pieces = rootPieces(token.text, token.start, match).map(
           (piece, pieceIndex) =>
@@ -54,7 +75,7 @@ export function ReadingText({
               <Text
                 key={pieceIndex}
                 style={{
-                  color: theme.accent,
+                  color: focused ? ink : theme.accent,
                   backgroundColor:
                     selectedStart === token.start
                       ? undefined
@@ -67,7 +88,12 @@ export function ReadingText({
               piece.text
             ),
         );
-        if (!token.isWord) return <Text key={index}>{pieces}</Text>;
+        if (!token.isWord)
+          return (
+            <Text key={index} style={ink ? { color: ink } : undefined}>
+              {pieces}
+            </Text>
+          );
         return (
           <Text
             key={index}
@@ -79,10 +105,13 @@ export function ReadingText({
             }
             onPress={() => onPick(token)}
             style={{
+              ...(ink ? { color: ink } : {}),
+              ...(focused ? { fontWeight: "700" } : {}),
               backgroundColor:
                 selectedStart === token.start
                   ? theme.amber
                   : !match &&
+                      !ink &&
                       noteRanges.some(
                         (range) =>
                           token.start < range.end && token.end > range.start,

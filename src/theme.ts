@@ -35,6 +35,8 @@ const light = {
   infoDashed: "#C7D3E3",
   storyTop: "#5D7FC0",
   quoteLine: "#D9B66F",
+  noteInk: "#B3261E",
+  noteFocus: "#1F4FB8",
 };
 export type Palette = typeof light;
 const dark: Palette = {
@@ -70,6 +72,8 @@ const dark: Palette = {
   infoDashed: "#3B4A5F",
   storyTop: "#7E9FDB",
   quoteLine: "#8E7640",
+  noteInk: "#F28B8B",
+  noteFocus: "#8AB8FF",
 };
 export type ThemePreference = "system" | "light" | "dark";
 export const THEME_KEY = "english-desk-theme";

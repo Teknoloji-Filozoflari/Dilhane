@@ -12,6 +12,7 @@ import { isLevel, STORY_NOTE_CATEGORIES } from "../../model.ts";
 import { isTenseName } from "../../tenses.ts";
 import { addRelatedCards, normalizeWord } from "../../word-enrichment.ts";
 import { isVerbType, wordTypeKey } from "../../word-types.ts";
+import { parseFocus } from "../../note-focus.ts";
 import type { Editor } from "../types.ts";
 import {
   attachStoryContext,
@@ -184,6 +185,7 @@ export function applyEditor(
       : [...current.words, record];
     next.words = addRelatedCards(next, record, makeId).words;
   } else if (editor.kind === "storyNotes") {
+    const focus = parseFocus(values.focus, values.selection);
     const record: StoryNote = {
       id: recordId,
       storyId: values.storyId,
@@ -196,6 +198,7 @@ export function applyEditor(
       title: values.title,
       body: values.body,
       tags,
+      ...(focus.length ? { focus } : {}),
     };
     next.storyNotes = editor.id
       ? (current.storyNotes ?? []).map((note) =>

@@ -14,6 +14,7 @@ import {
   type GrammarExercise,
 } from "./learning.ts";
 import { validateMemorization, type Memorization } from "./memorization.ts";
+import { isFocus, type TextRange } from "./note-focus.ts";
 import {
   validateWordContexts,
   validateWordTags,
@@ -153,6 +154,8 @@ export type StoryNote = {
   title: string;
   body: string;
   tags?: string[];
+  // The words inside the selection the note is about.
+  focus?: TextRange[];
 };
 export type Notebook = {
   version: 1;
@@ -421,7 +424,7 @@ export function validateNotebook(value: unknown): Notebook {
         ) ||
         !["", "regular", "irregular"].includes(word.verbForms.regularity))
     )
-      throw new Error("Yedekte fiil halleri ge?ersiz.");
+      throw new Error("Yedekte fiil hâlleri geçersiz.");
   if (
     parsed.words.some(
       (w) =>
@@ -498,6 +501,13 @@ export function validateNotebook(value: unknown): Notebook {
     )
   )
     throw new Error("Yedekte not etiketleri geçersiz.");
+  if (
+    storyNotes.some(
+      (note) =>
+        note.focus !== undefined && !isFocus(note.focus, note.selection),
+    )
+  )
+    throw new Error("Yedekte hikâye notunun işaretli kısmı geçersiz.");
   if (
     storyNotes.some(
       (note) =>
@@ -680,6 +690,9 @@ export function validateNotebook(value: unknown): Notebook {
       title: note.title,
       body: note.body,
       ...(note.tags ? { tags: [...note.tags] } : {}),
+      ...(note.focus?.length
+        ? { focus: note.focus.map(({ start, end }) => ({ start, end })) }
+        : {}),
     })),
     audioTimings,
   };

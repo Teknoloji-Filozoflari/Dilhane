@@ -16,6 +16,8 @@ import { isVerbType } from "../../word-types";
 import { WordTypePicker } from "../../WordTypePicker";
 import { styles } from "../styles";
 import { storyNoteLabels, type Editor } from "../types";
+import { formatFocus, parseFocus } from "../../note-focus";
+import { NoteFocusPicker } from "./NoteSelection";
 import { Button, Field } from "./ui";
 type Props = {
   editor: Editor | null;
@@ -277,9 +279,9 @@ export function EditorModal({
                     <View style={styles.levels}>
                       {(
                         [
-                          ["", "Belirlenmemi?"],
-                          ["regular", "D?zenli"],
-                          ["irregular", "D?zensiz"],
+                          ["", "Belirlenmemiş"],
+                          ["regular", "Düzenli"],
+                          ["irregular", "Düzensiz"],
                         ] as const
                       ).map(([value, label]) => (
                         <Pressable
@@ -320,9 +322,9 @@ export function EditorModal({
                         </Pressable>
                       ))}
                     </View>
-                    {field("verbBase", "V1 ? Mastar (bo?sa karttaki kelime)")}
-                    {field("verbPast", "V2 ? Ge?mi? zaman")}
-                    {field("verbParticiple", "V3 ? ???nc? h?l")}
+                    {field("verbBase", "V1 · Mastar (boşsa karttaki kelime)")}
+                    {field("verbPast", "V2 · Geçmiş zaman")}
+                    {field("verbParticiple", "V3 · Üçüncü hâl")}
                   </View>
                 )}
                 {field("synonyms", "Eş anlamlılar (virgülle ayır)")}
@@ -469,11 +471,26 @@ export function EditorModal({
             {editor?.kind === "storyNotes" && (
               <>
                 <Text style={styles.label}>Seçilen metin</Text>
-                <View style={styles.quote}>
-                  <Text selectable style={styles.quoteText}>
-                    “{editor.values.selection}”
-                  </Text>
-                </View>
+                <NoteFocusPicker
+                  selection={editor.values.selection}
+                  focus={parseFocus(
+                    editor.values.focus,
+                    editor.values.selection,
+                  )}
+                  onChange={(focus) =>
+                    setEditor((current) =>
+                      current
+                        ? {
+                            ...current,
+                            values: {
+                              ...current.values,
+                              focus: formatFocus(focus),
+                            },
+                          }
+                        : null,
+                    )
+                  }
+                />
                 <Text style={styles.hint}>
                   Bu not yalnızca hikâyenin altında saklanır; Kelimelerim
                   bölümüne eklenmez.

@@ -2,6 +2,7 @@ import { theme } from "./theme";
 import React, { useMemo, useRef } from "react";
 import { tokenize, Token, Word, StoryNote } from "./model";
 import { createWordFinder, rootPieces } from "./word-forms";
+import { inFocus } from "./note-focus";
 import {
   WordTooltip,
   type TooltipContent,
@@ -40,6 +41,21 @@ export function ReadingText({
       ? []
       : [{ start, end: start + note.selection.length, note }];
   });
+  const noteAt = (start: number, end: number) =>
+    noteRanges.find((range) => start < range.end && end > range.start);
+  // A note with a focus colours its text: the focus and the words around it.
+  const noteInk = (start: number, end: number) => {
+    const marked = noteRanges.filter(
+      ({ note, ...range }) =>
+        note.focus?.length && start < range.end && end > range.start,
+    );
+    if (!marked.length) return undefined;
+    return marked.some((range) =>
+      inFocus(range.note.focus, start - range.start, end - range.start),
+    )
+      ? theme.noteFocus
+      : theme.noteInk;
+  };
   const tooltip = useRef<TooltipHandle>(null);
   let offset = 0;
   return (
@@ -112,10 +128,8 @@ export function ReadingText({
                 const hardLevel = savedWord
                   ? undefined
                   : hardWords?.get(token.text.toLocaleLowerCase("en"));
-                const note = noteRanges.find(
-                  (range) =>
-                    absolute.start < range.end && absolute.end > range.start,
-                )?.note;
+                const note = noteAt(absolute.start, absolute.end)?.note;
+                const ink = noteInk(absolute.start, absolute.end);
                 const tip: TooltipContent = [];
                 if (meaning)
                   tip.push({
@@ -166,6 +180,8 @@ export function ReadingText({
                     }}
                     style={{
                       cursor: "pointer",
+                      color: ink,
+                      fontWeight: ink === theme.noteFocus ? 700 : undefined,
                       position: "relative",
                       borderRadius: 3,
                       background:
@@ -173,7 +189,7 @@ export function ReadingText({
                           ? theme.amber
                           : phrase
                             ? theme.accentSoft
-                            : !savedWord && note
+                            : !savedWord && note && !ink
                               ? theme.highlight
                               : undefined,
                       ...(hardLevel
@@ -194,7 +210,8 @@ export function ReadingText({
                             key={pieceIndex}
                             className="reading-root"
                             style={{
-                              color: theme.accent,
+                              color:
+                                ink === theme.noteFocus ? ink : theme.accent,
                               borderRadius: 3,
                               background:
                                 phrase || selectedStart === absolute.start
@@ -208,6 +225,10 @@ export function ReadingText({
                           piece.text
                         ),
                     )}
+                  </span>
+                ) : ink ? (
+                  <span key={tokenIndex} style={{ color: ink }}>
+                    {token.text}
                   </span>
                 ) : (
                   token.text

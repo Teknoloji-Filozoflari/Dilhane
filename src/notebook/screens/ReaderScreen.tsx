@@ -5,6 +5,7 @@ import { ReadingText } from "../../ReadingText";
 import { StoryAudio } from "../../StoryAudio";
 import { StorySeriesPanel } from "../../StorySeriesPanel";
 import { ActionMenu } from "../components/ActionMenu";
+import { NoteSelection } from "../components/NoteSelection";
 import { Blank, Button } from "../components/ui";
 import type { StudyView } from "../hooks/useStudyView";
 import { styles } from "../styles";
@@ -419,9 +420,7 @@ export function ReaderScreen({
               </Text>
             )}
             <View style={styles.quote}>
-              <Text selectable style={styles.quoteText}>
-                “{note.selection}”
-              </Text>
+              <NoteSelection selection={note.selection} focus={note.focus} />
             </View>
             <Text selectable style={styles.grammarText}>
               {note.body}

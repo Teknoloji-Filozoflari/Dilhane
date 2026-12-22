@@ -9,6 +9,10 @@ içinde ayrıca tutulur.
 
 ### Eklendi
 
+- Hikâye notunda asıl konunun işaretlenmesi: **Seçilen metin** içindeki
+  kelimelere dokununca o kısım ("Tomiko likes London" içinde "likes") hikâyede
+  ve notta mavi, cümlenin geri kalanı kırmızı görünür. İsteğe bağlıdır
+  (`StoryNote.focus`) ve yedeklerde taşınır.
 - ESLint (TypeScript ve React Hooks kuralları) ve `npm run lint` komutu; CI'da
   uyarısız geçmesi gerekir.
 - `npm run test:coverage` ile birim test kapsamı ve alt sınırlar (satır %80,
@@ -145,6 +149,8 @@ içinde ayrıca tutulur.
 
 ### Düzeltildi
 
+- Kelime formundaki **Fiilin halleri** etiketlerinde bozuk Türkçe karakterler
+  ("D?zenli") düzeltildi.
 - Linux uygulamasında 🔊 düğmesi ve dikte ses çıkarmıyordu: uygulama sistemin
   konuşma servisine (speech-dispatcher) bağlanması için gereken ayar olmadan
   açılıyordu ve her okuma isteği hata veriyordu. Ayar eklendi; `.deb` paketi

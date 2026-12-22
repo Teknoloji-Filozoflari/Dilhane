@@ -17,6 +17,11 @@ Kaydetmeden kaynak ilişkisi eklenmez. Aynı kart başka hikâyeden kaydedildiğ
 ilk örneği, ek anlamları ve tekrar geçmişi korunur; yeni kaynak ayrıca eklenir.
 İstenirse **Bu bağlamdaki anlam** alanı o cümleye özgü anlamı saklar.
 
+Not formunda **Seçilen metin** içindeki kelimelere dokunmak notun asıl konusunu
+işaretler. İşaret, seçilen metnin içindeki konumla (`StoryNote.focus`) saklanır;
+hikâyede ve notta o kısım mavi, cümlenin kalanı kırmızı gösterilir. İşaretsiz
+notlar önceki gibi sarı zeminle görünür.
+
 Kelime kartındaki **Bağlamlar ve kişisel örnekler** bölümünde kaynak başlığı,
 özgün cümle, anlam, varsa çeviri ve kaynak hikâyeye bağlantı bulunur. Kişisel
 örnek, çeviri ve anlam eklenip düzenlenebilir. Kaynak cümleler anlık kopya olarak
