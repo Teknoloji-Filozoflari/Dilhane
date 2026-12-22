@@ -101,7 +101,7 @@ test("losing the local server never falls back to stale browser data or reports 
     .getByRole("button", { name: "Hedefi kaydet", exact: true })
     .click();
   await expect(
-    page.getByText(/Kaydedilemedi: Yerel kayıt sunucusuna ulaşılamadı/),
+    page.getByText(/Kaydedilemedi: Kayıt sunucusuna ulaşılamadı/),
   ).toBeVisible();
   expect(await snapshot(request)).toEqual(before);
   await page.evaluate(() =>
@@ -130,7 +130,7 @@ test("losing the local server never falls back to stale browser data or reports 
   expect(await snapshot(request)).toEqual(before);
 });
 
-test("two real windows reject a stale write and recover by reloading without merging", async ({
+test("two real windows never overwrite each other's change to the same record", async ({
   page,
   context,
   request,
@@ -158,7 +158,9 @@ test("two real windows reject a stale write and recover by reloading without mer
     .getByRole("button", { name: "Hedefi kaydet", exact: true })
     .click();
   await expect(
-    second.getByText(/Kaydedilemedi: Kayıtlar başka bir pencerede değişti/),
+    second.getByText(
+      /Kaydedilemedi: Aynı kayıt başka bir cihazda ya da pencerede de değişti/,
+    ),
   ).toBeVisible();
   expect(await snapshot(request)).toEqual(first);
   await second.reload();

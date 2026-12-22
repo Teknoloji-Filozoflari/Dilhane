@@ -32,7 +32,11 @@ async function startProtected() {
   return {
     origin,
     async stop() {
-      await new Promise((resolve) => server.close(resolve));
+      // The browser may hold a connection it has not used yet.
+      await new Promise((resolve) => {
+        server.close(resolve);
+        server.closeAllConnections();
+      });
       await rm(directory, { recursive: true, force: true });
     },
   };

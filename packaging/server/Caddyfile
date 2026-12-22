@@ -1,0 +1,4 @@
+{$ENGLISH_DESK_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy english-desk:8081
+}

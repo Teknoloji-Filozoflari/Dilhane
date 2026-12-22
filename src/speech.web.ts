@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { inMobileApp, tellMobileApp } from "./shell.web";
 
 // Pronunciation with the browser's built-in English voice (Web Speech API).
 // Voices are installed with the operating system; no text leaves the device
@@ -29,7 +30,9 @@ function pickVoice() {
 }
 // The API exists even where the computer has no voice and every request fails,
 // so only a real English voice counts.
-export const speechAvailable = () => supported() && !!englishVoice();
+// The Android app's web view has no voices; the app around it speaks instead.
+export const speechAvailable = () =>
+  inMobileApp() || (supported() && !!englishVoice());
 // Browsers load the voice list late and report it with an event.
 function subscribe(onChange: () => void) {
   if (!supported()) return () => {};
@@ -47,6 +50,10 @@ export const useSpeechAvailable = () =>
 export function speak(text: string, rate = 0.9) {
   const value = text.trim();
   if (!value || !speechAvailable()) return;
+  if (inMobileApp()) {
+    tellMobileApp({ type: "speak", text: value, rate });
+    return;
+  }
   const utterance = new SpeechSynthesisUtterance(value);
   utterance.lang = "en-US";
   utterance.rate = rate;

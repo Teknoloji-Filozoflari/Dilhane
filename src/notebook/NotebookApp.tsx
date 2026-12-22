@@ -10,6 +10,8 @@ import { SystemModal } from "./components/SystemModal";
 import { useSystem } from "./hooks/useSystem";
 import { systemSupported } from "../system-client";
 import { snapshotsSupported } from "../storage";
+import { useShell } from "../shell";
+import { scheme } from "../theme";
 import { useBackup } from "./hooks/useBackup";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -151,6 +153,13 @@ export function NotebookApp() {
     if (!returningToStoryList)
       scrollRef.current?.scrollTo({ y: 0, animated: false });
   }
+  // The phone's back button: out of a story first, then to the first page.
+  useShell(() => {
+    if (storyId) go("stories");
+    else if (page !== "today") go("today");
+    else return false;
+    return true;
+  });
   function goToGrammarTopic(id: string) {
     go("grammar");
     setGrammarTopicId(id);
@@ -290,7 +299,9 @@ export function NotebookApp() {
     );
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar
+        barStyle={scheme === "dark" ? "light-content" : "dark-content"}
+      />
       <FocusStyles />
       <View style={[styles.shell, !desktop && { flexDirection: "column" }]}>
         <Navigation
@@ -363,12 +374,12 @@ export function NotebookApp() {
             </Text>
             <Text style={styles.topbarStatus}>● Kişisel kütüphane</Text>
           </View>
-          {Platform.OS !== "web" && (
+          {Platform.OS !== "web" && page === "today" && (
             <View style={styles.tip}>
               <Text style={styles.tipText}>
-                Mobil sürüm deneyseldir ve desteklenmez. Desteklenen sürüm Linux
-                ve Windows bilgisayardaki uygulamadır; PDF, ZIP yedeği, hikâye
-                sesi ve sözlük yalnız orada çalışır.
+                Defterin bu telefonda. PDF, ZIP yedeği, hikâye sesi ve otomatik
+                sözlük için menüdeki “Sunucu bağlantısı” ile kendi sunucuna
+                bağlanabilirsin; zorunlu değil.
               </Text>
             </View>
           )}

@@ -1,0 +1,138 @@
+name: Android app
+
+on:
+  push:
+    tags: ["v*"]
+    branches: ["claude/**"]
+    paths: &paths
+      - "src/**"
+      - "plugins/**"
+      - "assets/**"
+      - "app.json"
+      - "package-lock.json"
+      - "tests/android/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+
+      # Android installs an update only when it is signed with the same key.
+      # Without the repository secrets the build uses the public test key.
+      - name: Build the APK
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          signing=()
+          if [ -n "$KEYSTORE" ]; then
+            base64 -d <<<"$KEYSTORE" > "$RUNNER_TEMP/release.keystore"
+            signing=(
+              "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/release.keystore"
+              "-Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD"
+              "-Pandroid.injected.signing.key.alias=$KEY_ALIAS"
+              "-Pandroid.injected.signing.key.password=$KEYSTORE_PASSWORD"
+            )
+          else
+            echo "::notice::ANDROID_KEYSTORE_BASE64 is not set; the APK is signed with the public test key."
+          fi
+          (cd android && ./gradlew assembleRelease --no-daemon \
+            -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 "${signing[@]}")
+          mkdir -p installers
+          version=$(node -p "require('./package.json').version")
+          cp android/app/build/outputs/apk/release/*.apk "installers/English-Desk-$version-android.apk"
+          ls -lh installers
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: english-desk-android
+          path: installers/*.apk
+          if-no-files-found: error
+
+      # The server the app connects to in the test serves this build.
+      - name: Build web application
+        run: npm run build:web
+
+      - name: Allow hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Use the app on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: node --disable-warning=ExperimentalWarning tests/android/smoke.mjs installers/*.apk
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-screenshots
+          path: test-results/android
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the APK
+        uses: actions/download-artifact@v4
+        with:
+          name: english-desk-android
+          path: installers
+
+      # The desktop workflow creates the release for the same tag.
+      - name: Attach the APK to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 60); do
+            gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && break
+            sleep 30
+          done
+          gh release upload "$GITHUB_REF_NAME" installers/*.apk --repo "$GITHUB_REPOSITORY" --clobber

@@ -46,6 +46,10 @@ for (const file of [
   "main.mjs",
   "updater.mjs",
   "update-settings.mjs",
+  "connection.html",
+  "connection.js",
+  "connection-preload.cjs",
+  "preload.cjs",
   "icons/256x256.png",
 ])
   await cp(join(root, "desktop", file), join(app, "desktop", file));

@@ -3,6 +3,7 @@ import {
   themePreference,
   type ThemePreference,
 } from "../../theme";
+import { connection, storageText } from "../../shell";
 import type { Topic } from "../../topics";
 import React from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -288,6 +289,15 @@ export function Navigation({
             <Text style={styles.footerLink}>⚙ Sistem ve gizlilik</Text>
           </Pressable>
         )}
+        {connection() && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => connection()?.()}
+            style={styles.textButton}
+          >
+            <Text style={styles.footerLink}>⇄ Sunucu bağlantısı</Text>
+          </Pressable>
+        )}
         {translationSetup && (
           <Pressable
             accessibilityRole="button"
@@ -303,9 +313,7 @@ export function Navigation({
         )}
         {desktop && (
           <Text style={styles.storageHint}>
-            {Platform.OS === "web"
-              ? "Kayıtlar bu bilgisayarda tutulur."
-              : "Kayıtlar bu cihazda tutulur."}
+            {storageText()}
             {"\n"}Ara sıra yedek almayı unutma.
           </Text>
         )}

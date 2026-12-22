@@ -57,6 +57,8 @@ export function createNotebookServer({
   backupRoot = process.env.ENGLISH_DESK_BACKUP_ROOT ?? "",
   // Optional password protection; see access-control.mjs.
   accessToken = "",
+  // Only behind a reverse proxy that sets X-Forwarded-For itself.
+  trustProxy = false,
   translationInstaller = createTranslationInstaller({
     onFinished: stopTranslation,
     log: installLog(serverLog),
@@ -71,6 +73,7 @@ export function createNotebookServer({
     port: Number(address.port) || (address.protocol === "https:" ? 443 : 80),
     secure: address.protocol === "https:",
     allowRequest,
+    trustProxy,
   });
   const exposed = exposureWarning(origins, access.enabled);
   if (exposed) serverLog.add("warn", exposed);
@@ -451,6 +454,22 @@ export function createNotebookServer({
         }
         return;
       }
+      if (req.url === "/api/notebook/revision") {
+        const allowed = allowRequest(req);
+        const status = !allowed ? 403 : req.method === "GET" ? 200 : 405;
+        res.writeHead(status, {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        });
+        res.end(
+          JSON.stringify(
+            status === 200
+              ? { revision: await store.revision() }
+              : { error: "Desteklenmeyen işlem." },
+          ),
+        );
+        return;
+      }
       if (req.url === "/api/notebook") {
         if (!allowRequest(req)) {
           res.writeHead(403);
@@ -545,7 +564,11 @@ if (
 ) {
   let config;
   try {
-    config = { ...serverConfig(), accessToken: accessTokenFromEnv() };
+    config = {
+      ...serverConfig(),
+      accessToken: accessTokenFromEnv(),
+      trustProxy: process.env.ENGLISH_DESK_TRUST_PROXY === "1",
+    };
   } catch (error) {
     console.error(error.message);
     process.exit(1);

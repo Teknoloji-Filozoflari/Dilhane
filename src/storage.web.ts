@@ -1,10 +1,12 @@
 import { validateNotebook, type Notebook } from "./model.ts";
+import { mergeNotebooks } from "./notebook-merge.ts";
 import { initialNotebook } from "./sample.ts";
 let revision: string | null = null;
-async function request(method: string, body?: unknown) {
+const status = (error: unknown) => (error as { status?: number })?.status;
+async function request(method: string, body?: unknown, path = "") {
   let response: Response;
   try {
-    response = await fetch("/api/notebook", {
+    response = await fetch("/api/notebook" + path, {
       method,
       headers: { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -12,7 +14,7 @@ async function request(method: string, body?: unknown) {
     });
   } catch {
     throw new Error(
-      "Yerel kayıt sunucusuna ulaşılamadı. Uygulamayı yerel başlatıcıyla aç.",
+      "Kayıt sunucusuna ulaşılamadı. Sunucunun açık olduğunu ve bağlantını kontrol et.",
     );
   }
   if (
@@ -20,7 +22,10 @@ async function request(method: string, body?: unknown) {
   )
     throw new Error("Dosya kaydı için uygulamayı yerel başlatıcıyla aç.");
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error ?? "Dosyaya kaydedilemedi.");
+  if (!response.ok)
+    throw Object.assign(new Error(result.error ?? "Dosyaya kaydedilemedi."), {
+      status: response.status,
+    });
   return result;
 }
 export async function loadNotebook(): Promise<Notebook> {
@@ -34,12 +39,85 @@ export async function loadNotebook(): Promise<Notebook> {
   revision = result.revision;
   return validateNotebook(result.data);
 }
-export async function saveNotebook(data: Notebook): Promise<void> {
-  const result = await request("PUT", {
-    data: validateNotebook(data),
-    revision,
-  });
-  revision = result.revision;
+// Saves `data`, which was made by changing `base`. When another device or
+// window saved in between, the change is moved onto that newer notebook and
+// saved again; the merged notebook is returned. Without a `base` there is no
+// telling what was changed here, so the save is refused instead.
+export async function saveNotebook(
+  data: Notebook,
+  base?: Notebook,
+): Promise<Notebook> {
+  let mine = data;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const result = await request("PUT", {
+        data: validateNotebook(mine),
+        revision,
+      });
+      revision = result.revision;
+      return mine;
+    } catch (error) {
+      if (status(error) !== 409 || !base || attempt === 3) throw error;
+    }
+    const latest = await request("GET");
+    if (latest.data === null) throw new Error("Sunucudaki defter boşalmış.");
+    const theirs = validateNotebook(latest.data);
+    mine = validateNotebook(mergeNotebooks(base, mine, theirs));
+    base = theirs;
+    revision = latest.revision;
+  }
+}
+
+// Another device may have saved. Returns null when this copy is the newest,
+// otherwise a function that switches to the newer notebook, unless something
+// was saved from here while it was being fetched.
+async function newerNotebook(): Promise<(() => Notebook | null) | null> {
+  const known = revision;
+  if (known === null) return null;
+  const current = await request("GET", undefined, "/revision");
+  if (!current.revision || current.revision === known) return null;
+  const saved = await request("GET");
+  if (saved.data === null) return null;
+  const checked = validateNotebook(saved.data);
+  return () => {
+    if (revision !== known) return null;
+    revision = saved.revision;
+    return checked;
+  };
+}
+
+const CHECK_EVERY = 15_000;
+// Looks for changes made elsewhere when the page is opened again, and now and
+// then while it is on screen. Being offline is not an error here.
+export function watchNotebook(
+  onNewer: (accept: () => Notebook | null) => void,
+): { check: () => Promise<void>; stop: () => void } {
+  let checking = false;
+  async function check() {
+    if (checking || document.visibilityState !== "visible") return;
+    checking = true;
+    try {
+      const accept = await newerNotebook();
+      if (accept) onNewer(accept);
+    } catch {
+    } finally {
+      checking = false;
+    }
+  }
+  const run = () => void check();
+  const timer = setInterval(run, CHECK_EVERY);
+  document.addEventListener("visibilitychange", run);
+  window.addEventListener("focus", run);
+  window.addEventListener("online", run);
+  return {
+    check,
+    stop() {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", run);
+      window.removeEventListener("focus", run);
+      window.removeEventListener("online", run);
+    },
+  };
 }
 
 export const notebookRevision = () => revision;

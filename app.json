@@ -15,6 +15,16 @@
       "lang": "tr",
       "favicon": "./public/favicon.png"
     },
-    "plugins": ["expo-sharing"]
+    "plugins": ["expo-sharing", "./plugins/android-network.cjs"],
+    "android": {
+      "package": "com.teknolojifilozoflari.englishdesk",
+      "versionCode": 200,
+      "icon": "./assets/app-icon.png",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/app-foreground.png",
+        "backgroundColor": "#D87851"
+      },
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"]
+    }
   }
 }

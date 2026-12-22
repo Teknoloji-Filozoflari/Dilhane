@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Notebook } from "../../model";
-import { loadNotebook, saveNotebook } from "../../storage";
+import { loadNotebook, saveNotebook, watchNotebook } from "../../storage";
 import { errorMessage } from "../types";
 const empty: Notebook = {
   version: 1,
@@ -41,6 +41,26 @@ export function useNotebook(
       active = false;
     };
   }, []);
+  // Follow what other devices save to the same notebook. A change being saved
+  // from here comes first; the next check picks the newer copy up again.
+  const checkRef = useRef<() => Promise<void>>(async () => {});
+  const noticeRef = useRef(onNotice);
+  useEffect(() => {
+    noticeRef.current = onNotice;
+  });
+  useEffect(() => {
+    if (!ready || storageError) return;
+    const watcher = watchNotebook((accept) => {
+      if (busyRef.current) return;
+      const newer = accept();
+      if (!newer) return;
+      dataRef.current = newer;
+      setData(newer);
+      noticeRef.current("Başka cihazda yapılan değişiklikler yüklendi.");
+    });
+    checkRef.current = watcher.check;
+    return watcher.stop;
+  }, [ready, storageError]);
   async function commit(
     operation: (current: Notebook) => Promise<Notebook>,
     recovery = false,
@@ -54,6 +74,7 @@ export function useNotebook(
     }
     busyRef.current = true;
     setBusy(true);
+    let failed = false;
     try {
       const next = await operation(dataRef.current);
       dataRef.current = next;
@@ -61,6 +82,7 @@ export function useNotebook(
       setStorageError("");
       return true;
     } catch (error) {
+      failed = true;
       const message = `Kaydedilemedi: ${errorMessage(error)}`;
       onNotice(message);
       onSaveError(message);
@@ -68,14 +90,15 @@ export function useNotebook(
     } finally {
       busyRef.current = false;
       setBusy(false);
+      // After a conflict the screen must show what the server really has.
+      if (failed) void checkRef.current();
     }
   }
   function persist(update: (current: Notebook) => Notebook, recovery = false) {
     return commit(async (current) => {
       const next = update(current);
       if (next === current) return current;
-      await saveNotebook(next);
-      return next;
+      return saveNotebook(next, current);
     }, recovery);
   }
   return { data, dataRef, ready, storageError, busy, persist, commit };

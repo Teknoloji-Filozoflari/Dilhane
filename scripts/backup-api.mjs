@@ -32,6 +32,7 @@ import {
   isEncryptedBackup,
 } from "./backup-crypto.mjs";
 const TTL = 30 * 60_000;
+const DOWNLOAD_GRACE = 60_000;
 const MAX_PASSWORD_ATTEMPTS = 5;
 async function readBody(req) {
   const chunks = [];
@@ -104,6 +105,7 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
         void dispose(token).catch(() => {});
       }
     };
+    session.expire = expire;
     session.timer = setTimeout(expire, TTL);
     session.timer.unref();
     sessions.set(token, session);
@@ -180,7 +182,11 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
         if (req.method === "HEAD") res.end();
         else {
           await pipeline(createReadStream(session.file), res);
-          await dispose(pathname.slice("/api/backups/download/".length));
+          // Android asks twice: the page's request only starts its download
+          // manager, which then fetches the same address itself.
+          clearTimeout(session.timer);
+          session.timer = setTimeout(session.expire, DOWNLOAD_GRACE);
+          session.timer.unref();
         }
         return true;
       }

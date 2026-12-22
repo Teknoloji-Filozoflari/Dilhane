@@ -1,0 +1,25 @@
+# compose.yaml'a ek: alan adıyla internetten güvenli erişim. Caddy sertifikayı
+# kendisi alır ve yeniler. Sunucu-Kur.sh bu dosyayı .env içinden etkinleştirir;
+# elle: docker compose -f compose.yaml -f compose.https.yaml up -d --build
+services:
+  english-desk:
+    environment:
+      # Giriş denemeleri Caddy'nin değil, gerçek cihazın adresiyle sayılsın.
+      ENGLISH_DESK_TRUST_PROXY: "1"
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      english-desk:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      ENGLISH_DESK_DOMAIN: "${ENGLISH_DESK_DOMAIN:?ENGLISH_DESK_DOMAIN ayarla}"
+    volumes:
+      - ./packaging/server/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+volumes:
+  caddy-data:

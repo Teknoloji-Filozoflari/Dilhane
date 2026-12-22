@@ -9,9 +9,19 @@ export async function loadNotebook(): Promise<Notebook> {
     ? JSON.parse(JSON.stringify(initialNotebook))
     : validateNotebook(JSON.parse(raw));
 }
-export async function saveNotebook(notebook: Notebook): Promise<void> {
+export async function saveNotebook(
+  notebook: Notebook,
+  _base?: Notebook,
+): Promise<Notebook> {
   const checked = validateNotebook(notebook);
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+  return notebook;
+}
+// The notebook on the device has no second writer.
+export function watchNotebook(
+  _onNewer: (accept: () => Notebook | null) => void,
+): { check: () => Promise<void>; stop: () => void } {
+  return { check: async () => {}, stop: () => {} };
 }
 
 export type NotebookSnapshot = { id: string; createdAt: string; size: number };

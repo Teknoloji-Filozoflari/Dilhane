@@ -195,6 +195,10 @@ export function createStore(
       throw error;
     }
   }
+  // What a second device asks now and then, so it must not read the notebook.
+  async function revision() {
+    return databaseReady() ? load().revision : (await read()).revision;
+  }
   function writeDatabase(checked) {
     const handle = open();
     const state = load();
@@ -400,5 +404,13 @@ export function createStore(
       return write(checked, current.data, true);
     });
   }
-  return { read, save, update, listSnapshots, restoreSnapshot, close };
+  return {
+    read,
+    revision,
+    save,
+    update,
+    listSnapshots,
+    restoreSnapshot,
+    close,
+  };
 }

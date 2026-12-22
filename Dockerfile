@@ -5,6 +5,7 @@ ENV EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY App.tsx index.ts app.json tsconfig.json ./
+COPY plugins/ ./plugins/
 COPY src/ ./src/
 COPY scripts/ ./scripts/
 COPY resources/ ./resources/

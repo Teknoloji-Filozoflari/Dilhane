@@ -23,6 +23,19 @@ await build({
 });
 console.log("server-bundle/serve.mjs hazır.");
 
+// The rules for server addresses, shared with the Android app.
+await build({
+  absWorkingDir: root,
+  entryPoints: ["src/server-address.ts"],
+  outfile: "server-bundle/server-address.mjs",
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  target: "node22",
+  logLevel: "warning",
+});
+console.log("server-bundle/server-address.mjs hazır.");
+
 // The updater is bundled next to the server for the same reason: the packaged
 // app has no node_modules. Electron itself stays external.
 await build({

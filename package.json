@@ -51,6 +51,7 @@
     "react-native": "0.86.3",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-web": "^0.21.2",
+    "react-native-webview": "^13.16.1",
     "yauzl": "^3.4.0",
     "yazl": "^3.3.1"
   },

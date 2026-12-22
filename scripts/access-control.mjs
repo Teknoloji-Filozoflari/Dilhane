@@ -143,6 +143,7 @@ export function createAccessGate({
   port = 80,
   secure = false,
   allowRequest = () => true,
+  trustProxy = false,
   now = Date.now,
   windowMs = 10 * 60_000,
   clientLimit = 8,
@@ -154,6 +155,18 @@ export function createAccessGate({
   const failures = new Map(); // client address -> failure times
   let allFailures = [];
 
+  // Behind a reverse proxy every request comes from the proxy, so one person's
+  // wrong guesses would lock everybody out. The proxy adds the address it saw
+  // at the end; anything before that was written by the client.
+  function clientAddress(req) {
+    const forwarded = trustProxy
+      ? String(req.headers["x-forwarded-for"] ?? "")
+          .split(",")
+          .at(-1)
+          .trim()
+      : "";
+    return (forwarded || req.socket?.remoteAddress) ?? "unknown";
+  }
   const recent = (times) => times.filter((time) => now() - time < windowMs);
   function waitSeconds(client) {
     const mine = recent(failures.get(client) ?? []);
@@ -211,7 +224,7 @@ export function createAccessGate({
   function check(req) {
     const header = String(req.headers.authorization ?? "");
     if (/^Bearer /i.test(header)) {
-      const client = req.socket?.remoteAddress ?? "unknown";
+      const client = clientAddress(req);
       const wait = waitSeconds(client);
       if (wait) return wait;
       if (timingSafeEqual(digest(header.slice(7).trim()), tokenDigest))
@@ -235,7 +248,7 @@ export function createAccessGate({
       form
         ? page(res, status, message, headers)
         : json(res, status, { error: message }, headers);
-    const client = req.socket?.remoteAddress ?? "unknown";
+    const client = clientAddress(req);
     const wait = waitSeconds(client);
     if (wait) {
       reply(429, "Çok fazla hatalı deneme. Biraz bekleyip tekrar dene.", {

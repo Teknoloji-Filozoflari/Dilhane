@@ -6,6 +6,8 @@
 !index.ts
 !app.json
 !tsconfig.json
+!plugins/
+!plugins/**
 !src/
 !src/**
 !scripts/
