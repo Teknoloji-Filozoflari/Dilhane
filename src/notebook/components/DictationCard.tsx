@@ -5,6 +5,7 @@ import type { Word } from "../../model";
 import { speak } from "../../speech";
 import { theme } from "../../theme";
 import { useLanguage } from "../language";
+import { usePhone } from "../mobile/phone";
 import { clozeExamples } from "../../word-practice";
 import {
   shortcutsAvailable,
@@ -38,6 +39,7 @@ export function DictationCard({
   onAnswer: (outcome: PracticeOutcome) => Promise<boolean>;
 }) {
   const language = useLanguage();
+  const { phone } = usePhone();
   const sentences = clozeExamples(word);
   const [index, setIndex] = useState(0);
   const sentence = sentences[index] ?? null;
@@ -192,7 +194,7 @@ export function DictationCard({
               ? "Duyamadığın kelime beklemeye devam eder. Duyduysan bu ezber adımı bir kez kaydedilir."
               : "Cevabını kaydettiğinde mevcut Tekrar et aralığı uygulanır."}
           </Text>
-          {shortcutsAvailable && (
+          {shortcutsAvailable && !phone && (
             <Text style={s.hint}>
               {graded.evaluation === "incorrect"
                 ? "Kısayol: 1 sonraki karta geçer."

@@ -11,6 +11,7 @@ import {
   type WordSense,
 } from "../../model";
 import { formatFocus } from "../../note-focus";
+import { mergeLookup, type WordLookup } from "../../word-enrichment";
 import { applyEditor } from "../services/editor";
 import {
   errorMessage,
@@ -118,8 +119,12 @@ export function useNotebookEditor(
     setEditor(buildEditor(kind, row, preset, importNotes));
   }
   // Save a new word card straight from a story, without opening the form.
-  // On the desktop app the dictionary then fills in its meaning.
-  async function quickSaveWord(preset: Record<string, string>) {
+  // On the desktop app the dictionary then fills in its meaning, unless it was
+  // looked up before (`found`).
+  async function quickSaveWord(
+    preset: Record<string, string>,
+    found: WordLookup | null = null,
+  ) {
     let result: ReturnType<typeof applyEditor>;
     try {
       result = applyEditor(
@@ -133,14 +138,31 @@ export function useNotebookEditor(
       setNotice(errorMessage(error));
       return false;
     }
-    const ok = await persist(() => result.data);
+    const { data, recordId } = result;
+    const ok = await persist(() =>
+      found
+        ? {
+            ...data,
+            words: data.words.map((word) =>
+              word.id === recordId
+                ? mergeLookup(
+                    word,
+                    found,
+                    language.code,
+                    data.words.filter((other) => other.id !== recordId),
+                  )
+                : word,
+            ),
+          }
+        : data,
+    );
     if (!ok) return false;
     setNotice(
-      automatic
+      automatic && !found
         ? `“${preset.word}” kartlarına eklendi. Anlamı sözlükten dolduruluyor.`
         : `“${preset.word}” kartlarına eklendi.`,
     );
-    if (automatic) void enrichCards([result.recordId]);
+    if (automatic && !found) void enrichCards([recordId]);
     return true;
   }
   async function submitEditor() {

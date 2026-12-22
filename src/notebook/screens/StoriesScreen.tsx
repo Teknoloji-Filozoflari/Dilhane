@@ -6,7 +6,15 @@ import { STORY_NOTE_CATEGORIES } from "../../model";
 import { StoryLibrary } from "../../StoryLibrary";
 import { Blank, Button } from "../components/ui";
 import { StoryRecommendations } from "../components/StoryRecommendations";
-import type { StudyView } from "../hooks/useStudyView";
+import type { StoryTab, StudyView } from "../hooks/useStudyView";
+import {
+  Chips,
+  ListRow,
+  PageTitle,
+  SearchField,
+  SectionTabs,
+} from "../mobile/parts";
+import { usePhone } from "../mobile/phone";
 import { styles } from "../styles";
 import { storyNoteLabels, type Editor } from "../types";
 import { useLanguage } from "../language";
@@ -25,6 +33,8 @@ type Props = {
     row?: Story,
     preset?: Record<string, string>,
   ) => void;
+  tab: StoryTab;
+  setTab: (tab: StoryTab) => void;
   onRead: (story: Story) => void;
   onOpenNote: (id: string) => void;
 };
@@ -39,9 +49,12 @@ export function StoriesScreen({
   importStatus,
   importStory,
   openEditor,
+  tab,
+  setTab,
   onRead,
   onOpenNote,
 }: Props) {
+  const { phone } = usePhone();
   const {
     noteSearch,
     setNoteSearch,
@@ -64,91 +77,134 @@ export function StoriesScreen({
     [data.storyNotes, data.stories, noteCategory, noteSearch],
   );
   const notePages = Math.max(1, Math.ceil(matchedNotes.length / 20));
-  return (
+  const library = (
+    <StoryLibrary
+      stories={data.stories}
+      words={data.words}
+      wide={desktop}
+      browserState={storyBrowser}
+      onBrowserStateChange={setStoryBrowser}
+      disabled={busy || !!storageError || !!importStatus}
+      onImport={() => {
+        void importStory();
+      }}
+      onAdd={(level) =>
+        openEditor("stories", undefined, { level: level ?? "" })
+      }
+      onRead={onRead}
+      recommendations={
+        levels && <StoryRecommendations data={data} onRead={onRead} />
+      }
+    />
+  );
+  const searchLabel = "Hikâye notlarında ara";
+  const searchHint = "Başlık, not, seçili ifade veya etiket ara…";
+  function search(value: string) {
+    setNoteSearch(value);
+    setNotePage(1);
+  }
+  const categories = ["all", ...STORY_NOTE_CATEGORIES].map((category) => ({
+    value: category,
+    label:
+      category === "all"
+        ? "Tümü"
+        : storyNoteLabels[category as StoryNoteCategory],
+  }));
+  function choose(category: string) {
+    setNoteCategory(category);
+    setNotePage(1);
+  }
+  const list = (
     <>
-      <StoryLibrary
-        stories={data.stories}
-        wide={desktop}
-        browserState={storyBrowser}
-        onBrowserStateChange={setStoryBrowser}
-        disabled={busy || !!storageError || !!importStatus}
-        onImport={() => {
-          void importStory();
-        }}
-        onAdd={(level) =>
-          openEditor("stories", undefined, { level: level ?? "" })
-        }
-        onRead={onRead}
-        recommendations={
-          levels && <StoryRecommendations data={data} onRead={onRead} />
-        }
-      />
-      <View style={styles.sectionHeading}>
-        <Text style={styles.h2}>Hikâye notlarım</Text>
-        <Text style={styles.meta}>{data.storyNotes?.length ?? 0} kayıt</Text>
-      </View>
-      <TextInput
-        accessibilityLabel="Hikâye notlarında ara"
-        placeholder="Başlık, not, seçili ifade veya etiket ara…"
-        value={noteSearch}
-        onChangeText={(value) => {
-          setNoteSearch(value);
-          setNotePage(1);
-        }}
-        style={styles.input}
-      />
-      <View style={styles.levels}>
-        {["all", ...STORY_NOTE_CATEGORIES].map((category) => (
-          <Pressable
-            key={category}
-            accessibilityRole="button"
-            accessibilityState={{ selected: noteCategory === category }}
-            onPress={() => {
-              setNoteCategory(category);
-              setNotePage(1);
-            }}
-            style={[
-              styles.level,
-              noteCategory === category && styles.activeNav,
-            ]}
-          >
-            <Text
-              style={
-                noteCategory === category ? styles.activeText : styles.meta
-              }
-            >
-              {category === "all"
-                ? "Tümü"
-                : storyNoteLabels[category as StoryNoteCategory]}
+      {phone ? (
+        <>
+          <SearchField
+            label={searchLabel}
+            placeholder={searchHint}
+            value={noteSearch}
+            onChange={search}
+          />
+          <Chips value={noteCategory} options={categories} onChange={choose} />
+        </>
+      ) : (
+        <>
+          <View style={styles.sectionHeading}>
+            <Text style={styles.h2}>Hikâye notlarım</Text>
+            <Text style={styles.meta}>
+              {data.storyNotes?.length ?? 0} kayıt
             </Text>
-          </Pressable>
-        ))}
-      </View>
+          </View>
+          <TextInput
+            accessibilityLabel={searchLabel}
+            placeholder={searchHint}
+            value={noteSearch}
+            onChangeText={search}
+            style={styles.input}
+          />
+          <View style={styles.levels}>
+            {categories.map(({ value, label }) => (
+              <Pressable
+                key={value}
+                accessibilityRole="button"
+                accessibilityState={{ selected: noteCategory === value }}
+                onPress={() => choose(value)}
+                style={[
+                  styles.level,
+                  noteCategory === value && styles.activeNav,
+                ]}
+              >
+                <Text
+                  style={
+                    noteCategory === value ? styles.activeText : styles.meta
+                  }
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      )}
       <Text style={styles.meta}>{matchedNotes.length} sonuç</Text>
       {matchedNotes
         .slice(
           (Math.min(notePage, notePages) - 1) * 20,
           Math.min(notePage, notePages) * 20,
         )
-        .map((note) => (
-          <Pressable
-            key={note.id}
-            accessibilityRole="button"
-            onPress={() => {
-              onOpenNote(note.storyId);
-            }}
-            style={[styles.card, { marginBottom: 10, padding: 16 }]}
-          >
-            <Text style={styles.meta}>
-              {storyNoteLabels[note.category]} ·{" "}
-              {data.stories.find((s) => s.id === note.storyId)?.title}
-            </Text>
-            <Text style={styles.h2}>{note.title}</Text>
-            <Text style={styles.muted}>
-              {(note.tags ?? []).map((tag) => `#${tag}`).join("  ")}
-            </Text>
-          </Pressable>
-        ))}
+        .map((note) =>
+          phone ? (
+            <ListRow
+              key={note.id}
+              title={note.title}
+              detail={[
+                storyNoteLabels[note.category],
+                data.stories.find((s) => s.id === note.storyId)?.title,
+                ...(note.tags ?? []).map((tag) => `#${tag}`),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              onPress={() => onOpenNote(note.storyId)}
+            />
+          ) : (
+            <Pressable
+              key={note.id}
+              accessibilityRole="button"
+              onPress={() => {
+                onOpenNote(note.storyId);
+              }}
+              style={[styles.card, { marginBottom: 10, padding: 16 }]}
+            >
+              <Text style={styles.meta}>
+                {storyNoteLabels[note.category]} ·{" "}
+                {data.stories.find((s) => s.id === note.storyId)?.title}
+              </Text>
+              <Text style={styles.h2}>{note.title}</Text>
+              <Text style={styles.muted}>
+                {(note.tags ?? []).map((tag) => `#${tag}`).join("  ")}
+              </Text>
+            </Pressable>
+          ),
+        )}
       {notePages > 1 && (
         <View style={styles.actions}>
           <Button
@@ -175,6 +231,36 @@ export function StoriesScreen({
           title="Henüz hikâye notun yok"
           description="Hikâyede ifade veya cümle seçerek not ekle; etiketlediğin notları burada bul."
         />
+      )}
+    </>
+  );
+  if (!phone)
+    return (
+      <>
+        {library}
+        {list}
+      </>
+    );
+  const shown = tab === "advice" && !levels ? "list" : tab;
+  return (
+    <>
+      <PageTitle>Hikâyeler</PageTitle>
+      <SectionTabs
+        label="Hikâye bölümleri"
+        value={shown}
+        tabs={[
+          { key: "list", title: "Okuma listem" },
+          { key: "notes", title: "Notlarım" },
+          ...(levels ? [{ key: "advice" as const, title: "Sana uygun" }] : []),
+        ]}
+        onChange={setTab}
+      />
+      {shown === "list" ? (
+        library
+      ) : shown === "notes" ? (
+        list
+      ) : (
+        <StoryRecommendations data={data} onRead={onRead} />
       )}
     </>
   );

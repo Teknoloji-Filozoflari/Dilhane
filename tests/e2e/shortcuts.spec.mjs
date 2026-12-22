@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, savedNotebook } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  wordSection,
+} from "./fixture.mjs";
 test.use({ timezoneId: "Europe/Istanbul" });
 const now = new Date("2026-10-19T12:00:00+03:00");
 const card = {
@@ -30,8 +35,8 @@ test("keyboard shortcuts flip a practice card and save the answer", async ({
   await request.put("/api/notebook", { data: { data, revision } });
   await page.clock.install({ time: now });
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Kelime testleri", exact: true }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Kelime testleri").click();
   await page.getByRole("tab", { name: "Klasik kart", exact: true }).click();
   await expect(page.getByText("Kısayol: Boşluk veya Enter")).toBeVisible();
   await page.keyboard.press("Space");

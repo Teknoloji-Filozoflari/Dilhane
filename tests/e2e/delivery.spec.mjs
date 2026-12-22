@@ -3,7 +3,17 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readBackupArchive } from "../../scripts/backup-archive.mjs";
-import { savedNotebook } from "./fixture.mjs";
+import {
+  addWord,
+  memorize,
+  menuEntry,
+  openFigures,
+  openPage,
+  openPlan,
+  savedNotebook,
+  statistics,
+  wordSection,
+} from "./fixture.mjs";
 
 test.use({ timezoneId: "Europe/Istanbul" });
 const learned = new Date("2026-10-20T12:00:00+03:00");
@@ -36,10 +46,8 @@ test("CSV to memorization, next-day recall, live reports, fresh browser session 
   ).toBeTruthy();
   await page.clock.install({ time: learned });
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page
-    .getByRole("button", { name: "CSV / TSV aktarımı", exact: true })
-    .click();
+  await openPage(page, "Kelimeler");
+  await addWord(page, "CSV / Anki");
   const chooser = page.waitForEvent("filechooser");
   await page
     .getByRole("button", { name: "CSV / TSV / Anki dosyası seç", exact: true })
@@ -69,24 +77,25 @@ test("CSV to memorization, next-day recall, live reports, fresh browser session 
   await page
     .getByRole("button", { name: "Kelime aktarımını kapat", exact: true })
     .click();
-  await page.getByRole("button", { name: "Ezbere ekle", exact: true }).click();
-  await page.getByRole("tab", { name: "Ezber", exact: true }).click();
+  await memorize(page, "remember");
+  await wordSection(page, "Ezber").click();
   await page.getByRole("tab", { name: /Ezberlenecekler/ }).click();
   await page
     .getByRole("button", { name: "Anlamı göster", exact: true })
     .click();
   await page.getByRole("button", { name: "Ezberledim", exact: true }).click();
-  await page.getByRole("tab", { name: /00.*Bugün/ }).click();
+  await openFigures(page);
   await expect(page.getByLabel("Yeni öğrenilen", { exact: true })).toHaveText(
     "1 / 1",
   );
   await page.clock.setSystemTime(reviewed);
   await page.reload();
+  await openPlan(page);
   await expect(page.getByLabel("Kalan tekrar", { exact: true })).toHaveText(
     "1",
   );
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Kelime testleri", exact: true }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Kelime testleri").click();
   await page.getByRole("button", { name: "Kartı çevir", exact: true }).click();
   expect((await snapshot(request)).data.words[0].memorization.reviews).toEqual(
     [],
@@ -113,6 +122,7 @@ test("CSV to memorization, next-day recall, live reports, fresh browser session 
   const folder = await mkdtemp(join(tmpdir(), "english-desk-delivery-"));
   try {
     await reopened.goto("/");
+    await openPlan(reopened);
     await expect(
       reopened.getByLabel("Kalan tekrar", { exact: true }),
     ).toHaveText("0");
@@ -122,9 +132,8 @@ test("CSV to memorization, next-day recall, live reports, fresh browser session 
     await expect(
       reopened.getByLabel("Yeni öğrenilen", { exact: true }),
     ).toHaveText("0 / 1");
-    await reopened
-      .getByRole("button", { name: "İlerlemem · İstatistikleri aç" })
-      .click();
+    await openPage(reopened, "Bugün");
+    await statistics(reopened).click();
     await expect(
       reopened.getByLabel("İlk öğrenme kaydı olan", { exact: true }),
     ).toHaveText("1");
@@ -137,7 +146,7 @@ test("CSV to memorization, next-day recall, live reports, fresh browser session 
     await reopened.screenshot({
       path: info.outputPath("delivery-progress.png"),
     });
-    await reopened.getByRole("button", { name: /Yedeği indir/ }).click();
+    await (await menuEntry(reopened, /Yedeği indir/)).click();
     const pending = reopened.waitForEvent("download");
     await reopened
       .getByRole("button", { name: "Yedeği oluştur ve indir", exact: true })

@@ -12,6 +12,8 @@ import { LANGUAGE_CODES, LANGUAGES, type LanguageCode } from "../../languages";
 import type { Notebook } from "../../model";
 import { snapshotsSupported } from "../../storage";
 import type { LibraryController } from "../hooks/useLibrary";
+import { usePhone } from "../mobile/phone";
+import { Sheet } from "../mobile/Sheet";
 import { colors, styles } from "../styles";
 import { Button } from "./ui";
 
@@ -39,13 +41,21 @@ function contents(desk: Notebook) {
 export function LanguageBadge({
   code,
   active,
+  small,
 }: {
   code: LanguageCode;
   active?: boolean;
+  small?: boolean;
 }) {
   return (
-    <View style={[s.badge, active && s.badgeActive]}>
-      <Text style={[s.badgeText, active && { color: "#252D38" }]}>
+    <View style={[s.badge, active && s.badgeActive, small && s.badgeSmall]}>
+      <Text
+        style={[
+          s.badgeText,
+          active && { color: "#252D38" },
+          small && { fontSize: 12 },
+        ]}
+      >
         {code.toUpperCase()}
       </Text>
     </View>
@@ -54,6 +64,7 @@ export function LanguageBadge({
 
 // Which language is being studied: switch, start another one or remove one.
 export function LanguagePicker({ controller: c, onClose, onBackup }: Props) {
+  const { phone } = usePhone();
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<LanguageCode | null>(null);
   const [now] = useState(() => Date.now());
@@ -102,121 +113,134 @@ export function LanguagePicker({ controller: c, onClose, onBackup }: Props) {
       </View>
     );
   }
+  const title = removing
+    ? `${LANGUAGES[removing].name} kaldırılsın mı?`
+    : adding
+      ? "Hangi dili ekleyelim?"
+      : "Hangi dili çalışıyorsun?";
+  const closeLabel = "Dil penceresini kapat";
+  const content = (
+    <>
+      {removing && removed ? (
+        <View style={s.part}>
+          <Text style={styles.muted}>
+            {contents(removed)
+              ? `Bu dildeki bütün kayıtların silinecek: ${contents(removed)}.`
+              : "Bu dilde henüz kayıt yok."}{" "}
+            Diğer dillerin değişmez.
+          </Text>
+          <Text style={styles.muted}>
+            {snapshotsSupported
+              ? "Önce otomatik bir kopya alınır; Otomatik kopyalar bölümünden geri dönebilirsin."
+              : "Bu telefonda otomatik kopya tutulmuyor. Kaldırmadan önce yedeğini indir; sonra geri getirmenin tek yolu o."}
+          </Text>
+          <View style={styles.actions}>
+            <Button secondary onPress={() => setRemoving(null)}>
+              Vazgeç
+            </Button>
+            {!snapshotsSupported && (
+              <Button
+                onPress={() => {
+                  onClose();
+                  onBackup();
+                }}
+              >
+                Önce yedeği indir
+              </Button>
+            )}
+            <Button
+              danger
+              disabled={blocked}
+              onPress={() => {
+                void c.remove(removing).then((ok) => {
+                  if (ok) setRemoving(null);
+                });
+              }}
+            >
+              {`${LANGUAGES[removing].name} dilini kaldır`}
+            </Button>
+          </View>
+        </View>
+      ) : adding ? (
+        <View style={s.part}>
+          {missing.map((code) => (
+            <Pressable
+              key={code}
+              accessibilityRole="button"
+              accessibilityLabel={`${LANGUAGES[code].name} ekle`}
+              disabled={blocked}
+              onPress={() => {
+                void c.add(code).then((ok) => {
+                  if (ok) onClose();
+                });
+              }}
+              style={({ pressed }) => [
+                s.row,
+                s.choice,
+                (pressed || blocked) && { opacity: 0.6 },
+              ]}
+            >
+              <LanguageBadge code={code} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.name}>{LANGUAGES[code].name}</Text>
+                <Text style={styles.hint}>
+                  {LANGUAGES[code].dictionary
+                    ? "Otomatik sözlük ve Türkçe anlam var"
+                    : "Kelimeleri kendin yazarsın"}
+                </Text>
+              </View>
+            </Pressable>
+          ))}
+          <View style={styles.actions}>
+            <Button secondary onPress={() => setAdding(false)}>
+              Geri
+            </Button>
+          </View>
+        </View>
+      ) : (
+        <View style={s.part}>
+          <View accessibilityRole="radiogroup">{c.languages.map(row)}</View>
+          {!!missing.length && (
+            <Pressable
+              accessibilityRole="button"
+              disabled={blocked}
+              onPress={() => setAdding(true)}
+              style={({ pressed }) => [
+                s.add,
+                (pressed || blocked) && { opacity: 0.6 },
+              ]}
+            >
+              <Text style={s.addText}>+ Dil ekle</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+    </>
+  );
+  if (phone)
+    return (
+      <Sheet title={title} closeLabel={closeLabel} onClose={onClose}>
+        {content}
+      </Sheet>
+    );
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={[styles.modal, s.modal]}>
           <View style={styles.modalHeader}>
             <Text accessibilityRole="header" style={styles.h2}>
-              {removing
-                ? `${LANGUAGES[removing].name} kaldırılsın mı?`
-                : adding
-                  ? "Hangi dili ekleyelim?"
-                  : "Hangi dili çalışıyorsun?"}
+              {title}
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Dil penceresini kapat"
+              accessibilityLabel={closeLabel}
               onPress={onClose}
               style={styles.closeButton}
             >
               <Text style={styles.closeText}>×</Text>
             </Pressable>
           </View>
-          {removing && removed ? (
-            <View style={s.body}>
-              <Text style={styles.muted}>
-                {contents(removed)
-                  ? `Bu dildeki bütün kayıtların silinecek: ${contents(removed)}.`
-                  : "Bu dilde henüz kayıt yok."}{" "}
-                Diğer dillerin değişmez.
-              </Text>
-              <Text style={styles.muted}>
-                {snapshotsSupported
-                  ? "Önce otomatik bir kopya alınır; Otomatik kopyalar bölümünden geri dönebilirsin."
-                  : "Bu telefonda otomatik kopya tutulmuyor. Kaldırmadan önce yedeğini indir; sonra geri getirmenin tek yolu o."}
-              </Text>
-              <View style={styles.actions}>
-                <Button secondary onPress={() => setRemoving(null)}>
-                  Vazgeç
-                </Button>
-                {!snapshotsSupported && (
-                  <Button
-                    onPress={() => {
-                      onClose();
-                      onBackup();
-                    }}
-                  >
-                    Önce yedeği indir
-                  </Button>
-                )}
-                <Button
-                  danger
-                  disabled={blocked}
-                  onPress={() => {
-                    void c.remove(removing).then((ok) => {
-                      if (ok) setRemoving(null);
-                    });
-                  }}
-                >
-                  {`${LANGUAGES[removing].name} dilini kaldır`}
-                </Button>
-              </View>
-            </View>
-          ) : adding ? (
-            <ScrollView contentContainerStyle={s.body}>
-              {missing.map((code) => (
-                <Pressable
-                  key={code}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${LANGUAGES[code].name} ekle`}
-                  disabled={blocked}
-                  onPress={() => {
-                    void c.add(code).then((ok) => {
-                      if (ok) onClose();
-                    });
-                  }}
-                  style={({ pressed }) => [
-                    s.row,
-                    s.choice,
-                    (pressed || blocked) && { opacity: 0.6 },
-                  ]}
-                >
-                  <LanguageBadge code={code} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.name}>{LANGUAGES[code].name}</Text>
-                    <Text style={styles.hint}>
-                      {LANGUAGES[code].dictionary
-                        ? "Otomatik sözlük ve Türkçe anlam var"
-                        : "Kelimeleri kendin yazarsın"}
-                    </Text>
-                  </View>
-                </Pressable>
-              ))}
-              <View style={styles.actions}>
-                <Button secondary onPress={() => setAdding(false)}>
-                  Geri
-                </Button>
-              </View>
-            </ScrollView>
-          ) : (
-            <ScrollView contentContainerStyle={s.body}>
-              <View accessibilityRole="radiogroup">{c.languages.map(row)}</View>
-              {!!missing.length && (
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={blocked}
-                  onPress={() => setAdding(true)}
-                  style={({ pressed }) => [
-                    s.add,
-                    (pressed || blocked) && { opacity: 0.6 },
-                  ]}
-                >
-                  <Text style={s.addText}>+ Dil ekle</Text>
-                </Pressable>
-              )}
-            </ScrollView>
-          )}
+          <ScrollView contentContainerStyle={s.body}>{content}</ScrollView>
         </View>
       </View>
     </Modal>
@@ -224,7 +248,8 @@ export function LanguagePicker({ controller: c, onClose, onBackup }: Props) {
 }
 const s = StyleSheet.create({
   modal: { maxWidth: 460 },
-  body: { paddingHorizontal: 22, paddingBottom: 22, paddingTop: 8, gap: 12 },
+  body: { paddingHorizontal: 22, paddingBottom: 22, paddingTop: 8 },
+  part: { gap: 12 },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -247,6 +272,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: colors.line,
   },
+  badgeSmall: { width: 30, height: 30, borderRadius: 8 },
   badgeActive: { backgroundColor: "#D97850" },
   badgeText: { fontSize: 14, fontWeight: "700", color: colors.ink },
   name: { fontSize: 17, fontWeight: "600", color: colors.ink },

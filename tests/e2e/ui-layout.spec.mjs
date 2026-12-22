@@ -1,5 +1,16 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, savedNotebook } from "./fixture.mjs";
+import {
+  addWord,
+  isPhone,
+  notebookFixture,
+  openGrammar,
+  openPage,
+  openTopic,
+  pageTab,
+  savedNotebook,
+  statistics,
+  wordSection,
+} from "./fixture.mjs";
 
 test.beforeEach(async ({ page, request }) => {
   const { revision } = await savedNotebook(request);
@@ -20,6 +31,10 @@ async function contained(page) {
       nodes
         .filter((node) => {
           if (node.closest('[aria-hidden="true"]')) return false;
+          // A row that scrolls sideways may run past the edge.
+          for (let row = node.parentElement; row; row = row.parentElement)
+            if (/auto|scroll/.test(getComputedStyle(row).overflowX))
+              return false;
           const r = node.getBoundingClientRect();
           return (
             r.width && r.height && (r.left < -1 || r.right > innerWidth + 1)
@@ -39,27 +54,16 @@ test("main study screens keep controls within a narrow viewport", async ({
 }, info) => {
   if (info.project.name.startsWith("mobile"))
     await page.setViewportSize({ width: 320, height: 640 });
-  for (const tab of [
-    /00.*Bugün/,
-    /02.*Kelimelerim/,
-    /03.*Gramer/,
-    /04.*Sınavlar/,
-    /01.*Hikâyeler/,
-  ]) {
-    await page.getByRole("tab", { name: tab }).click();
-    await expect(page.getByRole("tab", { name: tab })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+  for (const tab of ["Bugün", "Kelimeler", "Gramer", "Sınavlar", "Hikâyeler"]) {
+    await openPage(page, tab);
+    await expect(pageTab(page, tab)).toHaveAttribute("aria-selected", "true");
     await page.screenshot({
-      path: info.outputPath(`screen-${tab.source.slice(0, 2)}.png`),
+      path: info.outputPath(`screen-${tab}.png`),
     });
     await contained(page);
   }
-  await page.getByRole("tab", { name: /00.*Bugün/ }).click();
-  await page
-    .getByRole("button", { name: "İlerlemem · İstatistikleri aç" })
-    .click();
+  await openPage(page, "Bugün");
+  await statistics(page).click();
   await contained(page);
 });
 
@@ -67,10 +71,8 @@ test("word editor footer remains inside the dialog at short heights", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 480 });
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page
-    .getByRole("button", { name: "+ Kelime ekle", exact: true })
-    .click();
+  await openPage(page, "Kelimeler");
+  await addWord(page);
   await expect(page.getByLabel("İngilizce kelime veya ifade *")).toBeVisible();
   await contained(page);
   const save = page.getByRole("button", { name: "Kaydet", exact: true });
@@ -98,7 +100,16 @@ test("many navigation topics stay scrollable without hiding the study area", asy
     height: 480,
   });
   await page.reload();
-  await page.getByRole("tab", { name: /03.*Gramer/ }).click();
+  await openPage(page, "Gramer");
+  if (isPhone(page)) {
+    // Every heading is a row of the page itself.
+    await openGrammar(page, "Çalışma başlığı 20");
+    await expect(
+      page.getByRole("heading", { name: "Çalışma başlığı 20" }),
+    ).toBeInViewport();
+    await contained(page);
+    return;
+  }
   await expect(
     page.getByRole("button", {
       name: "Gramer alt başlık: Çalışma başlığı 20",
@@ -109,12 +120,7 @@ test("many navigation topics stay scrollable without hiding the study area", asy
   expect(
     await nav.evaluate((el) => el.scrollHeight > el.clientHeight),
   ).toBeTruthy();
-  await page
-    .getByRole("button", {
-      name: "Gramer alt başlık: Çalışma başlığı 20",
-      exact: true,
-    })
-    .click();
+  await openTopic(page, "Gramer", "Çalışma başlığı 20");
   await expect(
     page.getByRole("button", {
       name: "Gramer alt başlık: Çalışma başlığı 20",
@@ -130,26 +136,26 @@ test("many navigation topics stay scrollable without hiding the study area", asy
 test("keyboard focus is visible and shared actions work with Enter", async ({
   page,
 }) => {
-  const today = page.getByRole("tab", { name: /00.*Bugün/ });
+  const today = pageTab(page, "Bugün");
   await page.keyboard.press("Tab");
   await today.focus();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("tab", { name: /01.*Hikâyeler/ })).toBeFocused();
+  await expect(pageTab(page, "Hikâyeler")).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(today).toBeFocused();
   expect(await today.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe(
     "solid",
   );
-  const action = page.getByRole("button", {
-    name: "İlerlemem · İstatistikleri aç",
-  });
+  const action = statistics(page);
   await action.focus();
   expect(await action.evaluate((el) => getComputedStyle(el).outlineWidth)).toBe(
     "2px",
   );
   await page.keyboard.press("Enter");
   await expect(
-    page.getByRole("heading", { name: "Öğrenme istatistiklerin" }),
+    page.getByRole("heading", {
+      name: isPhone(page) ? "İlerlemem" : "Öğrenme istatistiklerin",
+    }),
   ).toBeVisible();
   const field = page.getByLabel("Haftalık başarılı tekrar hedefin");
   await field.focus();
@@ -191,13 +197,11 @@ test("long saved titles and word feedback wrap without losing actions", async ({
     await page.setViewportSize({ width: 320, height: 640 });
   await page.reload();
   await contained(page);
-  await page
-    .getByRole("button", { name: "İlerlemem · İstatistikleri aç" })
-    .click();
+  await statistics(page).click();
   await contained(page);
   await page.screenshot({ path: info.outputPath("progress.png") });
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Kelime testleri", exact: true }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Kelime testleri").click();
   await page.getByRole("button", { name: "Kartı çevir", exact: true }).click();
   await contained(page);
   for (const name of [

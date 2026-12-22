@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, stubVoices, savedNotebook } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  stubVoices,
+  wordSection,
+} from "./fixture.mjs";
 
 test.use({ timezoneId: "Europe/Istanbul" });
 const now = new Date("2026-10-19T12:00:00+03:00");
@@ -24,8 +30,8 @@ async function spoken(page) {
 }
 async function open(page) {
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Kelime testleri", exact: true }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Kelime testleri").click();
   await page.getByRole("tab", { name: "Dikte", exact: true }).click();
 }
 async function typeAnswer(page, text) {

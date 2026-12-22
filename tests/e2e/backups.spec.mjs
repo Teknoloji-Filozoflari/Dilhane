@@ -14,7 +14,12 @@ import {
   isEncryptedBackup,
 } from "../../scripts/backup-crypto.mjs";
 import { makeBackup, emptyNotebook } from "../../src/backup-core.ts";
-import { notebookFixture, savedNotebook as snapshot } from "./fixture.mjs";
+import {
+  menuEntry,
+  notebookFixture,
+  openPage,
+  savedNotebook as snapshot,
+} from "./fixture.mjs";
 
 async function seed(request, data) {
   const { revision } = await snapshot(request);
@@ -25,7 +30,7 @@ async function seed(request, data) {
 }
 async function upload(page, file) {
   const picker = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: /Yedekten geri yükle/ }).click();
+  await (await menuEntry(page, /Yedekten geri yükle/)).click();
   await (await picker).setFiles(file);
 }
 async function download(page, directory) {
@@ -54,7 +59,7 @@ const card = () => ({
 test.beforeEach(async ({ page, request }) => {
   await seed(request, notebookFixture());
   await page.goto("/");
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await expect(
     page.getByRole("button", { name: "A quiet morning", exact: true }),
   ).toBeVisible();
@@ -69,7 +74,7 @@ test("only selected sections are exported with all card fields and story referen
   data.grammar = [{ id: "g", title: "My grammar", body: "Note" }];
   await seed(request, data);
   await page.reload();
-  await page.getByRole("button", { name: /Yedeği indir/ }).click();
+  await (await menuEntry(page, /Yedeği indir/)).click();
   await page.getByRole("button", { name: "Bölüm seç", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Yedeği oluştur ve indir", exact: true }),
@@ -221,7 +226,7 @@ test("ZIP story restoration saves audio and timings while replacing only stories
     );
     expect(response.status()).toBe(206);
     expect(await response.body()).toEqual(bytes.subarray(0, 5));
-    await page.getByRole("button", { name: /Yedeği indir/ }).click();
+    await (await menuEntry(page, /Yedeği indir/)).click();
     await expect(
       page.getByRole("checkbox", { name: "Sesleri de ekle", exact: true }),
     ).toBeChecked();
@@ -291,7 +296,7 @@ test("a password-protected backup downloads encrypted and restores only with the
     data.words = [card()];
     await seed(request, data);
     await page.reload();
-    await page.getByRole("button", { name: /Yedeği indir/ }).click();
+    await (await menuEntry(page, /Yedeği indir/)).click();
     await page
       .getByRole("checkbox", { name: "Parola ile şifrele", exact: true })
       .click();

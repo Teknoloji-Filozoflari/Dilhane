@@ -1,5 +1,13 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, savedNotebook } from "./fixture.mjs";
+import {
+  isPhone,
+  notebookFixture,
+  openFigures,
+  openPage,
+  savedNotebook,
+  statistics,
+  wordSection,
+} from "./fixture.mjs";
 import {
   grammarCards,
   recordLearning,
@@ -139,9 +147,7 @@ async function seed(request, d) {
   ).toBeTruthy();
 }
 async function progress(page) {
-  await page
-    .getByRole("button", { name: "İlerlemem · İstatistikleri aç", exact: true })
-    .click();
+  await statistics(page).click();
 }
 test.beforeEach(async ({ page, request }) => {
   await seed(request, fixture());
@@ -209,9 +215,11 @@ test("weekly goal changes survive reload and daily goal changes preserve the ind
   await expect(
     page.getByLabel("Haftalık başarılı tekrar hedefin", { exact: true }),
   ).toHaveValue("2");
-  await page
-    .getByRole("button", { name: "Bugünkü plana dön", exact: true })
-    .click();
+  if (isPhone(page)) await openFigures(page);
+  else
+    await page
+      .getByRole("button", { name: "Bugünkü plana dön", exact: true })
+      .click();
   await page.getByLabel("Günlük yeni kelime hedefi", { exact: true }).fill("7");
   await page
     .getByRole("button", { name: "Hedefi kaydet", exact: true })
@@ -220,6 +228,7 @@ test("weekly goal changes survive reload and daily goal changes preserve the ind
     .poll(async () => (await read(request)).studyPreferences?.dailyNewWordGoal)
     .toBe(7);
   expect((await read(request)).studyPreferences.weeklyReviewGoal).toBe(2);
+  if (isPhone(page)) await openPage(page, "Bugün");
   await progress(page);
   await expect(
     page.getByLabel("Bugünkü öğrenme hedefi", { exact: true }),
@@ -266,8 +275,8 @@ test("recording a real word review updates retention and success history while p
   page,
   request,
 }) => {
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Kelime testleri", exact: true }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Kelime testleri").click();
   await expect(page.getByLabel("Test sorusu", { exact: true })).toHaveText(
     "remember",
   );
@@ -281,7 +290,7 @@ test("recording a real word review updates retention and success history while p
   await expect
     .poll(async () => (await read(request)).words[0].answerHistory.length)
     .toBe(3);
-  await page.getByRole("tab", { name: /Bugün/ }).click();
+  await openPage(page, "Bugün");
   await progress(page);
   await expect(
     page.getByLabel("Başarılı tekrarı bulunan", { exact: true }),

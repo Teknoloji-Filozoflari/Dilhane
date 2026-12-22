@@ -1,5 +1,13 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction, savedNotebook } from "./fixture.mjs";
+import {
+  menuEntry,
+  notebookFixture,
+  openPage,
+  pageTab,
+  savedNotebook,
+  settled,
+  storyAction,
+} from "./fixture.mjs";
 
 // The web app inside the Android app: the web view offers one function to post
 // messages with, and no voices, downloads or address bar.
@@ -36,17 +44,17 @@ test.beforeEach(async ({ page, request }) => {
     };
   });
   await page.goto("/");
-  await expect(page.getByRole("tab", { name: /Hikâyeler/ })).toBeVisible();
+  await expect(pageTab(page, "Hikâyeler")).toBeVisible();
 });
 
 test("the page hands speaking, files and the connection to the app", async ({
   page,
 }) => {
   expect(await messages(page)).toEqual([{ type: "ready" }]);
-  await page.getByRole("button", { name: /Sunucu bağlantısı/ }).click();
+  await (await menuEntry(page, /Sunucu bağlantısı/)).click();
   expect((await messages(page)).at(-1)).toEqual({ type: "connection" });
 
-  await page.getByRole("tab", { name: /Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
   await page.getByRole("button", { name: "quiet", exact: true }).click();
   await page
     .getByRole("button", { name: /dinle|seslendir/i })
@@ -64,22 +72,17 @@ test("the phone's back button closes a dialog, then the story, then leaves", asy
   page,
 }) => {
   const back = () => page.evaluate(() => window.englishDeskBack());
-  await page.getByRole("tab", { name: /Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await page
     .getByRole("button", { name: "A quiet morning", exact: true })
     .click();
   await page.getByRole("button", { name: "Hikâye menüsü" }).click();
   await expect(page.getByRole("menu")).toBeVisible();
+  await settled(page);
   await page.keyboard.press("Escape");
   await storyAction(page, "Düzenle");
   await expect(page.locator('[aria-modal="true"]')).toBeVisible();
-  // A dialog listens only once it has finished fading in.
-  await page.evaluate(async () => {
-    const frame = () => new Promise(requestAnimationFrame);
-    // The fade may start a moment after the dialog is in the page.
-    for (let still = 0; still < 10; await frame())
-      still = document.getAnimations().length ? 0 : still + 1;
-  });
+  await settled(page);
   expect(await back()).toBe(true);
   await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
   await expect(
@@ -90,9 +93,6 @@ test("the phone's back button closes a dialog, then the story, then leaves", asy
     0,
   );
   expect(await back()).toBe(true);
-  await expect(page.getByRole("tab", { name: /Bugün/ })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  await expect(pageTab(page, "Bugün")).toHaveAttribute("aria-selected", "true");
   expect(await back()).toBe(false);
 });

@@ -6,7 +6,11 @@ export type PageMessage =
   | { type: "connection" }
   | { type: "back"; handled: boolean }
   | { type: "speak"; text: string; rate: number; language: string }
+  | { type: "stop" }
   | { type: "file"; name: string; mime: string; base64: string };
+
+// A whole story; no story text can be longer.
+const MAX_SPOKEN = 500_000;
 
 export function parsePageMessage(text: string): PageMessage | null {
   let value: Record<string, unknown>;
@@ -18,6 +22,7 @@ export function parsePageMessage(text: string): PageMessage | null {
   switch (value?.type) {
     case "ready":
     case "connection":
+    case "stop":
       return { type: value.type };
     case "back":
       return { type: "back", handled: value.handled === true };
@@ -25,7 +30,7 @@ export function parsePageMessage(text: string): PageMessage | null {
       if (typeof value.text !== "string" || !value.text.trim()) return null;
       return {
         type: "speak",
-        text: value.text.slice(0, 4000),
+        text: value.text.slice(0, MAX_SPOKEN),
         rate:
           typeof value.rate === "number" && value.rate >= 0.1 && value.rate <= 2
             ? value.rate

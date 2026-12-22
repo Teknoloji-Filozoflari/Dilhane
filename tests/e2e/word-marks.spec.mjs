@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction, savedNotebook } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openPage,
+  openWordForm,
+  savedNotebook,
+  storyAction,
+} from "./fixture.mjs";
 
 const card = (id, word, meaning, type, stories = ["story-test"]) => ({
   id,
@@ -31,7 +37,7 @@ test.beforeEach(async ({ page, request }) => {
   const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   await page.goto("/");
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await page
     .getByRole("button", { name: "A quiet morning", exact: true })
     .click();
@@ -70,7 +76,7 @@ test("a saved phrase is marked in the story, inflected too", async ({
   });
   await expect(looks.locator(".reading-root")).toHaveText("look");
   await expect(at.locator(".reading-root")).toHaveText("at");
-  await at.click();
+  await openWordForm(page, at);
   await expect(page.getByLabel("İngilizce kelime veya ifade *")).toHaveValue(
     "look at",
   );
@@ -80,10 +86,10 @@ test("tapping a form opens the saved card instead of a new one", async ({
   page,
 }) => {
   const word = page.getByLabel("İngilizce kelime veya ifade *");
-  await page.getByRole("button", { name: /^called/ }).click();
+  await openWordForm(page, page.getByRole("button", { name: /^called/ }));
   await expect(word).toHaveValue("call");
   await page.getByRole("button", { name: "Vazgeç", exact: true }).click();
-  await page.getByRole("button", { name: /^looked/ }).click();
+  await openWordForm(page, page.getByRole("button", { name: /^looked/ }));
   await expect(word).toHaveValue("look");
   await page.getByRole("button", { name: "Vazgeç", exact: true }).click();
   // The menu still saves a form as a card of its own.
@@ -107,7 +113,7 @@ test("the meaning balloon is readable: whole, on screen and off its word", async
   data.desks.en.stories[0].text = "Call me. ".repeat(60).trim();
   await page.request.put("/api/notebook", { data: { data, revision } });
   await page.reload();
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await page
     .getByRole("button", { name: "A quiet morning", exact: true })
     .click();

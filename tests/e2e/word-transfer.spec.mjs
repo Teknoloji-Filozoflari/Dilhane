@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { notebookFixture, savedNotebook } from "./fixture.mjs";
+import {
+  addWord,
+  notebookFixture,
+  openPage,
+  savedNotebook,
+} from "./fixture.mjs";
 import { apkgToText, wordsToApkg } from "../../scripts/anki-package.mjs";
 import {
   decodeTransferBytes,
@@ -82,10 +87,8 @@ async function preview(page) {
 test.beforeEach(async ({ page, request }) => {
   await seed(request, fixture());
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page
-    .getByRole("button", { name: "CSV / TSV aktarımı", exact: true })
-    .click();
+  await openPage(page, "Kelimeler");
+  await addWord(page, "CSV / Anki");
 });
 test("CSV preview reports adds, existing/file duplicates and invalid rows, then imports only after explicit confirmation", async ({
   page,
@@ -131,9 +134,11 @@ test("CSV preview reports adds, existing/file duplicates and invalid rows, then 
     .getByRole("button", { name: "Kelime aktarımını kapat", exact: true })
     .click();
   await page.reload();
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
   await page.getByRole("button", { name: "give up", exact: true }).click();
-  await expect(page.getByText("vazgeçmek", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("vazgeçmek", { exact: true }).last(),
+  ).toBeVisible();
 });
 test("unknown headers can be mapped manually; changing a mapping invalidates the prior plan", async ({
   page,

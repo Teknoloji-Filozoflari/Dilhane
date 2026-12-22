@@ -16,6 +16,7 @@ import { Blank, Button, Field } from "../components/ui";
 import { styles } from "../styles";
 import { makeId, type Persist } from "../types";
 import { useStudyClock } from "../hooks/useStudyClock";
+import { usePhone } from "../mobile/phone";
 
 export function GrammarPracticeScreen({
   data,
@@ -26,6 +27,7 @@ export function GrammarPracticeScreen({
   persist: Persist;
   disabled: boolean;
 }) {
+  const { phone } = usePhone();
   const now = useStudyClock(),
     today = calendarDay(new Date(now));
   const [mode, setMode] = useState<"recall" | "choice" | "completion">(
@@ -114,7 +116,7 @@ export function GrammarPracticeScreen({
   }
   return (
     <View style={{ gap: 18, marginBottom: 24 }}>
-      <Text style={styles.h2}>Gramer çalışması</Text>
+      {!phone && <Text style={styles.h2}>Gramer çalışması</Text>}
       <Text style={styles.hint}>
         Not başlığından kuralı hatırla. Örnek seçme ve cümle tamamlama soruları
         kendi notuna bağlanır; doğru cevaplarını sen belirlersin.

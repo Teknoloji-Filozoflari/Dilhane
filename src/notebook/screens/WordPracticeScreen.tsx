@@ -31,6 +31,9 @@ import { WordCardBack } from "../components/WordCardBack";
 import { theme } from "../../theme";
 import type { Persist } from "../types";
 import { useLanguage } from "../language";
+import { Chips } from "../mobile/parts";
+import { usePhone } from "../mobile/phone";
+import { serif } from "../styles";
 import { withArticle } from "../../german";
 
 export function WordPracticeScreen({
@@ -43,6 +46,7 @@ export function WordPracticeScreen({
   disabled: boolean;
 }) {
   const language = useLanguage();
+  const { phone } = usePhone();
   const [mode, setMode] = useState<PracticeMode>("classic");
   const [direction, setDirection] = useState<Direction>("en-tr");
   const [handled, setHandled] = useState<string[]>([]);
@@ -88,31 +92,46 @@ export function WordPracticeScreen({
   }
   return (
     <View style={s.stack}>
-      <Text style={s.title}>Aktif hatırlama</Text>
+      {!phone && <Text style={s.title}>Aktif hatırlama</Text>}
       <Text style={s.hint}>
         Ezber listendeki kelimeler 1–3–7–14–30–60 takvimini kullanır. Diğer
         kelimeler mevcut Tekrar et motoruna kaydedilir. Henüz zamanı gelmeyen
         kelimeler gösterilmez.
       </Text>
-      <View style={s.row}>
-        {PRACTICE_MODES.map(([key]) => (
-          <Pressable
-            key={key}
-            accessibilityRole="tab"
-            aria-selected={mode === key}
-            accessibilityState={{ selected: mode === key }}
-            style={[s.tab, mode === key && s.selected]}
-            onPress={() => {
-              setMode(key);
-              reset();
-            }}
-          >
-            <Text style={[s.hint, mode === key && { color: theme.onAccent }]}>
-              {practiceLabel(key, language.name)}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      {phone ? (
+        <Chips
+          role="tab"
+          value={mode}
+          options={PRACTICE_MODES.map(([key]) => ({
+            value: key,
+            label: practiceLabel(key, language.name),
+          }))}
+          onChange={(key) => {
+            setMode(key as PracticeMode);
+            reset();
+          }}
+        />
+      ) : (
+        <View style={s.row}>
+          {PRACTICE_MODES.map(([key]) => (
+            <Pressable
+              key={key}
+              accessibilityRole="tab"
+              aria-selected={mode === key}
+              accessibilityState={{ selected: mode === key }}
+              style={[s.tab, mode === key && s.selected]}
+              onPress={() => {
+                setMode(key);
+                reset();
+              }}
+            >
+              <Text style={[s.hint, mode === key && { color: theme.onAccent }]}>
+                {practiceLabel(key, language.name)}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       {mode === "written" && (
         <View style={s.row}>
           {(
@@ -203,6 +222,7 @@ function PracticeCard({
   onAnswer: (outcome: PracticeOutcome) => Promise<boolean>;
 }) {
   const language = useLanguage();
+  const { phone } = usePhone();
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState<Evaluation | "revealed" | null>(
     null,
@@ -266,7 +286,12 @@ function PracticeCard({
         <Text
           selectable
           accessibilityLabel="Test sorusu"
-          style={[s.prompt, { flexShrink: 1 }]}
+          style={[
+            s.prompt,
+            { flexShrink: 1 },
+            phone &&
+              (!!cloze || actualDirection === "en-tr") && { fontFamily: serif },
+          ]}
         >
           {prompt}
         </Text>
@@ -342,7 +367,7 @@ function PracticeCard({
               >
                 {mode === "classic" ? "Kartı çevir" : "Cevabı göster"}
               </Button>
-              {shortcutsAvailable && (
+              {shortcutsAvailable && !phone && (
                 <Text style={s.hint}>Kısayol: Boşluk veya Enter</Text>
               )}
             </>
@@ -388,7 +413,7 @@ function PracticeCard({
               ? "Hatırlamadığın kelime beklemeye devam eder. Hatırladıysan bu ezber adımı bir kez kaydedilir."
               : "Cevabını kaydettiğinde mevcut Tekrar et aralığı uygulanır."}
           </Text>
-          {shortcutsAvailable && (
+          {shortcutsAvailable && !phone && (
             <Text style={s.hint}>
               {feedback === "incorrect"
                 ? "Kısayol: 1 sonraki karta geçer."

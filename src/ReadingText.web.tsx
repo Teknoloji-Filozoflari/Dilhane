@@ -19,6 +19,7 @@ export function ReadingText({
   fontSize = 22,
   lineHeight = 1.9,
   hardWords,
+  underline = false,
 }: {
   text: string;
   savedWords: Word[];
@@ -29,6 +30,8 @@ export function ReadingText({
   lineHeight?: number;
   /** Lowercased words to mark as likely unknown, with their CEFR level. */
   hardWords?: Map<string, string>;
+  /** Saved words get a line below them instead of a tinted background. */
+  underline?: boolean;
 }) {
   const { code } = useLanguage();
   const matches = useMemo(
@@ -95,7 +98,7 @@ export function ReadingText({
             return phrase ? (
               <span
                 key={`${index}-${chunkIndex}`}
-                style={{ background: theme.accentSoft }}
+                style={underline ? undefined : { background: theme.accentSoft }}
               >
                 {" "}
               </span>
@@ -189,11 +192,19 @@ export function ReadingText({
                       background:
                         selectedStart === absolute.start
                           ? theme.amber
-                          : phrase
+                          : phrase && !underline
                             ? theme.accentSoft
                             : !savedWord && note && !ink
                               ? theme.highlight
                               : undefined,
+                      ...(underline && savedWord
+                        ? {
+                            textDecorationLine: "underline",
+                            textDecorationColor: theme.accent,
+                            textDecorationThickness: 2,
+                            textUnderlineOffset: 5,
+                          }
+                        : {}),
                       ...(hardLevel
                         ? {
                             textDecorationLine: "underline",
@@ -216,7 +227,9 @@ export function ReadingText({
                                 ink === theme.noteFocus ? ink : theme.accent,
                               borderRadius: 3,
                               background:
-                                phrase || selectedStart === absolute.start
+                                underline ||
+                                phrase ||
+                                selectedStart === absolute.start
                                   ? undefined
                                   : theme.accentSoft,
                             }}

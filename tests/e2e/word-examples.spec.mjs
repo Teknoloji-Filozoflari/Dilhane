@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, savedNotebook } from "./fixture.mjs";
+import { notebookFixture, openPage, savedNotebook } from "./fixture.mjs";
 
 const ACCENT = "rgb(168, 68, 39)";
 
@@ -34,7 +34,7 @@ test("examples show the card's own word in color", async ({
   const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
   await page.getByRole("button", { name: "consecutive", exact: true }).click();
   for (const [sentence, word] of [
     [/fifth consevutive weekend/, "consevutive"],

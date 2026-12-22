@@ -4,7 +4,8 @@ import type { Notebook, Story, StoryNote, Token, Word } from "../../model";
 import { ReadingText } from "../../ReadingText";
 import { StoryAudio } from "../../StoryAudio";
 import { StorySeriesPanel } from "../../StorySeriesPanel";
-import { ActionMenu } from "../components/ActionMenu";
+import { ActionMenu, type MenuAction } from "../components/ActionMenu";
+import { TopMenu, usePhone } from "../mobile/phone";
 import { NoteSelection } from "../components/NoteSelection";
 import { Blank, Button } from "../components/ui";
 import type { StudyView } from "../hooks/useStudyView";
@@ -27,6 +28,8 @@ type Props = {
   setPhraseToWord: (value: boolean) => void;
   setPhraseMode: (value: boolean) => void;
   phraseStart: Token | null;
+  // The word shown in the panel below the text.
+  tappedStart?: number;
   setPhraseStart: (value: Token | null) => void;
   sentenceMode: boolean;
   setSentenceMode: (value: boolean) => void;
@@ -55,6 +58,7 @@ export function ReaderScreen({
   setPhraseToWord,
   setPhraseMode,
   phraseStart,
+  tappedStart,
   setPhraseStart,
   sentenceMode,
   setSentenceMode,
@@ -69,6 +73,7 @@ export function ReaderScreen({
   setQuickSave,
   wordCard,
 }: Props) {
+  const { phone } = usePhone();
   const storyWords = useMemo(
     () =>
       data.words.filter(
@@ -79,6 +84,7 @@ export function ReaderScreen({
   const level = useTextLevel(story.text, data.words, useLanguage().levels);
   const estimate = level.result?.estimate ?? "";
   const {
+    normalSize,
     readerSize,
     setReaderSize,
     readerSpacing,
@@ -86,107 +92,122 @@ export function ReaderScreen({
     readerSettingsOpen,
     setReaderSettingsOpen,
   } = readerSettings;
+  const actions: MenuAction[] = [
+    {
+      label: "Kelime/ifade kaydet",
+      hint: "Birkaç kelimeyi tek kart yap.",
+      onPress: onSelectWordPhrase,
+    },
+    {
+      label: quickSave ? "⚡ Tek tıkla kaydet: Açık" : "⚡ Tek tıkla kaydet",
+      hint: "Dokunduğun kelime hemen eklenir.",
+      active: quickSave,
+      onPress: () => setQuickSave(!quickSave),
+    },
+    {
+      label: phraseMode ? "Seçimi iptal et" : "İfade seç",
+      hint: phraseMode ? undefined : "Birkaç kelimeye not ekle.",
+      active: phraseMode,
+      onPress: () => {
+        setPhraseToWord(false);
+        setPhraseMode(!phraseMode);
+        setPhraseStart(null);
+        setSentenceMode(false);
+      },
+    },
+    {
+      label: sentenceMode ? "Cümle seçimini iptal et" : "Cümleyi seç",
+      hint: sentenceMode ? undefined : "Bütün cümleye not ekle.",
+      active: sentenceMode,
+      onPress: () => {
+        setSentenceMode(!sentenceMode);
+        setPhraseMode(false);
+        setPhraseStart(null);
+      },
+    },
+    {
+      label: story.read ? "✓ Okundu · Geri al" : "Okudum",
+      divided: true,
+      disabled: busy,
+      onPress: () => {
+        void persist((current) => ({
+          ...current,
+          stories: current.stories.map((s) =>
+            s.id === story.id ? { ...s, read: !s.read } : s,
+          ),
+        }));
+      },
+    },
+    {
+      label: "Okuma görünümü",
+      active: readerSettingsOpen,
+      onPress: () => setReaderSettingsOpen((value) => !value),
+    },
+    ...(level.available && !level.boxOpen
+      ? [
+          {
+            label: "Tahmini seviyeyi göster",
+            onPress: () => level.setBoxOpen(true),
+          },
+        ]
+      : []),
+    {
+      label: "Düzenle",
+      divided: true,
+      onPress: () => openEditor("stories", story),
+    },
+    {
+      label: "Sil",
+      danger: true,
+      onPress: () => deleteItem("stories", story.id),
+    },
+  ];
+  const tags = (
+    <View style={styles.readerTags}>
+      <View style={[styles.tag, { marginBottom: 0 }]}>
+        <Text style={styles.tagText}>
+          {story.level}
+          {story.sample ? " · Örnek hikâye" : ""}
+        </Text>
+      </View>
+      {story.read && <Text style={styles.readMark}>✓ Okundu</Text>}
+    </View>
+  );
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        style={styles.back}
-        onPress={() => onBack()}
+      {!phone && (
+        <Pressable
+          accessibilityRole="button"
+          style={styles.back}
+          onPress={() => onBack()}
+        >
+          <Text style={styles.textButtonLabel}>← Hikâyelerime dön</Text>
+        </Pressable>
+      )}
+      <View
+        style={phone ? undefined : [styles.reader, !desktop && { padding: 22 }]}
       >
-        <Text style={styles.textButtonLabel}>← Hikâyelerime dön</Text>
-      </Pressable>
-      <View style={[styles.reader, !desktop && { padding: 22 }]}>
-        <View style={styles.readerTop}>
-          <View style={styles.readerTags}>
-            <View style={[styles.tag, { marginBottom: 0 }]}>
-              <Text style={styles.tagText}>
-                {story.level}
-                {story.sample ? " · Örnek hikâye" : ""}
-              </Text>
+        {phone ? (
+          <>
+            <TopMenu label="Hikâye menüsü" actions={actions} />
+            <Text accessibilityRole="header" style={styles.phoneReaderTitle}>
+              {story.title}
+            </Text>
+            {tags}
+          </>
+        ) : (
+          <>
+            <View style={styles.readerTop}>
+              {tags}
+              <ActionMenu label="Hikâye menüsü" actions={actions} />
             </View>
-            {story.read && <Text style={styles.readMark}>✓ Okundu</Text>}
-          </View>
-          <ActionMenu
-            label="Hikâye menüsü"
-            actions={[
-              {
-                label: "Kelime/ifade kaydet",
-                hint: "Birkaç kelimeyi tek kart yap.",
-                onPress: onSelectWordPhrase,
-              },
-              {
-                label: quickSave
-                  ? "⚡ Tek tıkla kaydet: Açık"
-                  : "⚡ Tek tıkla kaydet",
-                hint: "Dokunduğun kelime hemen eklenir.",
-                active: quickSave,
-                onPress: () => setQuickSave(!quickSave),
-              },
-              {
-                label: phraseMode ? "Seçimi iptal et" : "İfade seç",
-                hint: phraseMode ? undefined : "Birkaç kelimeye not ekle.",
-                active: phraseMode,
-                onPress: () => {
-                  setPhraseToWord(false);
-                  setPhraseMode(!phraseMode);
-                  setPhraseStart(null);
-                  setSentenceMode(false);
-                },
-              },
-              {
-                label: sentenceMode ? "Cümle seçimini iptal et" : "Cümleyi seç",
-                hint: sentenceMode ? undefined : "Bütün cümleye not ekle.",
-                active: sentenceMode,
-                onPress: () => {
-                  setSentenceMode(!sentenceMode);
-                  setPhraseMode(false);
-                  setPhraseStart(null);
-                },
-              },
-              {
-                label: story.read ? "✓ Okundu · Geri al" : "Okudum",
-                divided: true,
-                disabled: busy,
-                onPress: () => {
-                  void persist((current) => ({
-                    ...current,
-                    stories: current.stories.map((s) =>
-                      s.id === story.id ? { ...s, read: !s.read } : s,
-                    ),
-                  }));
-                },
-              },
-              {
-                label: "Okuma görünümü",
-                active: readerSettingsOpen,
-                onPress: () => setReaderSettingsOpen((value) => !value),
-              },
-              ...(level.available && !level.boxOpen
-                ? [
-                    {
-                      label: "Tahmini seviyeyi göster",
-                      onPress: () => level.setBoxOpen(true),
-                    },
-                  ]
-                : []),
-              {
-                label: "Düzenle",
-                divided: true,
-                onPress: () => openEditor("stories", story),
-              },
-              {
-                label: "Sil",
-                danger: true,
-                onPress: () => deleteItem("stories", story.id),
-              },
-            ]}
-          />
-        </View>
-        <Text style={styles.readerTitle}>{story.title}</Text>
-        <Text style={styles.hint}>
-          Bir kelimeye dokununca kartı açılır. Birkaç kelimeyi birlikte
-          kaydetmek veya not eklemek için sağ üstteki menüyü kullan.
-        </Text>
+            <Text style={styles.readerTitle}>{story.title}</Text>
+            <Text style={styles.hint}>
+              Bir kelimeye dokununca kartı açılır. Birkaç kelimeyi birlikte
+              kaydetmek veya not eklemek için sağ üstteki menüyü kullan.
+            </Text>
+          </>
+        )}
         {readerSettingsOpen && (
           <View style={styles.tip}>
             <Text style={styles.hint}>
@@ -219,7 +240,7 @@ export function ReaderScreen({
               <Button
                 secondary
                 onPress={() => {
-                  setReaderSize(22);
+                  setReaderSize(normalSize);
                   setReaderSpacing(1.9);
                 }}
               >
@@ -375,7 +396,8 @@ export function ReaderScreen({
           savedNotes={(data.storyNotes ?? []).filter(
             (note) => note.storyId === story.id,
           )}
-          selectedStart={phraseStart?.start}
+          selectedStart={phraseStart?.start ?? tappedStart}
+          underline={phone}
           onPick={pickToken}
           fontSize={readerSize}
           lineHeight={readerSpacing}

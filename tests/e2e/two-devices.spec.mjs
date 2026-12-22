@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, savedNotebook } from "./fixture.mjs";
+import {
+  addWord,
+  notebookFixture,
+  openPage,
+  pageTab,
+  savedNotebook,
+} from "./fixture.mjs";
 
 const read = async (request) => savedNotebook(request);
 test.beforeEach(async ({ request }) => {
@@ -9,11 +15,9 @@ test.beforeEach(async ({ request }) => {
   });
   expect(response.ok()).toBe(true);
 });
-async function addWord(page, word) {
-  await page.getByRole("tab", { name: /Kelimelerim/ }).click();
-  await page
-    .getByRole("button", { name: "+ Kelime ekle", exact: true })
-    .click();
+async function saveWord(page, word) {
+  await openPage(page, "Kelimeler");
+  await addWord(page);
   await page.getByLabel("İngilizce kelime veya ifade *").fill(word);
   await page.getByLabel("İlk Türkçe anlam / açıklama").fill("anlam");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
@@ -29,10 +33,10 @@ test("words added on two open devices are both saved and appear on both", async 
 }) => {
   const phone = await context.newPage();
   await Promise.all([page.goto("/"), phone.goto("/")]);
-  await expect(phone.getByRole("tab", { name: /Kelimelerim/ })).toBeVisible();
-  await addWord(page, "harbour");
+  await expect(pageTab(phone, "Kelimeler")).toBeVisible();
+  await saveWord(page, "harbour");
   // The phone still shows the older notebook when it saves.
-  await addWord(phone, "lantern");
+  await saveWord(phone, "lantern");
   const words = (await read(request)).data.words.map((item) => item.word);
   expect(words.sort()).toEqual(["harbour", "lantern"]);
   await expect(
@@ -50,10 +54,8 @@ test("an open form survives a change that arrives from another device", async ({
   request,
 }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: /Kelimelerim/ }).click();
-  await page
-    .getByRole("button", { name: "+ Kelime ekle", exact: true })
-    .click();
+  await openPage(page, "Kelimeler");
+  await addWord(page);
   await page.getByLabel("İngilizce kelime veya ifade *").fill("lantern");
   const { data, revision } = await read(request);
   data.grammar.push({ id: "g", title: "Başka cihaz", body: "Not" });

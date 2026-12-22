@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, savedNotebook } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  wordSection,
+} from "./fixture.mjs";
 test.use({ timezoneId: "Europe/Istanbul" });
 const now = new Date("2026-10-19T12:00:00+03:00");
 const word = () => ({
@@ -36,8 +41,8 @@ async function seed(request, card) {
 }
 async function open(page, mode) {
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Kelime testleri", exact: true }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Kelime testleri").click();
   await page.getByRole("tab", { name: mode, exact: true }).click();
 }
 test.beforeEach(async ({ page, request }) => {
@@ -87,10 +92,8 @@ for (const [mode, reveal, input, prompt] of modes) {
       page.getByText("Bu tur tamamlandı", { exact: true }),
     ).toBeVisible();
     await page.reload();
-    await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-    await page
-      .getByRole("tab", { name: "Kelime testleri", exact: true })
-      .click();
+    await openPage(page, "Kelimeler");
+    await wordSection(page, "Kelime testleri").click();
     await expect(
       page.getByText("Bu modda çalışılacak kelime yok", { exact: true }),
     ).toBeVisible();

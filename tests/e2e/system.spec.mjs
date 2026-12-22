@@ -3,7 +3,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readBackupArchive } from "../../scripts/backup-archive.mjs";
-import { notebookFixture, savedNotebook } from "./fixture.mjs";
+import { menuEntry, notebookFixture, savedNotebook } from "./fixture.mjs";
 
 const AUTO = /^dilhane-auto-\d{8}-\d{6}\.zip$/;
 
@@ -21,7 +21,7 @@ async function seed(request) {
 }
 async function openPanel(page) {
   await page.goto("/");
-  await page.getByRole("button", { name: /Sistem ve gizlilik/ }).click();
+  await (await menuEntry(page, /Sistem ve gizlilik/)).click();
   await expect(
     page.getByRole("heading", { name: "Sistem ve gizlilik", exact: true }),
   ).toBeVisible();
@@ -63,7 +63,7 @@ test("offline mode is switched in the panel and kept by the server", async ({
   expect(status.offline).toBe(true);
 
   await page.reload();
-  await page.getByRole("button", { name: /Sistem ve gizlilik/ }).click();
+  await (await menuEntry(page, /Sistem ve gizlilik/)).click();
   await expect(
     page.getByRole("checkbox", { name: "İnternete hiç bağlanma" }),
   ).toBeChecked();

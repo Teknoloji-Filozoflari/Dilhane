@@ -23,6 +23,8 @@ import { WordContextsPanel } from "./WordContextsPanel";
 import { wordContexts } from "../../word-context";
 import { withArticle } from "../../german";
 import { useLanguage } from "../language";
+import { usePhone } from "../mobile/phone";
+import { enrollMemorization } from "../services/repetition";
 import { germanVerbLine } from "../../german";
 type Props = {
   selectedWord: Word | undefined;
@@ -53,6 +55,7 @@ export function WordDetailsModal({
   onOpenStory,
 }: Props) {
   const language = useLanguage();
+  const { phone } = usePhone();
   const [sourceCard, setSourceCard] = useState<string | null>(null);
   // Cards opened from this card, to find the way back.
   const [trail, setTrail] = useState<string[]>([]);
@@ -398,6 +401,22 @@ export function WordDetailsModal({
                 </View>
               )}
               <View style={styles.actions}>
+                {phone && (
+                  <Button
+                    disabled={
+                      busy || !!storageError || !!selectedWord.memorization
+                    }
+                    onPress={() => {
+                      void persist((current) =>
+                        enrollMemorization(current, selectedWord.id),
+                      );
+                    }}
+                  >
+                    {selectedWord.memorization
+                      ? "✓ Ezber listesinde"
+                      : "Ezbere ekle"}
+                  </Button>
+                )}
                 <Button
                   secondary
                   onPress={() => {

@@ -12,6 +12,9 @@ import { Blank, Button, Field } from "../components/ui";
 import { useStudyClock } from "../hooks/useStudyClock";
 import type { Persist } from "../types";
 import { useLanguage } from "../language";
+import { PageTitle } from "../mobile/parts";
+import { usePhone, type SubPage } from "../mobile/phone";
+import { PhoneToday } from "../mobile/PhoneToday";
 
 type Props = {
   data: Notebook;
@@ -29,12 +32,16 @@ type Props = {
   onStories: () => void;
   onStory: (story: Story) => void;
   onImport: () => void;
+  onGrammarPractice: () => void;
+  // The page behind this one on a phone.
+  sub: SubPage;
+  setSub: (page: SubPage) => void;
 };
 export function DailyStudyScreen(props: Props) {
   const { grammarGuide } = useLanguage();
+  const { phone } = usePhone();
   const now = useStudyClock();
   const plan = dailyStudy(props.data, now);
-  const [progress, setProgress] = useState(false);
   const [goal, setGoal] = useState(String(plan.goal));
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -77,22 +84,32 @@ export function DailyStudyScreen(props: Props) {
         description="Kayıt sorunu giderildiğinde günlük planın mevcut verilerinden yeniden hesaplanacak. Yedekten geri yükleme seçeneğini kullanabilirsin."
       />
     );
-  if (progress)
+  const statistics = (
+    <ProgressPanel
+      data={props.data}
+      now={now}
+      disabled={props.disabled}
+      persist={props.persist}
+      onWord={props.onWord}
+      onGrammar={props.onGrammar}
+    />
+  );
+  if (phone && props.sub === "progress")
+    return (
+      <>
+        <PageTitle>İlerlemem</PageTitle>
+        {statistics}
+      </>
+    );
+  if (props.sub === "progress")
     return (
       <View style={s.stack}>
         <View style={s.row}>
-          <Button secondary onPress={() => setProgress(false)}>
+          <Button secondary onPress={() => props.setSub(null)}>
             Bugünkü plana dön
           </Button>
         </View>
-        <ProgressPanel
-          data={props.data}
-          now={now}
-          disabled={props.disabled}
-          persist={props.persist}
-          onWord={props.onWord}
-          onGrammar={props.onGrammar}
-        />
+        {statistics}
       </View>
     );
   const empty =
@@ -111,44 +128,8 @@ export function DailyStudyScreen(props: Props) {
       </View>
     );
   }
-  return (
-    <View style={s.stack}>
-      <StudyHeader
-        eyebrow="GÜNLÜK ÇALIŞMA MASAN"
-        title="Bugün bir adım daha."
-        description={new Date(now).toLocaleDateString("tr-TR", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-          weekday: "long",
-        })}
-        count={plan.pending}
-        unit="kelime tekrar bekliyor"
-        wide={props.desktop}
-      />
-      <View style={s.row}>
-        <Button secondary onPress={() => setProgress(true)}>
-          İlerlemem · İstatistikleri aç
-        </Button>
-      </View>
-      {empty && (
-        <View style={s.panel}>
-          <Blank
-            title="İlk çalışma gününü başlat"
-            description="Henüz kişisel çalışma kaydın yok. Kelimelerini ekle veya bir hikâye içe aktar; planın kendi kayıtlarınla oluşacak."
-          />
-          <View style={s.row}>
-            <Button onPress={props.onWords}>Kelime eklemeye git</Button>
-            <Button
-              secondary
-              disabled={props.disabled}
-              onPress={props.onImport}
-            >
-              Hikâye içe aktar
-            </Button>
-          </View>
-        </View>
-      )}
+  const summary = (
+    <>
       <View style={s.grid}>
         {stat(
           "Kalan tekrar",
@@ -228,14 +209,20 @@ export function DailyStudyScreen(props: Props) {
           Gramer ve okuma bu tahmine dahil değildir.
         </Text>
       </View>
-      <CatchUpPanel
-        data={props.data}
-        now={now}
-        overdue={plan.backlog.overdue}
-        oldestDays={plan.backlog.oldestDays}
-        disabled={props.disabled}
-        persist={props.persist}
-      />
+    </>
+  );
+  const catchUp = (
+    <CatchUpPanel
+      data={props.data}
+      now={now}
+      overdue={plan.backlog.overdue}
+      oldestDays={plan.backlog.oldestDays}
+      disabled={props.disabled}
+      persist={props.persist}
+    />
+  );
+  const settings = (
+    <>
       <View style={s.panel}>
         <Text style={s.title}>Yeni kelime hedefin</Text>
         <Text style={s.hint}>
@@ -296,6 +283,73 @@ export function DailyStudyScreen(props: Props) {
         disabled={props.disabled}
         persist={props.persist}
       />
+    </>
+  );
+  if (phone && props.sub === "plan")
+    return (
+      <>
+        <PageTitle>Hedef ve tekrar ayarları</PageTitle>
+        <View style={s.stack}>
+          {summary}
+          {settings}
+        </View>
+      </>
+    );
+  if (phone)
+    return (
+      <>
+        <PageTitle>Bugün</PageTitle>
+        <PhoneToday
+          {...props}
+          plan={plan}
+          empty={empty}
+          onProgress={() => props.setSub("progress")}
+          onPlan={() => props.setSub("plan")}
+        />
+        <View style={{ marginTop: 20 }}>{catchUp}</View>
+      </>
+    );
+  return (
+    <View style={s.stack}>
+      <StudyHeader
+        eyebrow="GÜNLÜK ÇALIŞMA MASAN"
+        title="Bugün bir adım daha."
+        description={new Date(now).toLocaleDateString("tr-TR", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          weekday: "long",
+        })}
+        count={plan.pending}
+        unit="kelime tekrar bekliyor"
+        wide={props.desktop}
+      />
+      <View style={s.row}>
+        <Button secondary onPress={() => props.setSub("progress")}>
+          İlerlemem · İstatistikleri aç
+        </Button>
+      </View>
+      {empty && (
+        <View style={s.panel}>
+          <Blank
+            title="İlk çalışma gününü başlat"
+            description="Henüz kişisel çalışma kaydın yok. Kelimelerini ekle veya bir hikâye içe aktar; planın kendi kayıtlarınla oluşacak."
+          />
+          <View style={s.row}>
+            <Button onPress={props.onWords}>Kelime eklemeye git</Button>
+            <Button
+              secondary
+              disabled={props.disabled}
+              onPress={props.onImport}
+            >
+              Hikâye içe aktar
+            </Button>
+          </View>
+        </View>
+      )}
+      {summary}
+      {catchUp}
+      {settings}
       <View style={s.grid}>
         <View style={s.section}>
           <Text style={s.title}>Gramerden bir konu</Text>

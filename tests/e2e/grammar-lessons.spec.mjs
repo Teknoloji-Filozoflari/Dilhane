@@ -1,15 +1,19 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, savedNotebook } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openGrammar,
+  openPage,
+  openTopic,
+  savedNotebook,
+} from "./fixture.mjs";
 
 async function saved(request) {
   return (await savedNotebook(request)).data;
 }
 async function openLessons(page) {
   await page.goto("/");
-  await page.getByRole("tab", { name: /03.*Gramer/ }).click();
-  await page
-    .getByRole("button", { name: "Gramer başlığı: Konu anlatımları" })
-    .click();
+  await openPage(page, "Gramer");
+  await openGrammar(page, "Konu anlatımları");
 }
 const lesson = (page, title) =>
   page.getByRole("button", { name: `Konu anlatımı: ${title}`, exact: true });
@@ -115,9 +119,7 @@ test("a lesson summary becomes an ordinary note that can be edited", async ({
     page.getByRole("heading", { name: "Konu anlatımları", exact: true }),
   ).toBeVisible();
   // ... and it is an ordinary personal note with the others now.
-  await page
-    .getByRole("button", { name: "Gramer başlığı: Genel konular" })
-    .click();
+  await openGrammar(page, "Genel konular");
   await expect(
     page.getByText("Benim notum: for = süre, since = başlangıç.", {
       exact: true,
@@ -128,9 +130,7 @@ test("a lesson summary becomes an ordinary note that can be edited", async ({
   ).toBeVisible();
 
   // The lesson text itself is unchanged.
-  await page
-    .getByRole("button", { name: "Gramer başlığı: Konu anlatımları" })
-    .click();
+  await openGrammar(page, "Konu anlatımları");
   await lesson(page, "Edatlar (Prepositions)").click();
   await expect(
     page.getByText("interested in — -e ilgi duymak", { exact: true }),
@@ -142,14 +142,9 @@ test("the lessons can also be reached from the grammar menu", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: /03.*Gramer/ }).click();
-  await page.getByRole("button", { name: /English Tense/ }).click();
-  const entry = page.getByRole("button", {
-    name: "Gramer alt başlık: Konu anlatımları",
-    exact: true,
-  });
-  await expect(entry).toBeVisible();
-  await entry.click();
+  await openPage(page, "Gramer");
+  await openGrammar(page, "English Tense");
+  await openTopic(page, "Gramer", "Konu anlatımları");
   await expect(
     page.getByRole("heading", { name: "Konu anlatımları", exact: true }),
   ).toBeVisible();

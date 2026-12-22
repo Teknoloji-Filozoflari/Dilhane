@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, savedNotebook } from "./fixture.mjs";
+import { notebookFixture, savedNotebook, statistics } from "./fixture.mjs";
 import { BAND_SAMPLES } from "../../src/vocabulary-test-data.ts";
 
 test.use({ timezoneId: "Europe/Istanbul" });
@@ -47,9 +47,7 @@ async function seed(request, data) {
 async function openProgress(page) {
   await page.clock.install({ time: now });
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "İlerlemem · İstatistikleri aç", exact: true })
-    .click();
+  await statistics(page).click();
 }
 async function takeTest(page, says) {
   await page
@@ -129,9 +127,7 @@ test("a finished test gives a corrected estimate that can be saved and survives 
     page.getByLabel("Son kelime testi tahmini", { exact: true }),
   ).toHaveText("≈ 4.350");
   await page.reload();
-  await page
-    .getByRole("button", { name: "İlerlemem · İstatistikleri aç", exact: true })
-    .click();
+  await statistics(page).click();
   await expect(
     page.getByLabel("Son kelime testi tahmini", { exact: true }),
   ).toHaveText("≈ 4.350");

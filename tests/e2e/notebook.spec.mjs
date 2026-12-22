@@ -3,14 +3,27 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction, savedNotebook } from "./fixture.mjs";
+import {
+  addWord,
+  backToStories,
+  isPhone,
+  menuEntry,
+  notebookFixture,
+  openGrammar,
+  openPage,
+  openWordForm,
+  savedNotebook,
+  searchFor,
+  storyAction,
+  storyTab,
+} from "./fixture.mjs";
 
 async function openWords(page) {
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
 }
 async function uploadBackup(page, contents) {
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: /Yedekten geri yükle/ }).click();
+  await (await menuEntry(page, /Yedekten geri yükle/)).click();
   await (
     await chooser
   ).setFiles({
@@ -46,7 +59,7 @@ test.beforeEach(async ({ page, request }) => {
     }),
   );
   await page.goto("/");
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await expect(
     page.getByRole("button", { name: "A quiet morning", exact: true }),
   ).toBeVisible();
@@ -62,6 +75,19 @@ test("hikâyeden kelime kaydetme, düzenleme ve yenileme sonrası koruma", async
   await page
     .getByRole("button", { name: "quiet kelimesini seç", exact: true })
     .click();
+  if (isPhone(page)) {
+    // The panel shows the meaning and saves the word as it is.
+    const panel = page.getByRole("dialog", { name: "Kelime: quiet" });
+    await expect(panel.getByText("sessiz")).toBeVisible();
+    await panel
+      .getByRole("button", { name: "Kelimelerime ekle", exact: true })
+      .click();
+    await expect
+      .poll(async () => (await savedNotebook(request)).data.words[0]?.example)
+      .toBe("The garden is quiet.");
+    await expect(panel).toHaveCount(0);
+    await openWordForm(page, page.getByRole("button", { name: /^quiet: / }));
+  }
   await expect(page.getByLabel("İngilizce kelime veya ifade *")).toHaveValue(
     "quiet",
   );
@@ -108,7 +134,7 @@ test("yedek indirilebilir, onayla geri yüklenir ve yenilemede korunur", async (
   request,
 }) => {
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: /Yedeği indir/ }).click();
+  await (await menuEntry(page, /Yedeği indir/)).click();
   await page
     .getByRole("button", { name: "Yedeği oluştur ve indir", exact: true })
     .click();
@@ -147,7 +173,7 @@ test("yedek indirilebilir, onayla geri yüklenir ve yenilemede korunur", async (
     page.getByRole("button", { name: "Restored story", exact: true }),
   ).toBeVisible();
   await page.reload();
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await expect(
     page.getByRole("button", { name: "Restored story", exact: true }),
   ).toBeVisible();
@@ -170,7 +196,7 @@ test("sınav cevapları, işaret ve konum yenileme sonrası devam eder", async (
   page,
   request,
 }) => {
-  await page.getByRole("tab", { name: /04.*Sınavlar/ }).click();
+  await openPage(page, "Sınavlar");
   await page.getByRole("button", { name: "Deneme", exact: true }).click();
   await page.getByRole("radio", { name: "A. book", exact: true }).click();
   await expect(
@@ -190,7 +216,7 @@ test("sınav cevapları, işaret ve konum yenileme sonrası devam eder", async (
     page.getByRole("button", { name: "⚑ İşareti kaldır", exact: true }),
   ).toBeEnabled();
   await page.reload();
-  await page.getByRole("tab", { name: /04.*Sınavlar/ }).click();
+  await openPage(page, "Sınavlar");
   await page.getByRole("button", { name: "Devam et", exact: true }).click();
   await expect(
     page.getByText("Choose the word for bahçe.", { exact: true }),
@@ -226,9 +252,7 @@ test("başarısız kayıt formu açık tutar ve dosyayı değiştirmez", async (
   request,
 }) => {
   await openWords(page);
-  await page
-    .getByRole("button", { name: "+ Kelime ekle", exact: true })
-    .click();
+  await addWord(page);
   await page.getByLabel("İngilizce kelime veya ifade *").fill("quiet");
   await page.getByLabel("İlk Türkçe anlam / açıklama").fill("sessiz");
   const before = await savedNotebook(request);
@@ -273,18 +297,18 @@ test("hikâye notları ve gramer konuları doğru bölümlerde saklanır", async
     .fill("Quiet describes the garden.");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect(page.getByText("Morning note", { exact: true })).toBeVisible();
-  await page
-    .getByRole("button", { name: "← Hikâyelerime dön", exact: true })
-    .click();
-  await page.getByLabel("Hikâye notlarında ara").fill("adjective");
+  await backToStories(page).click();
+  await storyTab(page, "Notlarım");
+  await searchFor(page, "Hikâye notlarında ara", "adjective");
   await expect(page.getByText("Morning note", { exact: true })).toBeVisible();
-  await page.getByRole("tab", { name: /03.*Gramer/ }).click();
-  await page.getByRole("button", { name: "+ Konu ekle", exact: true }).click();
+  await openPage(page, "Gramer");
+  if (isPhone(page)) await openGrammar(page, "Genel konular");
+  await page.getByRole("button", { name: /^(\+ )?Konu ekle$/ }).click();
   await page.getByLabel("Not başlığı *").fill("My grammar");
   await page.getByLabel("Notların *").fill("An adjective describes a noun.");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect(page.getByText("My grammar", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: /English Tense/ }).click();
+  await openGrammar(page, "English Tense");
   await page.getByRole("button", { name: /01.*Present Simple/ }).click();
   await page
     .getByRole("button", { name: "Present Simple için not ekle", exact: true })
@@ -294,7 +318,8 @@ test("hikâye notları ve gramer konuları doğru bölümlerde saklanır", async
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect(page.getByText("Daily habits", { exact: true })).toBeVisible();
   await page.reload();
-  await page.getByRole("tab", { name: /03.*Gramer/ }).click();
+  await openPage(page, "Gramer");
+  if (isPhone(page)) await openGrammar(page, "Genel konular");
   await expect(page.getByText("My grammar", { exact: true })).toBeVisible();
   const { data } = await savedNotebook(request);
   expect(data.words).toHaveLength(0);
@@ -311,26 +336,32 @@ test("hikâye notları ve gramer konuları doğru bölümlerde saklanır", async
 test("ekran değiştirirken okuma görünümü ve not filtreleri korunur", async ({
   page,
 }) => {
-  await page.getByLabel("Hikâye notlarında ara").fill("remember my filter");
+  await storyTab(page, "Notlarım");
+  await searchFor(page, "Hikâye notlarında ara", "remember my filter");
+  await storyTab(page, "Okuma listem");
   await page
     .getByRole("button", { name: "A quiet morning", exact: true })
     .click();
   await storyAction(page, "Okuma görünümü");
   await page.getByRole("button", { name: "Yazı büyüt", exact: true }).click();
-  await expect(page.getByText("24 px", { exact: true })).toBeVisible();
-  await page
-    .getByRole("button", { name: "← Hikâyelerime dön", exact: true })
-    .click();
+  await expect(
+    page.getByText(isPhone(page) ? "22 px" : "24 px", { exact: true }),
+  ).toBeVisible();
+  await backToStories(page).click();
+  await storyTab(page, "Notlarım");
   await expect(page.getByLabel("Hikâye notlarında ara")).toHaveValue(
     "remember my filter",
   );
   await openWords(page);
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await expect(page.getByLabel("Hikâye notlarında ara")).toHaveValue(
     "remember my filter",
   );
+  await storyTab(page, "Okuma listem");
   await page
     .getByRole("button", { name: "A quiet morning", exact: true })
     .click();
-  await expect(page.getByText("24 px", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(isPhone(page) ? "22 px" : "24 px", { exact: true }),
+  ).toBeVisible();
 });

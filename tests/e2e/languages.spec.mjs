@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, savedNotebook, seedLibrary } from "./fixture.mjs";
+import {
+  addWord,
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  seedLibrary,
+} from "./fixture.mjs";
 
 const card = (word, meaning) => ({
   id: `word-${word}`,
@@ -45,7 +51,7 @@ test("each language shows only its own records and is remembered on the device",
 }) => {
   await seedLibrary(request, { en: english(), de: german() });
   await page.goto("/");
-  await page.getByRole("tab", { name: /Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
   await expect(
     page.getByRole("button", { name: "garden", exact: true }),
   ).toBeVisible();
@@ -55,14 +61,14 @@ test("each language shows only its own records and is remembered on the device",
   ).toBeChecked();
   await expect(page.getByText("2 kelime, bekleyen tekrar yok")).toBeVisible();
   await page.getByRole("radio", { name: "Almanca", exact: true }).click();
-  await page.getByRole("tab", { name: /Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
   await expect(
     page.getByRole("button", { name: "Bahnsteig", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "garden", exact: true }),
   ).toHaveCount(0);
-  await page.getByRole("tab", { name: /Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await expect(
     page.getByRole("button", { name: "Am Bahnhof", exact: true }),
   ).toBeVisible();
@@ -84,10 +90,8 @@ test("a new language starts empty and saves to its own desk", async ({
   await page.getByRole("button", { name: "+ Dil ekle", exact: true }).click();
   await page.getByRole("button", { name: "Almanca ekle", exact: true }).click();
   await expect(picker(page)).toHaveAccessibleName(/Almanca/);
-  await page.getByRole("tab", { name: /Kelimelerim/ }).click();
-  await page
-    .getByRole("button", { name: "+ Kelime ekle", exact: true })
-    .click();
+  await openPage(page, "Kelimeler");
+  await addWord(page);
   await page.getByLabel("Almanca kelime veya ifade *").fill("Zug");
   await page.getByLabel("İlk Türkçe anlam / açıklama").fill("tren");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();

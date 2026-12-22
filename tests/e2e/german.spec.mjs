@@ -1,5 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, seedLibrary, stubVoices } from "./fixture.mjs";
+import {
+  addWord,
+  notebookFixture,
+  openPage,
+  openWordForm,
+  seedLibrary,
+  stubVoices,
+} from "./fixture.mjs";
 
 const card = (id, word, meaning, more) => ({
   id,
@@ -81,7 +88,7 @@ const desk = async (request) =>
   (await (await request.get("/api/notebook")).json()).data.desks.de;
 const openWords = async (page) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: /Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
 };
 
 test("a card shows article, plural and verb forms and speaks German", async ({
@@ -115,9 +122,7 @@ test("a word typed with its article is completed by the German dictionary", asyn
   request,
 }) => {
   await openWords(page);
-  await page
-    .getByRole("button", { name: "+ Kelime ekle", exact: true })
-    .click();
+  await addWord(page);
   await page.getByLabel("Almanca kelime veya ifade *").fill("Häuser");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect(
@@ -137,9 +142,7 @@ test("the form keeps a chosen article and plural", async ({
   request,
 }) => {
   await openWords(page);
-  await page
-    .getByRole("button", { name: "+ Kelime ekle", exact: true })
-    .click();
+  await addWord(page);
   await page.getByLabel("Almanca kelime veya ifade *").fill("die Straße");
   await page.getByLabel("İlk Türkçe anlam / açıklama").fill("cadde");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
@@ -150,10 +153,10 @@ test("the form keeps a chosen article and plural", async ({
 
 test("inflected words in a story lead to their cards", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: /Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await page.getByRole("button", { name: "Am Bahnhof", exact: true }).click();
   await expect(page.locator('[lang="de"]').first()).toBeVisible();
-  await page.getByRole("button", { name: /^geht/ }).click();
+  await openWordForm(page, page.getByRole("button", { name: /^geht/ }));
   await expect(page.getByLabel("Almanca kelime veya ifade *")).toHaveValue(
     "gehen",
   );
@@ -164,6 +167,6 @@ test("what only English has is not offered", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Hazır kelime paketleri" }),
   ).toHaveCount(0);
-  await page.getByRole("tab", { name: /Gramer/ }).click();
+  await openPage(page, "Gramer");
   await expect(page.getByText(/Modality/)).toHaveCount(0);
 });

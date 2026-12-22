@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction, savedNotebook } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  settled,
+  storyAction,
+} from "./fixture.mjs";
 
 const TEXT =
   "The garden is quiet in the morning. Emma reads a book and drinks a cup of tea. " +
@@ -18,7 +24,7 @@ test("the level estimate can be closed for good and opened from the menu", async
     await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
   const open = async (title) => {
-    await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+    await openPage(page, "Hikâyeler");
     await page.getByRole("button", { name: title, exact: true }).click();
   };
   const box = page.getByText(/Tahmini seviye:/);
@@ -35,6 +41,7 @@ test("the level estimate can be closed for good and opened from the menu", async
   await expect(
     page.getByRole("menuitem", { name: "Tahmini seviyeyi göster" }),
   ).toHaveCount(0);
+  await settled(page);
   await page.keyboard.press("Escape");
   const close = page.getByRole("button", {
     name: "Tahmini seviye kutusunu kapat",

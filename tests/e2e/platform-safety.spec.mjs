@@ -1,6 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { notebookFixture, savedNotebook as snapshot } from "./fixture.mjs";
+import {
+  addWord,
+  menuEntry,
+  notebookFixture,
+  openPage,
+  openPlan,
+  savedNotebook as snapshot,
+  wordSection,
+} from "./fixture.mjs";
 
 test.beforeEach(async ({ request }) => {
   const { revision } = await snapshot(request);
@@ -27,10 +35,8 @@ test("local study, manual words and exports work without external services", asy
     route.fulfill({ status: 503, json: { error: "Sözlük çevrimdışı" } }),
   );
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page
-    .getByRole("button", { name: "+ Kelime ekle", exact: true })
-    .click();
+  await openPage(page, "Kelimeler");
+  await addWord(page);
   await page.getByLabel("İngilizce kelime veya ifade *").fill("remember");
   await page.getByLabel("İlk Türkçe anlam / açıklama").fill("hatırlamak");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
@@ -39,13 +45,15 @@ test("local study, manual words and exports work without external services", asy
     .toBe(1);
   await expect(page.getByText(/remember: Sözlük çevrimdışı/)).toBeVisible();
   await page.reload();
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
   await page.getByRole("button", { name: "remember", exact: true }).click();
-  await expect(page.getByText("hatırlamak", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("hatırlamak", { exact: true }).last(),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: "Kelime kartını kapat", exact: true })
     .click();
-  await page.getByRole("tab", { name: "Kelime testleri", exact: true }).click();
+  await wordSection(page, "Kelime testleri").click();
   await page.getByRole("button", { name: "Kartı çevir", exact: true }).click();
   await page
     .getByRole("button", { name: "Hatırladım · Kaydet", exact: true })
@@ -56,10 +64,8 @@ test("local study, manual words and exports work without external services", asy
     )
     .toBe(1);
   const saved = await snapshot(request);
-  await page.getByRole("tab", { name: "Kelimelerim", exact: true }).click();
-  await page
-    .getByRole("button", { name: "CSV / TSV aktarımı", exact: true })
-    .click();
+  await wordSection(page, "Kelimelerim").click();
+  await addWord(page, "CSV / Anki");
   await page.getByRole("button", { name: "CSV hazırla", exact: true }).click();
   const pending = page.waitForEvent("download");
   await page
@@ -73,7 +79,7 @@ test("local study, manual words and exports work without external services", asy
   await page
     .getByRole("button", { name: "Kelime aktarımını kapat", exact: true })
     .click();
-  await page.getByRole("button", { name: /Yedeği indir/ }).click();
+  await (await menuEntry(page, /Yedeği indir/)).click();
   const backup = page.waitForEvent("download");
   await page
     .getByRole("button", { name: "Yedeği oluştur ve indir", exact: true })
@@ -87,6 +93,7 @@ test("losing the local server never falls back to stale browser data or reports 
   request,
 }) => {
   await page.goto("/");
+  await openPlan(page);
   await page.getByLabel("Günlük yeni kelime hedefi", { exact: true }).fill("7");
   const before = await snapshot(request);
   await page.route("**/api/notebook", (route) =>
@@ -119,6 +126,7 @@ test("losing the local server never falls back to stale browser data or reports 
   expect(await snapshot(request)).toEqual(before);
   await page.unroute("**/api/notebook");
   await page.reload();
+  await openPlan(page);
   await expect(
     page.getByLabel("Günlük yeni kelime hedefi", { exact: true }),
   ).not.toHaveValue("99");
@@ -132,6 +140,8 @@ test("two real windows never overwrite each other's change to the same record", 
 }) => {
   const second = await context.newPage();
   await Promise.all([page.goto("/"), second.goto("/")]);
+  await openPlan(page);
+  await openPlan(second);
   await expect(
     second.getByLabel("Günlük yeni kelime hedefi", { exact: true }),
   ).toBeVisible();
@@ -159,6 +169,7 @@ test("two real windows never overwrite each other's change to the same record", 
   ).toBeVisible();
   expect(await snapshot(request)).toEqual(first);
   await second.reload();
+  await openPlan(second);
   await expect(
     second.getByLabel("Günlük yeni kelime hedefi", { exact: true }),
   ).toHaveValue("7");

@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, savedNotebook as state } from "./fixture.mjs";
+import {
+  menuEntry,
+  notebookFixture,
+  savedNotebook as state,
+} from "./fixture.mjs";
 
 async function put(request, data, keepCopy = false) {
   const { revision } = await state(request);
@@ -32,8 +36,7 @@ test("an automatic copy can be restored after a confirmation", async ({
   await put(request, original);
   await put(request, { ...original, words: [] }, true);
   await page.goto("/");
-  const open = page.getByRole("button", { name: /Otomatik kopyalar/ });
-  await open.click();
+  await (await menuEntry(page, /Otomatik kopyalar/)).click();
   await expect(page.getByText(/Son 50 kopya/)).toBeVisible();
   await page.getByRole("button", { name: "Bu kopyaya dön" }).first().click();
   await page.getByRole("button", { name: "Eminim, bu kopyaya dön" }).click();

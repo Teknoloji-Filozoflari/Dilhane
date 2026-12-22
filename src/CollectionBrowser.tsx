@@ -12,6 +12,9 @@ import { LEVELS } from "./model";
 import { pageSlice } from "./pagination";
 import { WORD_TYPES, isVerbType, wordTypeKey } from "./word-types";
 import { useLanguage } from "./notebook/language";
+import { SearchField } from "./notebook/mobile/parts";
+import { usePhone } from "./notebook/mobile/phone";
+import { PhoneList } from "./notebook/mobile/PhoneList";
 type Item = {
   id: string;
   title: string;
@@ -21,6 +24,9 @@ type Item = {
   level: string;
   read?: boolean;
   members?: Item[];
+  // The line under the title and the next study day, on a phone.
+  detail?: string;
+  due?: string;
   wordType?: string;
   verbRegularity?: string;
 };
@@ -64,6 +70,7 @@ export function CollectionBrowser({
     useState<BrowserState>(initialBrowserState);
   const { code, levels: levelled } = useLanguage();
   const noLevel = levelled ? "Seviye bekliyor" : "Seviyesiz";
+  const { phone } = usePhone();
   const [gridWidth, setGridWidth] = useState(0);
   const [openFilter, setOpenFilter] = useState<
     "wordType" | "verbRegularity" | null
@@ -154,6 +161,60 @@ export function CollectionBrowser({
         : verbRegularity === "pending"
           ? "Belirlenmemiş"
           : "Tüm fiiller";
+  const typeOptions: readonly (readonly [string, string, number])[] = [
+    ["all", "Tüm türler", items.length],
+    ...WORD_TYPES.map(
+      ([key, name]) => [key, name, typeCounts[key] ?? 0] as const,
+    ),
+    ["pending", "Tür bekliyor", typeCounts.pending ?? 0],
+    ["other", "Diğer", typeCounts.other ?? 0],
+  ];
+  const verbsOnly = wordType === "verb" || wordType === "phrasal verb";
+  const regularities: readonly (readonly [string, string, number])[] = [
+    [
+      "all",
+      "Tüm fiiller",
+      items.filter((item) => {
+        const key = wordTypeKey(item.wordType ?? "");
+        return wordType === "verb"
+          ? key === "verb" || key === "phrasal verb"
+          : key === "phrasal verb";
+      }).length,
+    ],
+    [
+      "regular",
+      "Düzenli",
+      items.filter(
+        (item) =>
+          item.verbRegularity === "regular" &&
+          (wordType === "verb"
+            ? isVerbType(item.wordType ?? "")
+            : wordTypeKey(item.wordType ?? "") === "phrasal verb"),
+      ).length,
+    ],
+    [
+      "irregular",
+      "Düzensiz",
+      items.filter(
+        (item) =>
+          item.verbRegularity === "irregular" &&
+          (wordType === "verb"
+            ? isVerbType(item.wordType ?? "")
+            : wordTypeKey(item.wordType ?? "") === "phrasal verb"),
+      ).length,
+    ],
+    [
+      "pending",
+      "Belirlenmemiş",
+      items.filter(
+        (item) =>
+          !item.verbRegularity &&
+          (wordType === "verb"
+            ? isVerbType(item.wordType ?? "")
+            : wordTypeKey(item.wordType ?? "") === "phrasal verb"),
+      ).length,
+    ],
+  ];
   function selectFilter(field: "wordType" | "verbRegularity", value: string) {
     change({
       ...browser,
@@ -302,22 +363,151 @@ export function CollectionBrowser({
       </View>
     );
   }
+  const searchLabel = kind === "words" ? "Kelimelerde ara" : "Hikâyelerde ara";
+  const searchHint =
+    kind === "words"
+      ? "Kelime veya Türkçe anlam ara…"
+      : "Başlık veya hikâye içinde ara…";
+  const search = (value: string) =>
+    change({ ...browser, query: value, page: 1 });
+  const pager = result.pages > 1 && (
+    <View style={[s.row, { justifyContent: "center", paddingVertical: 16 }]}>
+      <Pressable
+        accessibilityRole="button"
+        disabled={result.page === 1}
+        onPress={() => change({ ...browser, page: result.page - 1 })}
+        style={[s.chip, result.page === 1 && s.disabled]}
+      >
+        <Text style={s.chipText}>← Önceki</Text>
+      </Pressable>
+      <Text style={s.meta}>
+        Sayfa {result.page} / {result.pages}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        disabled={result.page === result.pages}
+        onPress={() => change({ ...browser, page: result.page + 1 })}
+        style={[s.chip, result.page === result.pages && s.disabled]}
+      >
+        <Text style={s.chipText}>Sonraki →</Text>
+      </Pressable>
+    </View>
+  );
+  if (phone) {
+    const set = (field: keyof BrowserState) => (value: string) =>
+      change({
+        ...browser,
+        [field]: value,
+        ...(field === "wordType" ? { verbRegularity: "all" } : {}),
+        page: 1,
+      });
+    const levelName = (value: string) =>
+      value === "all" ? "Tümü" : value === "pending" ? noLevel : value;
+    return (
+      <View>
+        <SearchField
+          label={searchLabel}
+          placeholder={searchHint}
+          value={query}
+          onChange={search}
+        />
+        <PhoneList
+          unit={kind === "words" ? "kelime" : "metin"}
+          rows={result.rows}
+          total={result.total}
+          // Words follow the chosen order; stories stand under their level.
+          grouped={kind === "stories" ? [...LEVELS, ""] : []}
+          noLevel={noLevel}
+          levels={["all", ...LEVELS, "pending"]
+            .filter((value) => counts[value] || value === level)
+            .map((value) => ({
+              value,
+              label: levelName(value),
+              count: counts[value] ?? 0,
+            }))}
+          level={level}
+          onLevel={set("level")}
+          sort={{
+            title: "Sıralama",
+            value: sort,
+            neutral: "new",
+            options: [
+              { value: "new", label: "Son eklenen" },
+              { value: "az", label: "A–Z" },
+              { value: "za", label: "Z–A" },
+            ],
+            onChange: set("sort"),
+          }}
+          filters={
+            kind === "stories"
+              ? [
+                  {
+                    title: "Okuma durumu",
+                    value: status,
+                    neutral: "all",
+                    options: [
+                      { value: "all", label: "Tüm hikâyeler" },
+                      { value: "unread", label: "Okunmadı" },
+                      { value: "read", label: "Okundu" },
+                    ],
+                    onChange: set("status"),
+                  },
+                ]
+              : [
+                  {
+                    title: "Kelime türü",
+                    value: wordType,
+                    neutral: "all",
+                    options: typeOptions
+                      .filter(([value, , count]) => count || value === wordType)
+                      .map(([value, label, count]) => ({
+                        value,
+                        label,
+                        count,
+                      })),
+                    onChange: set("wordType"),
+                  },
+                  ...(verbsOnly
+                    ? [
+                        {
+                          title: "Fiil türü",
+                          value: verbRegularity,
+                          neutral: "all",
+                          options: regularities.map(
+                            ([value, label, count]) => ({
+                              value,
+                              label,
+                              count,
+                            }),
+                          ),
+                          onChange: set("verbRegularity"),
+                        },
+                      ]
+                    : []),
+                ]
+          }
+          filtered={
+            !!query.trim() ||
+            level !== "all" ||
+            status !== "all" ||
+            wordType !== "all" ||
+            verbRegularity !== "all"
+          }
+          onClear={() => change({ ...initialBrowserState, sort })}
+          pager={pager}
+          onOpen={onOpen}
+        />
+      </View>
+    );
+  }
   return (
     <View style={{ gap: 20 }}>
       <View style={s.panel}>
         <TextInput
-          accessibilityLabel={
-            kind === "words" ? "Kelimelerde ara" : "Hikâyelerde ara"
-          }
-          placeholder={
-            kind === "words"
-              ? "Kelime veya Türkçe anlam ara…"
-              : "Başlık veya hikâye içinde ara…"
-          }
+          accessibilityLabel={searchLabel}
+          placeholder={searchHint}
           value={query}
-          onChangeText={(value) =>
-            change({ ...browser, query: value, page: 1 })
-          }
+          onChangeText={search}
           style={s.search}
         />
         <View style={s.row}>
@@ -332,60 +522,8 @@ export function CollectionBrowser({
         </View>
         {kind === "words" && (
           <View style={s.row}>
-            {dropdown("wordType", "Kelime türü", [
-              ["all", "Tüm türler", items.length],
-              ...WORD_TYPES.map(
-                ([key, name]) => [key, name, typeCounts[key] ?? 0] as const,
-              ),
-              ["pending", "Tür bekliyor", typeCounts.pending ?? 0],
-              ["other", "Diğer", typeCounts.other ?? 0],
-            ])}
-            {(wordType === "verb" || wordType === "phrasal verb") &&
-              dropdown("verbRegularity", "Fiil türü", [
-                [
-                  "all",
-                  "Tüm fiiller",
-                  items.filter((item) => {
-                    const key = wordTypeKey(item.wordType ?? "");
-                    return wordType === "verb"
-                      ? key === "verb" || key === "phrasal verb"
-                      : key === "phrasal verb";
-                  }).length,
-                ],
-                [
-                  "regular",
-                  "Düzenli",
-                  items.filter(
-                    (item) =>
-                      item.verbRegularity === "regular" &&
-                      (wordType === "verb"
-                        ? isVerbType(item.wordType ?? "")
-                        : wordTypeKey(item.wordType ?? "") === "phrasal verb"),
-                  ).length,
-                ],
-                [
-                  "irregular",
-                  "Düzensiz",
-                  items.filter(
-                    (item) =>
-                      item.verbRegularity === "irregular" &&
-                      (wordType === "verb"
-                        ? isVerbType(item.wordType ?? "")
-                        : wordTypeKey(item.wordType ?? "") === "phrasal verb"),
-                  ).length,
-                ],
-                [
-                  "pending",
-                  "Belirlenmemiş",
-                  items.filter(
-                    (item) =>
-                      !item.verbRegularity &&
-                      (wordType === "verb"
-                        ? isVerbType(item.wordType ?? "")
-                        : wordTypeKey(item.wordType ?? "") === "phrasal verb"),
-                  ).length,
-                ],
-              ])}
+            {dropdown("wordType", "Kelime türü", typeOptions)}
+            {verbsOnly && dropdown("verbRegularity", "Fiil türü", regularities)}
           </View>
         )}
         <View style={[s.row, { justifyContent: "space-between" }]}>
@@ -441,31 +579,7 @@ export function CollectionBrowser({
           ) : null;
         })
       )}
-      {result.pages > 1 && (
-        <View
-          style={[s.row, { justifyContent: "center", paddingVertical: 16 }]}
-        >
-          <Pressable
-            accessibilityRole="button"
-            disabled={result.page === 1}
-            onPress={() => change({ ...browser, page: result.page - 1 })}
-            style={[s.chip, result.page === 1 && s.disabled]}
-          >
-            <Text style={s.chipText}>← Önceki</Text>
-          </Pressable>
-          <Text style={s.meta}>
-            Sayfa {result.page} / {result.pages}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            disabled={result.page === result.pages}
-            onPress={() => change({ ...browser, page: result.page + 1 })}
-            style={[s.chip, result.page === result.pages && s.disabled]}
-          >
-            <Text style={s.chipText}>Sonraki →</Text>
-          </Pressable>
-        </View>
-      )}
+      {pager}
     </View>
   );
 }

@@ -1,12 +1,21 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, savedNotebook } from "./fixture.mjs";
+import {
+  examSection,
+  grammarCard,
+  isPhone,
+  manageTopics,
+  notebookFixture,
+  openGrammar,
+  openPage,
+  openTopic,
+  pageTab,
+  savedNotebook,
+} from "./fixture.mjs";
 async function saved(request) {
   return savedNotebook(request);
 }
-async function createTopic(page, name) {
-  await page
-    .getByRole("button", { name: "Alt başlıkları yönet", exact: true })
-    .click();
+async function createTopic(page, section, name) {
+  await manageTopics(page, section);
   await page.getByLabel("Alt başlık adı", { exact: true }).fill(name);
   await page
     .getByRole("button", { name: "+ Alt başlık oluştur", exact: true })
@@ -36,56 +45,37 @@ test.beforeEach(async ({ page, request }) => {
     (await request.put("/api/notebook", { data: { revision, data } })).ok(),
   ).toBeTruthy();
   await page.goto("/");
-  await expect(page.getByRole("tab", { name: /03.*Gramer/ })).toBeVisible();
+  await expect(pageTab(page, "Gramer")).toBeVisible();
 });
 test("custom grammar headings support creation, rename, note placement and deletion without losing notes", async ({
   page,
   request,
 }) => {
-  await page.getByRole("tab", { name: /03.*Gramer/ }).click();
-  await createTopic(page, "Bağlaçlar");
-  await expect(
-    page.getByRole("button", {
-      name: "Gramer başlığı: Bağlaçlar",
-      exact: true,
-    }),
-  ).toContainText("0 not");
-  await page
-    .getByRole("button", { name: "Gramer başlığı: English Tense", exact: true })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Alt başlıkları yönet", exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Gramer başlığı: Bağlaçlar", exact: true })
-    .click();
+  await openPage(page, "Gramer");
+  await createTopic(page, "Gramer", "Bağlaçlar");
+  await openPage(page, "Gramer");
+  await expect(grammarCard(page, "Bağlaçlar")).toContainText("0 not");
+  await openGrammar(page, "English Tense");
+  await openGrammar(page, "Bağlaçlar");
   await expect(
     page.getByRole("heading", { name: "Bağlaçlar", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "+ Konu ekle", exact: true }).click();
+  await page.getByRole("button", { name: /^(\+ )?Konu ekle$/ }).click();
   await page.getByLabel("Not başlığı *", { exact: true }).fill("Although");
   await page.getByLabel("Notların *", { exact: true }).fill("Zıtlık bağlacı.");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect
     .poll(async () => (await saved(request)).data.grammar[0]?.topicId)
     .toBeTruthy();
-  await expect(
-    page.getByRole("button", {
-      name: "Gramer başlığı: Bağlaçlar",
-      exact: true,
-    }),
-  ).toContainText("1 not");
+  await openPage(page, "Gramer");
+  await expect(grammarCard(page, "Bağlaçlar")).toContainText("1 not");
   await page.reload();
-  await page.getByRole("tab", { name: /03.*Gramer/ }).click();
-  await page
-    .getByRole("button", { name: "Gramer alt başlık: Bağlaçlar", exact: true })
-    .click();
+  await openPage(page, "Gramer");
+  await openTopic(page, "Gramer", "Bağlaçlar");
   await expect(
     page.getByText("Zıtlık bağlacı.", { exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Alt başlıkları yönet", exact: true })
-    .click();
+  await manageTopics(page, "Gramer");
   await page
     .getByRole("button", { name: "Adını değiştir", exact: true })
     .click();
@@ -113,6 +103,7 @@ test("custom grammar headings support creation, rename, note placement and delet
     .poll(async () => (await saved(request)).data.grammarTopics.length)
     .toBe(0);
   await page.getByRole("button", { name: "Kapat", exact: true }).click();
+  await openGrammar(page, "Genel konular");
   await expect(
     page.getByText("Zıtlık bağlacı.", { exact: true }),
   ).toBeVisible();
@@ -122,18 +113,24 @@ test("exam sidebar headings accept custom test placement and built-in deletion p
   page,
   request,
 }) => {
-  await page.getByRole("tab", { name: /04.*Sınavlar/ }).click();
+  await openPage(page, "Sınavlar");
   await expect(
     page.getByRole("button", {
-      name: "Sınavlar alt başlık: IELTS",
+      name: isPhone(page)
+        ? /^Test başlığı: IELTS/
+        : "Sınavlar alt başlık: IELTS",
       exact: true,
     }),
   ).toBeVisible();
-  await createTopic(page, "Haftalık denemeler");
-  await page
-    .getByRole("button", { name: "Sınavlar alt başlık: ÖSYM", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Düzenle", exact: true }).click();
+  await createTopic(page, "Sınavlar", "Haftalık denemeler");
+  await openTopic(page, "Sınavlar", "ÖSYM");
+  if (isPhone(page)) {
+    await page
+      .getByRole("button", { name: "Tarayıcı test sınavı menüsü", exact: true })
+      .click();
+    await page.getByRole("menuitem", { name: "Düzenle", exact: true }).click();
+  } else
+    await page.getByRole("button", { name: "Düzenle", exact: true }).click();
   await page
     .getByRole("radio", {
       name: "Test alt başlığı: Haftalık denemeler",
@@ -150,19 +147,12 @@ test("exam sidebar headings accept custom test placement and built-in deletion p
     page.getByText("Tarayıcı test sınavı", { exact: true }),
   ).toBeVisible();
   await page.reload();
-  await page.getByRole("tab", { name: /04.*Sınavlar/ }).click();
-  await page
-    .getByRole("button", {
-      name: "Sınavlar alt başlık: Haftalık denemeler",
-      exact: true,
-    })
-    .click();
+  await openPage(page, "Sınavlar");
+  await openTopic(page, "Sınavlar", "Haftalık denemeler");
   await expect(
     page.getByText("Tarayıcı test sınavı", { exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Alt başlıkları yönet", exact: true })
-    .click();
+  await manageTopics(page, "Sınavlar");
   await page
     .getByRole("button", {
       name: "Haftalık denemeler alt başlığını sil",
@@ -186,9 +176,7 @@ test("exam sidebar headings accept custom test placement and built-in deletion p
   const data = (await saved(request)).data;
   expect(data.exams.attempts[0].answers).toEqual({ q1: "book" });
   expect(data.exams.attempts[0].test.topicId).toBe("");
-  await page
-    .getByRole("button", { name: "Geçmiş sonuçlar", exact: true })
-    .click();
+  await examSection(page, "Geçmiş sonuçlar").click();
   await expect(
     page.getByText("Tarayıcı test sınavı", { exact: true }),
   ).toBeVisible();
@@ -220,10 +208,8 @@ for (const [card, section, field, topic] of [
     ).toBeTruthy();
     async function open() {
       await page.reload();
-      await page.getByRole("tab", { name: /03.*Gramer/ }).click();
-      await page
-        .getByRole("button", { name: `Gramer başlığı: ${card}`, exact: true })
-        .click();
+      await openPage(page, "Gramer");
+      await openGrammar(page, card);
     }
     await open();
     await page
@@ -293,18 +279,11 @@ for (const [card, section, field, topic] of [
         exact: true,
       }),
     ).toBeVisible();
-    await page
-      .getByRole("button", {
-        name: "Gramer başlığı: Genel konular",
-        exact: true,
-      })
-      .click();
+    await openGrammar(page, "Genel konular");
     await expect(
       page.getByText("Genel konulara taşınır", { exact: true }),
     ).toBeVisible();
-    await page
-      .getByRole("button", { name: `Gramer başlığı: ${card}`, exact: true })
-      .click();
+    await openGrammar(page, card);
     await page
       .getByRole("button", {
         name: `${topic} başlığını geri ekle`,

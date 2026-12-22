@@ -18,7 +18,7 @@ import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { Button } from "../notebook/components/ui";
 import { colors, styles } from "../notebook/styles";
 import { checkServer, isSameOrigin } from "../server-address";
-import { speak } from "../speech";
+import { speak, stopSpeaking } from "../speech";
 import { scheme } from "../theme";
 import { parsePageMessage } from "./messages";
 
@@ -82,7 +82,10 @@ export function ServerNotebook({
     if (message?.type === "ready") setReady(true);
     else if (message?.type === "connection") onConnection();
     else if (message?.type === "speak")
-      speak(message.text, message.rate, message.language);
+      speak(message.text, message.rate, message.language, () =>
+        web.current?.injectJavaScript("window.englishDeskSpoken?.(); true;"),
+      );
+    else if (message?.type === "stop") stopSpeaking();
     else if (message?.type === "file")
       shareFile(message.name, message.mime, message.base64).catch(() =>
         Alert.alert("Dosya kaydedilemedi", "Tekrar dene."),

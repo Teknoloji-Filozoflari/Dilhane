@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { GRAMMAR_LESSONS, type GrammarLesson } from "../../grammar-lessons";
 import { theme } from "../../theme";
 import { Button } from "./ui";
+import { usePhone } from "../mobile/phone";
 
 type Props = {
   disabled: boolean;
@@ -13,6 +14,7 @@ type Props = {
 // Read-only lessons. Nothing here is saved in the notebook: the learner's own
 // notes are made with "Notuma ekle" and live with the other grammar notes.
 export function GrammarLessons({ disabled, onAddNote }: Props) {
+  const { phone } = usePhone();
   const [open, setOpen] = useState<string | null>(null);
   function lesson(item: GrammarLesson) {
     const expanded = open === item.id;
@@ -114,20 +116,23 @@ export function GrammarLessons({ disabled, onAddNote }: Props) {
     );
   }
   return (
-    <View style={s.card}>
-      <View style={s.heading}>
-        <Text style={s.kicker}>
-          KONU ANLATIMLARI · {GRAMMAR_LESSONS.length} KONU
-        </Text>
-        <Text accessibilityRole="header" style={s.title}>
-          Konu anlatımları
-        </Text>
-        <Text style={s.description}>
-          Koşul cümleleri, edilgen çatı, dolaylı anlatım, edatlar ve tanımlıklar
-          için kısa Türkçe özetler, kalıplar, örnekler ve sık yapılan hatalar.
-        </Text>
-      </View>
-      <View style={s.body}>
+    <View style={!phone && s.card}>
+      {!phone && (
+        <View style={s.heading}>
+          <Text style={s.kicker}>
+            KONU ANLATIMLARI · {GRAMMAR_LESSONS.length} KONU
+          </Text>
+          <Text accessibilityRole="header" style={s.title}>
+            Konu anlatımları
+          </Text>
+          <Text style={s.description}>
+            Koşul cümleleri, edilgen çatı, dolaylı anlatım, edatlar ve
+            tanımlıklar için kısa Türkçe özetler, kalıplar, örnekler ve sık
+            yapılan hatalar.
+          </Text>
+        </View>
+      )}
+      <View style={[s.body, phone && { padding: 0 }]}>
         <Text style={s.hint}>
           Anlatımlar kısa özetlerdir; ayrıntılı bir ders kitabının yerini
           tutmaz. İçerik bu uygulama için hazırlanmıştır ve internet

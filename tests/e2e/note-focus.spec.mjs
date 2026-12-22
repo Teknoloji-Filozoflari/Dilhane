@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction, savedNotebook } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  storyAction,
+} from "./fixture.mjs";
 
 const RED = "rgb(179, 38, 30)";
 const BLUE = "rgb(31, 79, 184)";
@@ -17,7 +22,7 @@ test("the point of a note is marked in the form, the story and the note", async 
   if (info.project.name.startsWith("mobile"))
     await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await page
     .getByRole("button", { name: "A quiet morning", exact: true })
     .click();

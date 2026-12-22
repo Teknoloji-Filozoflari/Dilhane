@@ -9,6 +9,16 @@ import { DEFAULT_EXAM_TOPICS, type Topic } from "./topics";
 import React, { useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { theme as t } from "./theme";
+import { learningWrongGroups } from "./learning";
+import {
+  ChipButton,
+  Chips,
+  PageTitle,
+  SearchField,
+  SectionTabs,
+} from "./notebook/mobile/parts";
+import { AddButton, usePhone } from "./notebook/mobile/phone";
+import { PhoneTest } from "./exam-desk/PhoneTest";
 import {
   emptyExams,
   examCollection,
@@ -49,6 +59,7 @@ export function ExamDesk({
   onSave: (update: (current: ExamData) => ExamData) => Promise<boolean>;
   initialTab?: "tests" | "wrong";
 }) {
+  const { phone } = usePhone();
   const topics = data.topics ?? DEFAULT_EXAM_TOPICS;
   const topic = topics.find((row) => row.id === topicId);
   const matchesTopic = (test: ExamTest) =>
@@ -65,8 +76,12 @@ export function ExamDesk({
   useEffect(() => {
     setActiveId(null);
     setQuery("");
-    setTab(initialTab);
   }, [topicId, initialTab]);
+  // Choosing a topic is a filter on a phone, so the open tab stays.
+  const tabTopic = phone ? "" : topicId;
+  useEffect(() => {
+    setTab(initialTab);
+  }, [tabTopic, initialTab]);
   const [draft, setDraft] = useState<ExamTest | null>(null);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
@@ -120,6 +135,38 @@ export function ExamDesk({
   const pending = data.attempts.filter(
     (row) => matchesTopic(row.test) && !row.finished,
   );
+  function addTest() {
+    setError("");
+    setDraft({
+      id: uid(),
+      exam,
+      collection,
+      topicId,
+      title: "",
+      section: exam === "YDS" ? "Karma" : "Academic Reading",
+      source: "",
+      minutes: 0,
+      questions: [newQuestion()],
+    });
+  }
+  function editTest(test: ExamTest) {
+    setError("");
+    setDraft({
+      ...JSON.parse(JSON.stringify(test)),
+      collection: examCollection(test),
+      topicId: topics.some((t) => t.id === examTopicId(test))
+        ? examTopicId(test)
+        : "",
+    });
+  }
+  function lastResult(test: ExamTest) {
+    const last = history.find((row) => row.test.id === test.id);
+    if (!last) return "Henüz çözmedin.";
+    return `En son ${score(last).right} doğru.`;
+  }
+  const wrongCount = learningWrongGroups(notebook)
+    .filter((group) => matchesTopic(group.attempt.test))
+    .reduce((sum, group) => sum + group.questions.length, 0);
   if (active)
     return (
       <ExamSession
@@ -151,43 +198,91 @@ export function ExamDesk({
     );
   return (
     <View style={s.container}>
-      <View style={s.hero}>
-        <Text style={s.eyebrow}>SINAV ATÖLYESİ</Text>
-        <Text style={s.heading}>Bilgini sınavda kullan.</Text>
-        <Text style={s.muted}>
-          Kısa testlerle çalış, denemeyle kendini ölç, yanlışlarından tekrar et.
-        </Text>
-      </View>
-      <TopicManager
-        topics={topics}
-        selected={topicId}
-        onSelect={(id) => {
-          onSelectTopic(id);
-          setActiveId(null);
-          setQuery("");
-        }}
-        onSave={onSaveTopics}
-        disabled={lock}
-        generalLabel="Genel testler"
-        reserved={["Genel testler"]}
-      />
-      <View style={s.row}>
-        {(
-          [
-            ["tests", "Testler"],
-            ["wrong", "Yanlışlarım"],
-            ["weekly", "Haftalık karma"],
-            ["history", "Geçmiş sonuçlar"],
-          ] as const
-        ).map(([key, label]) => (
-          <Action
-            key={key}
-            label={label}
-            primary={tab === key}
-            onPress={() => setTab(key)}
+      {phone ? (
+        <View>
+          <PageTitle>Sınavlar</PageTitle>
+          <SectionTabs
+            label="Sınav bölümleri"
+            value={tab}
+            tabs={[
+              { key: "tests", title: "Testler" },
+              { key: "wrong", title: "Yanlışlarım", count: wrongCount },
+              { key: "weekly", title: "Karma" },
+              { key: "history", title: "Sonuçlar" },
+            ]}
+            onChange={setTab}
           />
-        ))}
-      </View>
+          {tab !== "weekly" && (
+            <Chips
+              value={topic ? topicId : ""}
+              options={[
+                { value: "", label: "Genel" },
+                ...topics.map(({ id, title }) => ({ value: id, label: title })),
+              ]}
+              name={(label) => `Test başlığı: ${label}`}
+              onChange={onSelectTopic}
+            >
+              <TopicManager
+                topics={topics}
+                selected={topicId}
+                onSelect={onSelectTopic}
+                onSave={onSaveTopics}
+                disabled={lock}
+                generalLabel="Genel testler"
+                reserved={["Genel testler"]}
+                trigger={(open, locked) => (
+                  <ChipButton
+                    label="Başlıkları düzenle"
+                    disabled={locked}
+                    onPress={open}
+                  />
+                )}
+              />
+            </Chips>
+          )}
+        </View>
+      ) : (
+        <>
+          <View style={s.hero}>
+            <Text style={s.eyebrow}>SINAV ATÖLYESİ</Text>
+            <Text style={s.heading}>Bilgini sınavda kullan.</Text>
+            <Text style={s.muted}>
+              Kısa testlerle çalış, denemeyle kendini ölç, yanlışlarından tekrar
+              et.
+            </Text>
+          </View>
+          <TopicManager
+            topics={topics}
+            selected={topicId}
+            onSelect={(id) => {
+              onSelectTopic(id);
+              setActiveId(null);
+              setQuery("");
+            }}
+            onSave={onSaveTopics}
+            disabled={lock}
+            generalLabel="Genel testler"
+            reserved={["Genel testler"]}
+          />
+          <View style={s.row}>
+            {(
+              [
+                ["tests", "Testler"],
+                ["wrong", "Yanlışlarım"],
+                ["weekly", "Haftalık karma"],
+                ["history", "Geçmiş sonuçlar"],
+              ] as const
+            ).map(([key, label]) => (
+              <Action
+                key={key}
+                label={label}
+                primary={tab === key}
+                onPress={() => setTab(key)}
+              />
+            ))}
+          </View>
+        </>
+      )}
       {!!error && (
         <Text accessibilityRole="alert" style={s.error}>
           {error}
@@ -212,37 +307,43 @@ export function ExamDesk({
               />
             </View>
           ))}
-          <View style={s.between}>
-            <Text accessibilityRole="header" style={s.title}>
-              {topic?.title ?? "Genel testler"}
-            </Text>
-            <Action
-              label="+ Test ekle"
-              primary
-              disabled={lock}
-              onPress={() => {
-                setError("");
-                setDraft({
-                  id: uid(),
-                  exam,
-                  collection,
-                  topicId,
-                  title: "",
-                  section: exam === "YDS" ? "Karma" : "Academic Reading",
-                  source: "",
-                  minutes: 0,
-                  questions: [newQuestion()],
-                });
-              }}
-            />
-          </View>
-          {collection === "osym" && (
-            <Text style={s.muted}>
-              ÖSYM’nin yayımladığı YDS ve e-YDS soruları. Her testte PDF’de
-              bulunan soru sayısı gösterilir.
-            </Text>
+          {phone ? (
+            <>
+              <AddButton
+                label="Test ekle"
+                options={[
+                  { label: "Test ekle", disabled: lock, onPress: addTest },
+                ]}
+              />
+              <SearchField
+                label="Testlerde ara"
+                placeholder="Test başlığı, bölüm veya kaynak ara…"
+                value={query}
+                onChange={setQuery}
+              />
+            </>
+          ) : (
+            <>
+              <View style={s.between}>
+                <Text accessibilityRole="header" style={s.title}>
+                  {topic?.title ?? "Genel testler"}
+                </Text>
+                <Action
+                  label="+ Test ekle"
+                  primary
+                  disabled={lock}
+                  onPress={addTest}
+                />
+              </View>
+              {collection === "osym" && (
+                <Text style={s.muted}>
+                  ÖSYM’nin yayımladığı YDS ve e-YDS soruları. Her testte PDF’de
+                  bulunan soru sayısı gösterilir.
+                </Text>
+              )}
+              <Input label="Testlerde ara" value={query} onChange={setQuery} />
+            </>
           )}
-          <Input label="Testlerde ara" value={query} onChange={setQuery} />
           {!tests.length &&
             (query.trim() ? (
               <Text style={s.muted}>Aramana uygun test bulunamadı.</Text>
@@ -282,78 +383,83 @@ export function ExamDesk({
                 <View style={s.yearLine} />
                 <Text style={s.muted}>{group.tests.length} test</Text>
               </View>
-              <View style={s.testGrid}>
-                {group.tests.map((test) => (
-                  <View key={test.id} style={[s.card, s.testCard]}>
-                    <Text style={s.testTitle}>
-                      {examPresentation(test).title}
-                    </Text>
-                    <Text style={s.muted}>
-                      {test.questions.length} soru
-                      {test.minutes ? ` · ${test.minutes} dk` : ""}
-                      {test.section !== "Karma" ? ` · ${test.section}` : ""}
-                    </Text>
-                    <View style={s.row}>
-                      <Action
-                        label="Çalış"
-                        primary
-                        disabled={lock}
-                        onPress={() => {
-                          void start(test, "study");
-                        }}
-                      />
-                      <Action
-                        label="Deneme"
-                        disabled={lock}
-                        onPress={() => {
-                          void start(test, "exam");
-                        }}
-                      />
-                      <Action
-                        label="Düzenle"
-                        disabled={lock}
-                        onPress={() => {
-                          setError("");
-                          setDraft({
-                            ...JSON.parse(JSON.stringify(test)),
-                            collection: examCollection(test),
-                            topicId: topics.some(
-                              (t) => t.id === examTopicId(test),
-                            )
-                              ? examTopicId(test)
-                              : "",
-                          });
-                        }}
-                      />
-                      <Action
-                        label="Sil"
-                        disabled={lock}
-                        onPress={() => setConfirmDelete(test.id)}
-                      />
+              <View style={phone ? undefined : s.testGrid}>
+                {group.tests.map((test) =>
+                  phone ? (
+                    <PhoneTest
+                      key={test.id}
+                      test={test}
+                      last={lastResult(test)}
+                      disabled={lock}
+                      onStart={(mode) => {
+                        void start(test, mode);
+                      }}
+                      onEdit={() => editTest(test)}
+                      onDelete={() => setConfirmDelete(test.id)}
+                    />
+                  ) : (
+                    <View key={test.id} style={[s.card, s.testCard]}>
+                      <Text style={s.testTitle}>
+                        {examPresentation(test).title}
+                      </Text>
+                      <Text style={s.muted}>
+                        {test.questions.length} soru
+                        {test.minutes ? ` · ${test.minutes} dk` : ""}
+                        {test.section !== "Karma" ? ` · ${test.section}` : ""}
+                      </Text>
+                      <View style={s.row}>
+                        <Action
+                          label="Çalış"
+                          primary
+                          disabled={lock}
+                          onPress={() => {
+                            void start(test, "study");
+                          }}
+                        />
+                        <Action
+                          label="Deneme"
+                          disabled={lock}
+                          onPress={() => {
+                            void start(test, "exam");
+                          }}
+                        />
+                        <Action
+                          label="Düzenle"
+                          disabled={lock}
+                          onPress={() => editTest(test)}
+                        />
+                        <Action
+                          label="Sil"
+                          disabled={lock}
+                          onPress={() => setConfirmDelete(test.id)}
+                        />
+                      </View>
+                      {!!test.source && (
+                        <>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityState={{
+                              expanded: !!sources[test.id],
+                            }}
+                            onPress={() =>
+                              setSources((current) => ({
+                                ...current,
+                                [test.id]: !current[test.id],
+                              }))
+                            }
+                          >
+                            <Text style={s.sourceToggle}>
+                              Kaynak {sources[test.id] ? "−" : "+"}
+                            </Text>
+                          </Pressable>
+                          {sources[test.id] && (
+                            <Text style={s.muted}>{test.source}</Text>
+                          )}
+                        </>
+                      )}
                     </View>
-                    {!!test.source && (
-                      <>
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityState={{ expanded: !!sources[test.id] }}
-                          onPress={() =>
-                            setSources((current) => ({
-                              ...current,
-                              [test.id]: !current[test.id],
-                            }))
-                          }
-                        >
-                          <Text style={s.sourceToggle}>
-                            Kaynak {sources[test.id] ? "−" : "+"}
-                          </Text>
-                        </Pressable>
-                        {sources[test.id] && (
-                          <Text style={s.muted}>{test.source}</Text>
-                        )}
-                      </>
-                    )}
-                  </View>
-                ))}
+                  ),
+                )}
               </View>
             </View>
           ))}

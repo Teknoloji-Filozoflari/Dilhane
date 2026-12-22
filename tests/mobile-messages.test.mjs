@@ -23,6 +23,14 @@ test("the app does only what a page may ask for", () => {
   assert.equal(parsePageMessage("{"), null);
 });
 
+test("a whole story can be read aloud and stopped", () => {
+  assert.deepEqual(parse({ type: "stop", extra: 1 }), { type: "stop" });
+  const story = "The garden is quiet. ".repeat(5_000);
+  assert.equal(parse({ type: "speak", text: story, rate: 1 }).text, story);
+  const endless = parse({ type: "speak", text: "a".repeat(600_000), rate: 1 });
+  assert.ok(endless === null || endless.text.length <= 500_000);
+});
+
 test("a file from the page keeps a safe name", () => {
   const file = (name, base64 = "YQ==", mime = "text/csv") =>
     parse({ type: "file", name, mime, base64 });

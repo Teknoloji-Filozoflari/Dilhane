@@ -8,12 +8,15 @@ type MobileMessage =
   | { type: "ready" }
   | { type: "connection" }
   | { type: "speak"; text: string; rate: number; language: string }
+  | { type: "stop" }
   | { type: "file"; name: string; mime: string; base64: string };
 declare global {
   interface Window {
     englishDeskDesktop?: { openConnection: () => void };
     ReactNativeWebView?: { postMessage: (message: string) => void };
     englishDeskBack?: () => boolean;
+    // Called by the app when it has finished speaking.
+    englishDeskSpoken?: () => void;
   }
 }
 

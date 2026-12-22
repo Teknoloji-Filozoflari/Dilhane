@@ -1,9 +1,11 @@
 import { test, expect } from "@playwright/test";
 import {
   notebookFixture,
+  openPage,
+  openWordForm,
+  savedNotebook,
   storyAction,
   stubVoices,
-  savedNotebook,
 } from "./fixture.mjs";
 
 async function notebook(request) {
@@ -21,7 +23,7 @@ test.beforeEach(async ({ page, request }) => {
   );
   await stubVoices(page);
   await page.goto("/");
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await page
     .getByRole("button", { name: "A quiet morning", exact: true })
     .click();
@@ -44,9 +46,10 @@ test("quick save adds a story word with its sentence in one click", async ({
 });
 
 test("without quick save the form still opens", async ({ page }) => {
-  await page
-    .getByRole("button", { name: "garden kelimesini seç", exact: true })
-    .click();
+  await openWordForm(
+    page,
+    page.getByRole("button", { name: "garden kelimesini seç", exact: true }),
+  );
   await expect(page.getByLabel("İngilizce kelime veya ifade *")).toHaveValue(
     "garden",
   );
@@ -59,7 +62,7 @@ test("the speaker button reads a word aloud with an English voice", async ({
   await page
     .getByRole("button", { name: "garden kelimesini seç", exact: true })
     .click();
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
   await page
     .getByRole("button", { name: /garden/ })
     .first()

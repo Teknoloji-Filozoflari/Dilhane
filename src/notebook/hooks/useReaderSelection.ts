@@ -1,9 +1,23 @@
 import { useState } from "react";
 import type { LanguageCode } from "../../languages";
 import { sentenceAt, type Story, type Token, type Word } from "../../model";
+import { formatFocus } from "../../note-focus";
 import { normalizeWord } from "../../word-enrichment";
 import { createWordFinder } from "../../word-forms";
 import type { Editor } from "../types";
+
+// A word tapped while reading, before anything is done with it.
+export type WordTap = {
+  text: string;
+  // Where the tapped token starts, which is what gets coloured.
+  start: number;
+  sentence: string;
+  // The word inside its sentence, as the note form keeps it.
+  focus: string;
+  cardId?: string;
+  // What the word form starts with.
+  preset: Record<string, string>;
+};
 
 // Word, phrase and sentence picking in the story reader.
 export function useReaderSelection({
@@ -13,6 +27,7 @@ export function useReaderSelection({
   language,
   openEditor,
   quickSaveWord,
+  showWord,
   setNotice,
   setStoryId,
   scrollToTop,
@@ -27,6 +42,8 @@ export function useReaderSelection({
     preset?: Record<string, string>,
   ) => void;
   quickSaveWord: (preset: Record<string, string>) => Promise<boolean>;
+  // Shows a single word in a panel instead of opening its form.
+  showWord?: (tap: WordTap) => void;
   setNotice: (message: string) => void;
   setStoryId: (id: string) => void;
   scrollToTop: () => void;
@@ -44,6 +61,7 @@ export function useReaderSelection({
     start: number,
     end: number,
     card?: Word,
+    token?: Token,
   ) {
     if (!story) return;
     if (selection.length > 500) {
@@ -55,6 +73,8 @@ export function useReaderSelection({
     );
     const existing = card ?? candidates.find(inStory) ?? candidates[0];
     const sentence = sentenceAt(readingText, start, end);
+    // The same word may stand in the sentence twice.
+    const at = start - readingText.lastIndexOf(sentence, start);
     if (quickSave && !existing) {
       void quickSaveWord({
         word: selection,
@@ -68,7 +88,7 @@ export function useReaderSelection({
       });
       return;
     }
-    openEditor("words", existing, {
+    const preset = {
       ...(!existing
         ? {
             word: selection,
@@ -81,7 +101,17 @@ export function useReaderSelection({
       sourceStoryId: story.id,
       sourceSentence: sentence,
       sourceSelection: selection,
-    });
+    };
+    if (showWord && token && !quickSave)
+      showWord({
+        text: selection,
+        start: token.start,
+        focus: formatFocus([{ start: at, end: at + selection.length }]),
+        sentence,
+        cardId: existing?.id,
+        preset,
+      });
+    else openEditor("words", existing, preset);
   }
   function pickToken(token: Token) {
     if (!story) return;
@@ -142,6 +172,7 @@ export function useReaderSelection({
         marked.start,
         marked.end,
         marked.word,
+        token,
       );
     else
       openStoryWord(
@@ -149,6 +180,7 @@ export function useReaderSelection({
         start,
         end,
         createWordFinder(words, language).card(word),
+        token,
       );
   }
   function openChapter(row: Story) {

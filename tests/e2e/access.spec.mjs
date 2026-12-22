@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createNotebookServer } from "../../scripts/serve.mjs";
 import { createStore } from "../../scripts/notebook-store.mjs";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, openPage, pageTab } from "./fixture.mjs";
 
 const TOKEN = "open sesame 2026";
 
@@ -69,8 +69,8 @@ test("a protected app shows only a password page until the right password is typ
 
   await page.getByLabel("Erişim parolası").fill(TOKEN);
   await page.getByRole("button", { name: "Giriş yap" }).click();
-  await expect(page.getByRole("tab", { name: /01.*Hikâyeler/ })).toBeVisible();
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await expect(pageTab(page, "Hikâyeler")).toBeVisible();
+  await openPage(page, "Hikâyeler");
   await expect(
     page.getByRole("button", { name: "A quiet morning", exact: true }),
   ).toBeVisible();
@@ -82,7 +82,7 @@ test("a protected app shows only a password page until the right password is typ
   );
   expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Strict" });
   await page.reload();
-  await expect(page.getByRole("tab", { name: /01.*Hikâyeler/ })).toBeVisible();
+  await expect(pageTab(page, "Hikâyeler")).toBeVisible();
 });
 
 test("an expired session sends the page back to the password page", async ({
@@ -92,7 +92,7 @@ test("an expired session sends the page back to the password page", async ({
   await page.goto(app.origin + "/");
   await page.getByLabel("Erişim parolası").fill(TOKEN);
   await page.getByRole("button", { name: "Giriş yap" }).click();
-  await expect(page.getByRole("tab", { name: /01.*Hikâyeler/ })).toBeVisible();
+  await expect(pageTab(page, "Hikâyeler")).toBeVisible();
 
   await context.clearCookies();
   // Any request the app makes now meets a 401, and the page reloads itself.
