@@ -1,15 +1,17 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 import { speak, useSpeechAvailable } from "../../speech";
+import { useLanguage } from "../language";
 import { colors } from "../styles";
 
 export function SpeakButton({ text }: { text: string }) {
-  const available = useSpeechAvailable();
+  const { locale } = useLanguage();
+  const available = useSpeechAvailable(locale);
   if (!text.trim() || !available) return null;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`“${text}” telaffuzunu dinle`}
-      onPress={() => speak(text)}
+      onPress={() => speak(text, undefined, locale)}
       hitSlop={8}
       style={({ pressed }) => [s.button, pressed && { opacity: 0.6 }]}
     >

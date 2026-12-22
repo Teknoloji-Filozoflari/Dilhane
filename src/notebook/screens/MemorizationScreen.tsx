@@ -15,6 +15,10 @@ import { Blank, Button, Field } from "../components/ui";
 import type { Persist } from "../types";
 import { recordMemorization } from "../services/repetition";
 import { useStudyClock } from "../hooks/useStudyClock";
+import { withArticle } from "../../german";
+import { Chips } from "../mobile/parts";
+import { usePhone } from "../mobile/phone";
+import { serif } from "../styles";
 
 type Filter = "due" | "learning" | "upcoming" | "complete" | "all";
 const dateLabel = (day: string) =>
@@ -40,6 +44,7 @@ export function MemorizationScreen({
   onOpenWord: (id: string) => void;
   initialFilter?: "due" | "learning";
 }) {
+  const { phone } = usePhone();
   const now = useStudyClock();
   const today = calendarDay(new Date(now));
   const [filter, setFilter] = useState<Filter>(initialFilter);
@@ -67,6 +72,14 @@ export function MemorizationScreen({
     ["complete", "Tamamlanan"],
     ["all", "Tümü"],
   ];
+  const count = (key: Filter) =>
+    key === "all"
+      ? enrolled.length
+      : enrolled.filter((word) => status(word) === key).length;
+  function choose(key: Filter) {
+    setFilter(key);
+    setPage(1);
+  }
   const matches = enrolled
     .filter(
       (word) =>
@@ -121,37 +134,58 @@ export function MemorizationScreen({
   }
   return (
     <View style={s.stack}>
-      <View style={s.panel}>
-        <View style={s.row}>
-          <View style={{ flex: 1, minWidth: 200, gap: 8 }}>
-            <Text style={s.eyebrow}>ARALIKLI TEKRAR</Text>
-            <Text style={s.title}>Ezber</Text>
-            <Text style={s.hint}>
-              Kelimelerini seç, ezberlediğin günü kaydet, zamanı geldiğinde
-              tekrar et.
-            </Text>
+      {phone ? (
+        <View style={{ gap: 10 }}>
+          <Text style={s.hint}>
+            {enrolled.length} kelime ·{" "}
+            {enrolled.filter((w) => status(w) === "due").length} tekrar bekliyor
+            · {enrolled.filter((w) => status(w) === "complete").length}{" "}
+            tamamlandı
+          </Text>
+          <Text style={s.hint}>
+            Tekrar günleri: {MEMORIZATION_DAYS.join(", ")}. Günler, “Ezberledim”
+            dediğin tarihten sayılır.
+          </Text>
+          <View style={s.row}>
+            <Button onPress={onChooseWords} secondary>
+              Kelimelerim’den ekle
+            </Button>
           </View>
-          <Button onPress={onChooseWords} secondary>
-            Kelimelerim’den ekle
-          </Button>
         </View>
-        <View style={s.row}>
-          {MEMORIZATION_DAYS.map((day) => (
-            <View key={day} style={s.step}>
-              <Text style={s.stepText}>{day}. gün</Text>
+      ) : (
+        <View style={s.panel}>
+          <View style={s.row}>
+            <View style={{ flex: 1, minWidth: 200, gap: 8 }}>
+              <Text style={s.eyebrow}>ARALIKLI TEKRAR</Text>
+              <Text style={s.title}>Ezber</Text>
+              <Text style={s.hint}>
+                Kelimelerini seç, ezberlediğin günü kaydet, zamanı geldiğinde
+                tekrar et.
+              </Text>
             </View>
-          ))}
+            <Button onPress={onChooseWords} secondary>
+              Kelimelerim’den ekle
+            </Button>
+          </View>
+          <View style={s.row}>
+            {MEMORIZATION_DAYS.map((day) => (
+              <View key={day} style={s.step}>
+                <Text style={s.stepText}>{day}. gün</Text>
+              </View>
+            ))}
+          </View>
+          <Text style={s.hint}>
+            Günler, “Ezberledim” dediğin tarihten itibaren hesaplanır. Geciken
+            tekrarlar burada bekler. Her gün en fazla bir adım tamamlanır.
+          </Text>
+          <Text style={s.hint}>
+            {enrolled.length} kelime ·{" "}
+            {enrolled.filter((w) => status(w) === "due").length} tekrar bekliyor
+            · {enrolled.filter((w) => status(w) === "complete").length}{" "}
+            tamamlandı
+          </Text>
         </View>
-        <Text style={s.hint}>
-          Günler, “Ezberledim” dediğin tarihten itibaren hesaplanır. Geciken
-          tekrarlar burada bekler. Her gün en fazla bir adım tamamlanır.
-        </Text>
-        <Text style={s.hint}>
-          {enrolled.length} kelime ·{" "}
-          {enrolled.filter((w) => status(w) === "due").length} tekrar bekliyor ·{" "}
-          {enrolled.filter((w) => status(w) === "complete").length} tamamlandı
-        </Text>
-      </View>
+      )}
       {!!notice && (
         <Text accessibilityLiveRegion="polite" style={s.hint}>
           {notice}
@@ -164,29 +198,38 @@ export function MemorizationScreen({
         />
       ) : (
         <>
-          <View style={s.row}>
-            {tabs.map(([key, label]) => (
-              <Pressable
-                key={key}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: filter === key }}
-                onPress={() => {
-                  setFilter(key);
-                  setPage(1);
-                }}
-                style={[s.tab, filter === key && s.selected]}
-              >
-                <Text
-                  style={[s.hint, filter === key && { color: theme.onAccent }]}
+          {phone ? (
+            <Chips
+              role="tab"
+              value={filter}
+              options={tabs.map(([value, label]) => ({
+                value,
+                label: `${label} · ${count(value)}`,
+              }))}
+              onChange={(key) => choose(key as Filter)}
+            />
+          ) : (
+            <View style={s.row}>
+              {tabs.map(([key, label]) => (
+                <Pressable
+                  key={key}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: filter === key }}
+                  onPress={() => choose(key)}
+                  style={[s.tab, filter === key && s.selected]}
                 >
-                  {label} ·{" "}
-                  {key === "all"
-                    ? enrolled.length
-                    : enrolled.filter((w) => status(w) === key).length}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+                  <Text
+                    style={[
+                      s.hint,
+                      filter === key && { color: theme.onAccent },
+                    ]}
+                  >
+                    {`${label} · ${count(key)}`}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
           <Field
             label="Ezber listesinde ara"
             value={query}
@@ -213,7 +256,9 @@ export function MemorizationScreen({
               <View key={word.id} style={s.panel}>
                 <View style={s.row}>
                   <View style={{ flex: 1, gap: 6 }}>
-                    <Text style={s.word}>{word.word}</Text>
+                    <Text style={[s.word, phone && { fontFamily: serif }]}>
+                      {withArticle(word)}
+                    </Text>
                     <Text style={s.hint}>
                       {!plan.learnedOn
                         ? `Listeye eklendi: ${dateLabel(plan.addedOn)}`

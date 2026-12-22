@@ -1,16 +1,13 @@
 import { useRef, useState } from "react";
-import type { Notebook } from "../../model";
 import {
   listSnapshots,
   restoreSnapshot,
   type NotebookSnapshot,
 } from "../../storage";
 import { errorMessage } from "../types";
+import type { LibraryController } from "./useLibrary";
 
-type Commit = (
-  operation: (current: Notebook) => Promise<Notebook>,
-  recovery?: boolean,
-) => Promise<boolean>;
+type Commit = LibraryController["commit"];
 export function useSnapshots(
   commit: Commit,
   setNotice: (message: string) => void,
@@ -47,19 +44,22 @@ export function useSnapshots(
     setError("");
     let failure = "";
     try {
-      const ok = await commit(async () => {
-        try {
-          return await restoreSnapshot(id);
-        } catch (error) {
-          failure = errorMessage(error);
-          throw error;
-        }
-      }, true);
+      const ok = await commit(
+        async () => {
+          try {
+            return await restoreSnapshot(id);
+          } catch (error) {
+            failure = errorMessage(error);
+            throw error;
+          }
+        },
+        { recovery: true },
+      );
       if (ok) {
         setOpen(false);
         setSelected(null);
         setNotice(
-          "Defter seçtiğin otomatik kopyaya döndü. Önceki hâli de yeni bir kopya olarak saklandı.",
+          "Bütün diller seçtiğin otomatik kopyaya döndü. Önceki hâli de yeni bir kopya olarak saklandı.",
         );
       } else setError(failure || "Kopya geri yüklenemedi.");
     } finally {

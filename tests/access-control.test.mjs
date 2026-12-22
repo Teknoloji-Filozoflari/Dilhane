@@ -325,6 +325,27 @@ test("a cookie never needs the limiter: a signed-in person is not locked out", a
   });
 });
 
+test("behind a reverse proxy each device has its own login limit", async () => {
+  const from = (address) => ({
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": address },
+  });
+  await withGate({ clientLimit: 2, trustProxy: true }, async ({ login }) => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      // A client may send the header too; only the proxy's own entry counts.
+      const address = `10.0.0.${attempt}, 203.0.113.7`;
+      assert.equal((await login("nope", from(address))).status, 401);
+    }
+    assert.equal((await login(TOKEN, from("203.0.113.7"))).status, 429);
+    assert.equal((await login(TOKEN, from("203.0.113.8"))).status, 200);
+  });
+  // Without a proxy the header is only something the client made up.
+  await withGate({ clientLimit: 2 }, async ({ login }) => {
+    for (const address of ["203.0.113.1", "203.0.113.2"])
+      await login("nope", from(address));
+    assert.equal((await login(TOKEN, from("203.0.113.3"))).status, 429);
+  });
+});
+
 test("login input is bounded and malformed bodies are not counted as guesses", async () => {
   await withGate({ clientLimit: 2 }, async ({ base, login }) => {
     for (const body of ["{not json", "[]", "null"]) {

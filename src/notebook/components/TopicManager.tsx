@@ -1,5 +1,5 @@
 import { theme } from "../../theme";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { validateTopics, type Topic } from "../../topics";
 import { makeId } from "../types";
@@ -14,6 +14,8 @@ type Props = {
   reserved?: string[];
   generalLabel?: string;
   showSelector?: boolean;
+  // Draws the button that opens the manager; the default is a plain button.
+  trigger?: (open: () => void, locked: boolean) => ReactNode;
 };
 export function TopicManager({
   topics,
@@ -24,6 +26,7 @@ export function TopicManager({
   reserved = [],
   generalLabel = "Genel konular",
   showSelector = true,
+  trigger,
 }: Props) {
   const [opened, setOpened] = useState(false),
     [title, setTitle] = useState(""),
@@ -60,40 +63,46 @@ export function TopicManager({
       setWorking(false);
     }
   }
+  function open() {
+    setError("");
+    setTitle("");
+    setEditing(null);
+    setDeleting(null);
+    setOpened(true);
+  }
   return (
-    <View style={{ gap: 12, marginBottom: 18 }}>
-      <View style={styles.levels}>
-        {showSelector &&
-          [{ id: "", title: generalLabel }, ...topics].map((topic) => (
-            <Pressable
-              key={topic.id}
-              accessibilityRole="button"
-              accessibilityLabel={`Alt başlık: ${topic.title}`}
-              accessibilityState={{ selected: selected === topic.id }}
-              onPress={() => onSelect(topic.id)}
-              style={[styles.level, selected === topic.id && styles.activeNav]}
-            >
-              <Text
-                style={selected === topic.id ? styles.activeText : styles.meta}
+    <View style={!trigger && { gap: 12, marginBottom: 18 }}>
+      {trigger ? (
+        trigger(open, locked)
+      ) : (
+        <View style={styles.levels}>
+          {showSelector &&
+            [{ id: "", title: generalLabel }, ...topics].map((topic) => (
+              <Pressable
+                key={topic.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Alt başlık: ${topic.title}`}
+                accessibilityState={{ selected: selected === topic.id }}
+                onPress={() => onSelect(topic.id)}
+                style={[
+                  styles.level,
+                  selected === topic.id && styles.activeNav,
+                ]}
               >
-                {topic.title}
-              </Text>
-            </Pressable>
-          ))}
-        <Button
-          secondary
-          disabled={locked}
-          onPress={() => {
-            setError("");
-            setTitle("");
-            setEditing(null);
-            setDeleting(null);
-            setOpened(true);
-          }}
-        >
-          Alt başlıkları yönet
-        </Button>
-      </View>
+                <Text
+                  style={
+                    selected === topic.id ? styles.activeText : styles.meta
+                  }
+                >
+                  {topic.title}
+                </Text>
+              </Pressable>
+            ))}
+          <Button secondary disabled={locked} onPress={open}>
+            Alt başlıkları yönet
+          </Button>
+        </View>
+      )}
       <Modal
         visible={opened}
         transparent

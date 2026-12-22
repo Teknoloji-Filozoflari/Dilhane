@@ -1,27 +1,12 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../theme";
 export const colors = { ...theme, blue: theme.accent, pale: theme.accentSoft };
-const serif = Platform.select({
+export const serif = Platform.select({
   ios: "Georgia",
   android: "serif",
   default: "Georgia, serif",
 });
 export const styles = StyleSheet.create({
-  mobileSubnav: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    marginTop: 8,
-  },
-  mobileSubnavItem: {
-    flex: 1,
-    flexBasis: 100,
-    minWidth: 100,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 8,
-  },
   navCaption: {
     marginTop: 52,
     fontSize: 9,
@@ -68,24 +53,8 @@ export const styles = StyleSheet.create({
     borderRightWidth: 1,
     borderColor: colors.line,
   },
-  mobileHeader: {
-    flexShrink: 0,
-    width: "100%",
-    padding: 16,
-    paddingTop: 16,
-    borderBottomWidth: 1,
-    borderRightWidth: 0,
-  },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 11 },
-  logo: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    backgroundColor: "#D87851",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  logoText: { color: "#252D38", fontSize: 27, fontFamily: serif },
+  logo: { width: 46, height: 46 },
   brand: { color: "#FFFEFA", fontSize: 19, fontWeight: "700" },
   brandSubtitle: {
     color: "#B9BEC6",
@@ -93,14 +62,18 @@ export const styles = StyleSheet.create({
     letterSpacing: 1.4,
     marginTop: 4,
   },
-  navigation: { gap: 8, marginTop: 14 },
-  mobileNavigation: {
+  languageButton: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    marginTop: 18,
-    gap: 4,
+    alignItems: "center",
+    gap: 12,
+    minHeight: 56,
+    marginTop: 22,
+    paddingHorizontal: 8,
+    borderRadius: 14,
+    backgroundColor: "#FFFFFF14",
   },
-  mobileNavGroup: { flexGrow: 1, flexBasis: 100, minWidth: 100 },
+  languageName: { fontSize: 16, fontWeight: "600", color: "#FFFEFA" },
+  navigation: { gap: 8, marginTop: 14 },
   navItem: {
     flexDirection: "row",
     paddingVertical: 16,
@@ -108,12 +81,6 @@ export const styles = StyleSheet.create({
     gap: 15,
     borderRadius: 9,
     alignItems: "center",
-  },
-  mobileNavItem: {
-    paddingHorizontal: 6,
-    paddingVertical: 12,
-    gap: 6,
-    justifyContent: "center",
   },
   navNumber: { fontSize: 11, color: "#B9BEC6" },
   navLabel: { fontSize: 15, color: "#E9E8E5" },
@@ -129,13 +96,6 @@ export const styles = StyleSheet.create({
   activeNav: { backgroundColor: theme.accentSoft },
   activeText: { color: theme.accent, fontWeight: "600" },
   sidebarFooter: { marginTop: "auto", paddingTop: 40 },
-  mobileFooter: {
-    marginTop: 10,
-    paddingTop: 0,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 20,
-  },
   sidebarQuote: {
     fontSize: 23,
     lineHeight: 34,
@@ -331,6 +291,14 @@ export const styles = StyleSheet.create({
     fontSize: 42,
     color: colors.ink,
     marginBottom: 14,
+  },
+  phoneReaderTitle: {
+    fontFamily: serif,
+    fontSize: 30,
+    lineHeight: 38,
+    fontWeight: "600",
+    color: colors.ink,
+    marginBottom: 10,
   },
   hint: { fontSize: 14, lineHeight: 23, color: colors.muted },
   readingText: {

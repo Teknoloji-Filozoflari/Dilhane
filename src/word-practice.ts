@@ -1,22 +1,48 @@
+import { germanKey, isGermanArticle, withArticle } from "./german.ts";
+import type { LanguageCode } from "./languages.ts";
 import type { Word } from "./model.ts";
 import { wordContexts } from "./word-context.ts";
 export const PRACTICE_MODES = [
   ["classic", "Klasik kart"],
-  ["en-tr", "İngilizce → Türkçe"],
-  ["tr-en", "Türkçe → İngilizce"],
+  ["en-tr", "Kelime → Türkçe"],
+  ["tr-en", "Türkçe → Kelime"],
   ["written", "Yazılı cevap"],
   ["cloze", "Boşluk doldurma"],
   ["dictation", "Dikte"],
 ] as const;
+// "İngilizce → Türkçe" in the language that is being learned. The names en-tr
+// and tr-en are older than the other languages and stand for either direction.
+export const practiceLabel = (mode: PracticeMode, language: string) =>
+  PRACTICE_MODES.find(([key]) => key === mode)![1].replace("Kelime", language);
 export type PracticeMode = (typeof PRACTICE_MODES)[number][0];
 export type Direction = "en-tr" | "tr-en";
 export type Evaluation = "correct" | "incorrect" | "uncertain";
-export function normalizeAnswer(value: string, language: "en" | "tr") {
+export function normalizeAnswer(value: string, language: LanguageCode | "tr") {
+  if (language === "de") return germanKey(value);
   return value
     .normalize("NFC")
     .trim()
     .replace(/\s+/g, " ")
     .toLocaleLowerCase(language);
+}
+// German nouns may be answered with or without their article.
+const plainAnswer = (value: string, language: LanguageCode | "tr") =>
+  normalizeAnswer(value, language).replace(
+    language === "de" ? /^(?:der|die|das) (?=\S+$)/ : /^$/,
+    "",
+  );
+// The right word with the wrong article: gives the word as it should be.
+export function articleSlip(word: Word, answer: string): string | null {
+  const article = word.noun?.article;
+  const [typed, noun, ...rest] = normalizeAnswer(answer, "de").split(" ");
+  return article &&
+    noun &&
+    !rest.length &&
+    isGermanArticle(typed) &&
+    typed !== article &&
+    noun === normalizeAnswer(word.word, "de")
+    ? withArticle(word)
+    : null;
 }
 function alternatives(value: string) {
   // Only explicit list delimiters. Slashes, parentheses and prose are ambiguous.
@@ -41,18 +67,20 @@ export function evaluateAnswer(
   answer: string,
   direction: Direction,
   cloze = false,
+  learned: LanguageCode = "en",
 ): Evaluation {
-  const language = direction === "en-tr" ? "tr" : "en";
-  const normalized = normalizeAnswer(answer, language);
+  const language = direction === "en-tr" ? "tr" : learned;
+  const normalized = plainAnswer(answer, language);
   if (!normalized) return "incorrect";
+  if (language === "de" && articleSlip(word, answer)) return "uncertain";
   const expected = direction === "en-tr" ? meanings(word) : [word.word];
-  if (expected.some((value) => normalizeAnswer(value, language) === normalized))
+  if (expected.some((value) => plainAnswer(value, language) === normalized))
     return "correct";
   if (
     direction === "tr-en" &&
     !cloze &&
     alternatives(word.synonyms).some(
-      (value) => normalizeAnswer(value, "en") === normalized,
+      (value) => plainAnswer(value, learned) === normalized,
     )
   )
     return "uncertain";
@@ -137,6 +165,7 @@ export function clozeExamples(word: Word): {
 export function practiceSnapshot(word: Word): string {
   return JSON.stringify([
     word.word,
+    word.noun,
     word.meaning,
     word.senses,
     word.synonyms,

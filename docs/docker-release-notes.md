@@ -1,4 +1,4 @@
-English Desk 0.2.0 — günlük çalışma, aktif hatırlama ve kalıcı tekrar geçmişiyle Docker kurulumu.
+Dilhane (önceki adı English Desk) 0.2.0 — günlük çalışma, aktif hatırlama ve kalıcı tekrar geçmişiyle Docker kurulumu.
 
 Bu yayın, GitHub Actions'ta imaj derlenip container testleri tamamlandıktan sonra oluşturulur. Kaynak sürüm Docker imajının `org.opencontainers.image.revision` etiketinde bulunur.
 

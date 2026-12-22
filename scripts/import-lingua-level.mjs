@@ -113,7 +113,8 @@ export async function importLevel({
   if (!filenames.length) throw new Error(`PDF bulunamadı: ${source}`);
 
   const store = createStore(dataDirectory);
-  const { data: notebook, revision } = await store.read();
+  const { data, revision } = await store.read();
+  const notebook = data?.desks.en;
   if (!notebook) {
     store.close();
     throw new Error(`Defter bulunamadı: ${dataDirectory}`);

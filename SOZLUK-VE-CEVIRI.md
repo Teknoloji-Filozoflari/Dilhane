@@ -1,5 +1,14 @@
 # Kelime kartları, kaynaklar ve yerel çeviri
 
+Aşağıdaki kurallar İngilizce masası içindir; Almanca kendi bölümünde anlatılır. Öbür dillerde otomatik sözlük ve çeviri yoktur, anlamı kendin yazarsın.
+
+## Almanca
+
+- Kelime bilgisi Almanca Wiktionary'den (https://de.wiktionary.org, CC BY-SA 4.0) alınır: kelime türü, Türkçe karşılık, isimlerde artikel ve çoğul, fiillerde temel hâller ve yardımcı fiil, Almanca açıklama ve örnek cümle. Siteye yalnızca aranan kelime gönderilir; sonuç önbellekte saklanır ve kaynak kartta gösterilir.
+- Büyük harf anlamı değiştirdiği için "Essen" (isim) ve "essen" (fiil) ayrı kartlardır. Çekimli bir kelime ararsan kök hâli bulunur ("Häuser" → "Haus").
+- Türkçe karşılık Wiktionary'de yoksa ve çeviri kuruluysa kelime yerel olarak çevrilir.
+- Çeviri kurulumu Almanca masasında **Almanca → İngilizce 1.3** ve **İngilizce → Türkçe 1.5** Argos modellerini kurar; Argos'ta doğrudan Almanca → Türkçe modeli olmadığı için cümle İngilizce üzerinden çevrilir. İngilizce için kurulan model yeniden indirilmez.
+
 Kelime eklerken yalnızca İngilizce kelimeyi yazıp Kaydet'e basabilirsin. Boş bilgiler tamamlanır. Kaydın eş/zıt anlam alanlarından her kelime için bir kart oluşur; var olan kartlar tekrar eklenmez. Otomatik kartlar yeni kartlar üretmez. Eski kartlar için **Kelimelerim > Eksikleri tamamla**, tek kart için **Sözlükten tamamla** kullanılır. İşlem durdurulduğunda tamamlanan kayıtlar korunur. İnternet yoksa mevcut eş/zıt anlamlardan boş kartlar oluşturulur; sözlük bilgileri daha sonra tamamlanabilir.
 
 - Free Dictionary API ilk uygun kelime türünün İngilizce açıklamasını ve varsa örnek cümlesini sağlar. Datamuse yalnızca açıklama bulunamadığında yedek olarak çağrılır; eş/zıt anlam istekleri yapılmaz. Yeni ilişkili kartlar yalnızca kullanıcının formda yazdığı kelimelerden oluşur.
@@ -44,7 +53,7 @@ Windows'ta Baslat.cmd, Linux x64/glibc üzerinde sh Baslat.sh kullanın. Node.js
 
 ## Uygulama içinden çeviri kurulumu
 
-Çeviri kurulu değilse sol menüde **Türkçe çeviriyi kur** bağlantısı görünür. Pencere kurulumu arka planda başlatır ve adımları gösterir: kurulum aracı (uv), Python 3.11, çeviri kütüphaneleri, İngilizce-Türkçe Argos modeli, model kurulumu ve çevrimdışı deneme. İndirmeler sağlama değeriyle doğrulanır. Bağlantı koparsa **Yeniden dene** biten adımları atlar. Masaüstü uygulamasında çeviri ortamı kullanıcı klasöründe tutulur (Windows'ta `%APPDATA%\English Desk\runtime\translation`, Linux'ta `~/.config/English Desk/runtime/translation`); başlatıcı ve Docker eskisi gibi proje içindeki `.venv` ve `.runtime` klasörlerini kullanır. Linux'ta PyPI'deki torch paketi ekran kartı kütüphanelerini de indirdiği için kurulum birkaç GB tutar.
+Çeviri kurulu değilse sol menüde **Türkçe çeviriyi kur** bağlantısı, telefon düzeninde **Menü → Türkçe çeviri** görünür. Pencere kurulumu arka planda başlatır ve adımları gösterir: kurulum aracı (uv), Python 3.11, çeviri kütüphaneleri, İngilizce-Türkçe Argos modeli, model kurulumu ve çevrimdışı deneme. İndirmeler sağlama değeriyle doğrulanır. Bağlantı koparsa **Yeniden dene** biten adımları atlar. Masaüstü uygulamasında çeviri ortamı kullanıcı klasöründe tutulur (Windows'ta `%APPDATA%\English Desk\runtime\translation`, Linux'ta `~/.config/English Desk/runtime/translation`); başlatıcı ve Docker eskisi gibi proje içindeki `.venv` ve `.runtime` klasörlerini kullanır. Linux'ta PyPI'deki torch paketi ekran kartı kütüphanelerini de indirdiği için kurulum birkaç GB tutar.
 # Genişletilmiş yerel sözlük
 
 WordNet 3.0 paketi 154.115 kelime/tür kaydı içerir (17.373.302 bayt, yaklaşık 16,6 MiB). İngilizce açıklama ve varsa örnek cümle yerelden okunur. Türkçe karşılıklar bu pakette bulunmaz; Wiktionary sonuçları ayrı dosya önbelleğinde birikir. Tam paketi yeniden üretmek için `node scripts/build-offline-wordnet.mjs <dict-klasörü> --full` kullanılır. Veri Princeton WordNet 3.0 arşivinden türetilmiştir; `resources/WORDNET-LICENSE.txt` geçerlidir.

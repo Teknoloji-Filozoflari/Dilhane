@@ -99,7 +99,7 @@ Yalnız yeni Anki sürümleriyle açılan paketin eski koleksiyonunda bulunan
 “güncelle” notu tanınır ve açık bir hata verilir.
 
 **`.apkg` dışa aktarma:** kelimeler eski koleksiyon biçiminde (her Anki 2.1+
-sürümü açar) “English Desk” not türüne ve destesine yeni kart olarak yazılır:
+sürümü açar) “Dilhane” not türüne ve destesine yeni kart olarak yazılır:
 Word, Meaning, Type, Example, Example translation, Level alanları ve etiketler.
 Not GUID'i kelime kimliğinden türetildiği için aynı paket yeniden içe
 aktarılınca Anki notları günceller. Uygulamadaki tekrar takvimi aktarılmaz.

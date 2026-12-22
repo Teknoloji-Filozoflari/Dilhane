@@ -36,7 +36,7 @@ export async function downloadWordTable(
   const result = exportWordTable(data, format),
     file = new File(
       Paths.cache,
-      `english-desk-${format}-${Date.now()}.${result.extension}`,
+      `dilhane-${format}-${Date.now()}.${result.extension}`,
     );
   file.create();
   file.write(result.text);

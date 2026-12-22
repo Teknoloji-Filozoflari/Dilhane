@@ -20,6 +20,7 @@ import {
   recordWordReview,
 } from "../src/notebook/services/repetition.ts";
 import { practiceSnapshot } from "../src/word-practice.ts";
+import { englishBundle } from "./helpers/english-bundle.mjs";
 import { createStore } from "../scripts/notebook-store.mjs";
 import {
   writeBackupArchive,
@@ -579,7 +580,7 @@ test("JSON, ZIP and independent disk reopen preserve identical reports and repea
     const path = join(dir, "store");
     await createStore(path).save(d, null);
     assert.deepEqual(
-      progressReport((await createStore(path).read()).data, now),
+      progressReport((await createStore(path).read()).data.desks.en, now),
       expected,
     );
     const bundle = parseBackup(
@@ -610,7 +611,7 @@ test("JSON, ZIP and independent disk reopen preserve identical reports and repea
       progressReport(
         planRestore(
           emptyNotebook(),
-          loaded.bundle,
+          englishBundle(loaded.bundle),
           { sections: BACKUP_SECTIONS, mode: "replace" },
           [],
         ).data,

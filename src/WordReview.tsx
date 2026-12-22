@@ -10,6 +10,9 @@ import {
   shortcutsAvailable,
   useKeyboardShortcuts,
 } from "./notebook/hooks/useKeyboardShortcuts";
+import { withArticle } from "./german";
+import { usePhone } from "./notebook/mobile/phone";
+import { serif } from "./notebook/styles";
 
 export function WordReview({
   words,
@@ -27,6 +30,7 @@ export function WordReview({
     expected: Word["review"],
   ) => Promise<boolean>;
 }) {
+  const { phone } = usePhone();
   const [revealed, setRevealed] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
@@ -66,8 +70,8 @@ export function WordReview({
     !disabled && !saving,
   );
   return (
-    <View style={styles.panel}>
-      <Text style={styles.title}>Kelime tekrarı</Text>
+    <View style={phone ? { gap: 12 } : styles.panel}>
+      {!phone && <Text style={styles.title}>Kelime tekrarı</Text>}
       <Text style={styles.hint}>
         {due.length} kelime tekrar bekliyor. Anlamı kayıtlı kelimeler burada
         sırayla görünür.
@@ -77,8 +81,15 @@ export function WordReview({
       {current ? (
         <View style={styles.card}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Text style={styles.word}>{current.word}</Text>
-            <SpeakButton text={current.word} />
+            <Text
+              style={[
+                styles.word,
+                phone && { fontFamily: serif, flexShrink: 1 },
+              ]}
+            >
+              {withArticle(current)}
+            </Text>
+            <SpeakButton text={withArticle(current)} />
           </View>
           {revealed !== key ? (
             <Pressable
@@ -91,7 +102,7 @@ export function WordReview({
           ) : (
             <>
               <WordCardBack word={current} showWord={false} />
-              {shortcutsAvailable && (
+              {shortcutsAvailable && !phone && (
                 <Text style={styles.hint}>
                   Kısayollar: 1 Tekrar · 2 Zorlandım · 3 Bildim
                 </Text>

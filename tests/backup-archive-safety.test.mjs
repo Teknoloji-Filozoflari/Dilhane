@@ -72,7 +72,7 @@ test("a well-formed hand-built archive is accepted (the fixtures below differ on
   ]);
   try {
     const result = await archive.run();
-    assert.equal(result.bundle.data.stories.length, 1);
+    assert.equal(result.bundle.desks.en.data.stories.length, 1);
     assert.deepEqual([...result.audioFiles.keys()], ["a1"]);
   } finally {
     await archive.cleanup();
@@ -229,7 +229,7 @@ test("archives written by the app read back with the same checks", async () => {
       new Map([["a1", audio]]),
     );
     const result = await readBackupArchive(file, join(directory, "staging"));
-    assert.equal(result.bundle.data.stories[0].id, "s1");
+    assert.equal(result.bundle.desks.en.data.stories[0].id, "s1");
     assert.deepEqual([...result.audioFiles.keys()], ["a1"]);
     await assert.rejects(
       writeBackupArchive(

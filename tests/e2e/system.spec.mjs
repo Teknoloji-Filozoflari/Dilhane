@@ -3,9 +3,9 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readBackupArchive } from "../../scripts/backup-archive.mjs";
-import { notebookFixture } from "./fixture.mjs";
+import { menuEntry, notebookFixture, savedNotebook } from "./fixture.mjs";
 
-const AUTO = /^english-desk-auto-\d{8}-\d{6}\.zip$/;
+const AUTO = /^dilhane-auto-\d{8}-\d{6}\.zip$/;
 
 async function stored(request) {
   const response = await request.get("/api/system/settings");
@@ -13,7 +13,7 @@ async function stored(request) {
   return response.json();
 }
 async function seed(request) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const response = await request.put("/api/notebook", {
     data: { data: notebookFixture(), revision },
   });
@@ -21,7 +21,7 @@ async function seed(request) {
 }
 async function openPanel(page) {
   await page.goto("/");
-  await page.getByRole("button", { name: /Sistem ve gizlilik/ }).click();
+  await (await menuEntry(page, /Sistem ve gizlilik/)).click();
   await expect(
     page.getByRole("heading", { name: "Sistem ve gizlilik", exact: true }),
   ).toBeVisible();
@@ -63,7 +63,7 @@ test("offline mode is switched in the panel and kept by the server", async ({
   expect(status.offline).toBe(true);
 
   await page.reload();
-  await page.getByRole("button", { name: /Sistem ve gizlilik/ }).click();
+  await (await menuEntry(page, /Sistem ve gizlilik/)).click();
   await expect(
     page.getByRole("checkbox", { name: "İnternete hiç bağlanma" }),
   ).toBeChecked();
@@ -79,7 +79,7 @@ test("automatic backups are scheduled and taken into a chosen folder", async ({
   request,
 }) => {
   await seed(request);
-  const folder = await mkdtemp(join(tmpdir(), "english-desk-auto-e2e-"));
+  const folder = await mkdtemp(join(tmpdir(), "dilhane-auto-e2e-"));
   const list = async () =>
     (await readdir(folder)).filter((name) => AUTO.test(name));
   try {
@@ -121,9 +121,7 @@ test("automatic backups are scheduled and taken into a chosen folder", async ({
 
     await expect(now).toBeEnabled();
     await now.click();
-    await expect(
-      page.getByText(/Son yedek:.*english-desk-auto-/),
-    ).toBeVisible();
+    await expect(page.getByText(/Son yedek:.*dilhane-auto-/)).toBeVisible();
     const files = await list();
     expect(files.length).toBeGreaterThanOrEqual(1);
     const shown = (await stored(request)).autoBackupStatus.lastFile;
@@ -134,7 +132,9 @@ test("automatic backups are scheduled and taken into a chosen folder", async ({
       join(folder, shown),
       join(folder, "unpacked"),
     );
-    expect(opened.bundle.data.stories[0].title).toBe("A quiet morning");
+    expect(opened.bundle.desks.en.data.stories[0].title).toBe(
+      "A quiet morning",
+    );
     await expect(page.getByText(/şifresiz ZIP/)).toBeVisible();
   } finally {
     await rm(folder, { recursive: true, force: true });
@@ -145,7 +145,7 @@ test("a folder that cannot be used is explained and nothing is saved", async ({
   page,
   request,
 }) => {
-  const folder = await mkdtemp(join(tmpdir(), "english-desk-auto-e2e-"));
+  const folder = await mkdtemp(join(tmpdir(), "dilhane-auto-e2e-"));
   const file = join(folder, "not-a-folder.txt");
   await writeFile(file, "x");
   try {
@@ -182,7 +182,7 @@ test("the support report downloads without any notebook text", async ({
   await page.getByRole("button", { name: "Sorun raporunu indir" }).click();
   const file = await pending;
   expect(file.suggestedFilename()).toMatch(
-    /^english-desk-diagnostics-\d{4}-\d{2}-\d{2}\.json$/,
+    /^dilhane-diagnostics-\d{4}-\d{2}-\d{2}\.json$/,
   );
   const text = await readFile(await file.path(), "utf8");
   const report = JSON.parse(text);

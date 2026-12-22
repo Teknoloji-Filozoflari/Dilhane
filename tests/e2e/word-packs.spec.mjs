@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import {
+  addWord,
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  wordSection,
+} from "./fixture.mjs";
 
 test.use({ timezoneId: "Europe/Istanbul" });
 const now = new Date("2026-10-19T12:00:00+03:00");
@@ -39,17 +45,17 @@ const untyped = {
   storyId: "",
 };
 async function saved(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 async function openPacks(page) {
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Kelimelerim", exact: true }).click();
-  await page.getByRole("button", { name: "Hazır kelime paketleri" }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Kelimelerim").click();
+  await addWord(page, "Hazır paket");
 }
 
 test.beforeEach(async ({ page, request }) => {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const data = notebookFixture();
   data.words = [structuredClone(own), structuredClone(untyped)];
   expect(
@@ -154,8 +160,8 @@ test("a pack is previewed and adds only the words the learner does not have", as
     .getByRole("button", { name: "Hazır kelime paketlerini kapat" })
     .click();
   await page.reload();
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("button", { name: "Hazır kelime paketleri" }).click();
+  await openPage(page, "Kelimeler");
+  await addWord(page, "Hazır paket");
   await expect(
     page
       .getByLabel("Öbek fiiller paketi")
@@ -203,7 +209,7 @@ test("imported cards work in practice, and a failed save keeps the notebook", as
   await page
     .getByRole("button", { name: "Hazır kelime paketlerini kapat" })
     .click();
-  await page.getByRole("tab", { name: "Kelime testleri", exact: true }).click();
+  await wordSection(page, "Kelime testleri").click();
   await page.getByRole("tab", { name: "Boşluk doldurma", exact: true }).click();
   await expect(
     page.getByText("Bu modda çalışılacak kelime yok", { exact: true }),

@@ -21,6 +21,11 @@ import { ExampleText } from "./ExampleText";
 import { Button } from "./ui";
 import { WordContextsPanel } from "./WordContextsPanel";
 import { wordContexts } from "../../word-context";
+import { withArticle } from "../../german";
+import { useLanguage } from "../language";
+import { usePhone } from "../mobile/phone";
+import { enrollMemorization } from "../services/repetition";
+import { germanVerbLine } from "../../german";
 type Props = {
   selectedWord: Word | undefined;
   data: Notebook;
@@ -49,6 +54,8 @@ export function WordDetailsModal({
   deleteItem,
   onOpenStory,
 }: Props) {
+  const language = useLanguage();
+  const { phone } = usePhone();
   const [sourceCard, setSourceCard] = useState<string | null>(null);
   // Cards opened from this card, to find the way back.
   const [trail, setTrail] = useState<string[]>([]);
@@ -56,6 +63,10 @@ export function WordDetailsModal({
     () => selectedWord && wordLinks(selectedWord, data.words),
     [selectedWord, data.words],
   );
+  const germanVerb =
+    selectedWord && language.inflection === "de"
+      ? germanVerbLine(selectedWord)
+      : "";
   const previous = data.words.find((word) => word.id === trail.at(-1));
   function follow(word: Word) {
     if (selectedWord) setTrail([...trail, selectedWord.id]);
@@ -78,7 +89,8 @@ export function WordDetailsModal({
             <View style={{ flex: 1 }}>
               <Text style={styles.meta}>
                 {selectedWord
-                  ? wordLevel(selectedWord, data.stories) || "Seviye bekliyor"
+                  ? wordLevel(selectedWord, data.stories) ||
+                    (language.levels ? "Seviye bekliyor" : "")
                   : ""}
               </Text>
               {selectedWord?.levelSource?.includes("Tahmini") && (
@@ -90,12 +102,14 @@ export function WordDetailsModal({
                 <Text style={styles.detailTitle}>
                   {selectedWord && (
                     <BuiltWord
-                      name={selectedWord.word}
+                      name={withArticle(selectedWord)}
                       root={selectedWord.rootWord}
                     />
                   )}
                 </Text>
-                {!!selectedWord && <SpeakButton text={selectedWord.word} />}
+                {!!selectedWord && (
+                  <SpeakButton text={withArticle(selectedWord)} />
+                )}
               </View>
             </View>
             <Pressable
@@ -146,23 +160,41 @@ export function WordDetailsModal({
                   onOpenStory(id);
                 }}
               />
-              {isVerbType(selectedWord.type) && selectedWord.verbForms && (
+              {!!selectedWord.noun?.plural && (
                 <View style={styles.detailSection}>
-                  <Text style={styles.label}>
-                    Fiilin halleri{" "}
-                    {selectedWord.verbForms.regularity === "regular"
-                      ? "· Düzenli"
-                      : selectedWord.verbForms.regularity === "irregular"
-                        ? "· Düzensiz"
-                        : ""}
-                  </Text>
+                  <Text style={styles.label}>Çoğul</Text>
                   <Text selectable style={styles.detailText}>
-                    V1 {selectedWord.verbForms.base || selectedWord.word} → V2{" "}
-                    {selectedWord.verbForms.past || "—"} → V3{" "}
-                    {selectedWord.verbForms.participle || "—"}
+                    die {selectedWord.noun.plural}
                   </Text>
                 </View>
               )}
+              {language.inflection === "de" && germanVerb && (
+                <View style={styles.detailSection}>
+                  <Text style={styles.label}>Fiilin halleri</Text>
+                  <Text selectable style={styles.detailText}>
+                    {germanVerb}
+                  </Text>
+                </View>
+              )}
+              {language.inflection === "en" &&
+                isVerbType(selectedWord.type) &&
+                selectedWord.verbForms && (
+                  <View style={styles.detailSection}>
+                    <Text style={styles.label}>
+                      Fiilin halleri{" "}
+                      {selectedWord.verbForms.regularity === "regular"
+                        ? "· Düzenli"
+                        : selectedWord.verbForms.regularity === "irregular"
+                          ? "· Düzensiz"
+                          : ""}
+                    </Text>
+                    <Text selectable style={styles.detailText}>
+                      V1 {selectedWord.verbForms.base || selectedWord.word} → V2{" "}
+                      {selectedWord.verbForms.past || "—"} → V3{" "}
+                      {selectedWord.verbForms.participle || "—"}
+                    </Text>
+                  </View>
+                )}
               <Text selectable style={styles.meaning}>
                 {selectedWord.meaning || "Türkçe anlam bekliyor"}
               </Text>
@@ -252,14 +284,16 @@ export function WordDetailsModal({
                   ))}
                 </View>
               )}
-              <WordFamily
-                word={selectedWord}
-                data={data}
-                disabled={busy || !!storageError}
-                persist={persist}
-                enrichCards={enrichCards}
-                onOpen={follow}
-              />
+              {language.family && (
+                <WordFamily
+                  word={selectedWord}
+                  data={data}
+                  disabled={busy || !!storageError}
+                  persist={persist}
+                  enrichCards={enrichCards}
+                  onOpen={follow}
+                />
+              )}
               {!!selectedWord.family?.length && (
                 <View style={styles.detailSection}>
                   <Text style={styles.label}>Kelime ailesi</Text>
@@ -367,6 +401,22 @@ export function WordDetailsModal({
                 </View>
               )}
               <View style={styles.actions}>
+                {phone && (
+                  <Button
+                    disabled={
+                      busy || !!storageError || !!selectedWord.memorization
+                    }
+                    onPress={() => {
+                      void persist((current) =>
+                        enrollMemorization(current, selectedWord.id),
+                      );
+                    }}
+                  >
+                    {selectedWord.memorization
+                      ? "✓ Ezber listesinde"
+                      : "Ezbere ekle"}
+                  </Button>
+                )}
                 <Button
                   secondary
                   onPress={() => {
@@ -376,7 +426,7 @@ export function WordDetailsModal({
                 >
                   Düzenle
                 </Button>
-                {Platform.OS === "web" && (
+                {Platform.OS === "web" && language.dictionary && (
                   <Button
                     secondary
                     disabled={busy || !!storageError || !!wordStatus}
@@ -388,7 +438,7 @@ export function WordDetailsModal({
                     Türkçe anlamı yenile
                   </Button>
                 )}
-                {Platform.OS === "web" && (
+                {Platform.OS === "web" && language.dictionary && (
                   <Button
                     secondary
                     disabled={busy || !!storageError || !!wordStatus}

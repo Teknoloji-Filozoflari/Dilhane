@@ -16,7 +16,7 @@ test("Dosya kaydı, tekrar okuma, yedekleme ve çakışma koruması", async () =
     audioTimings: {},
   };
   const first = await store.save(data, null);
-  assert.deepEqual((await createStore(dir).read()).data, data);
+  assert.deepEqual((await createStore(dir).read()).data.desks.en, data);
   await assert.rejects(store.save(data, null), /başka bir pencerede/);
   const next = {
     ...data,
@@ -47,9 +47,9 @@ test("Dosya kaydı, tekrar okuma, yedekleme ve çakışma koruması", async () =
   };
   await store.save(next, first.revision);
   assert.equal((await readdir(join(dir, "backups"))).length, 1);
-  assert.deepEqual((await createStore(dir).read()).data, next);
+  assert.deepEqual((await createStore(dir).read()).data.desks.en, next);
   await assert.rejects(store.save({ version: 2 }, null));
-  assert.deepEqual((await store.read()).data, next);
+  assert.deepEqual((await store.read()).data.desks.en, next);
 });
 
 test("transaction updater preserves the file on failure and rejects concurrent stale updates", async () => {
@@ -72,11 +72,11 @@ test("transaction updater preserves the file on failure and rejects concurrent s
   );
   assert.equal((await store.read()).revision, first.revision);
   const update = store.update(first.revision, async (current) => ({
-    ...current,
+    ...current.desks.en,
     grammar: [{ id: "g", title: "Note", body: "Saved" }],
   }));
   const stale = store.update(first.revision, (current) => current);
   await update;
   await assert.rejects(stale, /başka bir pencerede/);
-  assert.equal((await store.read()).data.grammar[0].title, "Note");
+  assert.equal((await store.read()).data.desks.en.grammar[0].title, "Note");
 });

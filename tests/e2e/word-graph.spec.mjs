@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  wordSection,
+} from "./fixture.mjs";
 
 const card = (id, word, extra = {}) => ({
   id,
@@ -26,13 +31,13 @@ test("the graph draws linked words and stories and opens them", async ({
     card("w3", "loud"),
     card("w4", "purple"),
   ];
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   if (info.project.name.startsWith("mobile"))
     await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Bağlantı grafiği" }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Bağlantı grafiği").click();
   const map = page.getByRole("img", {
     name: /Bağlantı grafiği: 4 öğe, 3 bağlantı/,
   });
@@ -70,7 +75,8 @@ test("the graph draws linked words and stories and opens them", async ({
   await page.mouse.down();
   await page.mouse.move(box.x + 72, box.y + 42, { steps: 4 });
   await page.mouse.up();
-  expect((await place()) - start).toBeCloseTo(60, 0);
+  // The map is drawn again a moment after the pointer moves.
+  await expect.poll(async () => (await place()) - start).toBeCloseTo(60, 0);
   // A drag is not a click: the selection stays.
   await expect(page.getByRole("heading", { name: "calm" })).toBeVisible();
 

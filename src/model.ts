@@ -6,6 +6,7 @@ import { validateTopics, type Topic } from "./topics.ts";
 import { isTenseName, type TenseName } from "./tenses.ts";
 import { isModalityTopic, type ModalityTopic } from "./modality.ts";
 import { validateExams, type ExamData } from "./exams.ts";
+import { isGermanArticle, type GermanArticle } from "./german.ts";
 import { validateWordHistory, type WordAnswer } from "./word-history.ts";
 import {
   validateLearning,
@@ -74,7 +75,12 @@ export type VerbForms = {
   past: string;
   participle: string;
   regularity: "regular" | "irregular" | "";
+  // German: "er geht" and the verb of the perfect tense, haben or sein.
+  present?: string;
+  auxiliary?: string;
 };
+// A German noun is learned with its article and plural.
+export type NounForms = { article: GermanArticle | ""; plural: string };
 export type Word = {
   id: string;
   word: string;
@@ -99,6 +105,9 @@ export type Word = {
   senses?: WordSense[];
   examples?: { example: string; translation: string; source: string }[];
   verbForms?: VerbForms;
+  noun?: NounForms;
+  // Inflected spellings from the dictionary, to find the word in texts.
+  forms?: string[];
   review?: {
     due: number;
     interval: number;
@@ -183,7 +192,7 @@ export type Token = {
 
 export function tokenize(text: string): Token[] {
   const tokens: Token[] = [];
-  const pattern = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g;
+  const pattern = /[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu;
   let cursor = 0;
   for (const match of text.matchAll(pattern)) {
     const start = match.index!;
@@ -435,11 +444,32 @@ export function validateNotebook(value: unknown): Notebook {
         ["base", "past", "participle"].some(
           (key) =>
             typeof word.verbForms?.[key as keyof VerbForms] !== "string" ||
-            word.verbForms[key as keyof VerbForms].length > 100,
+            word.verbForms[key as keyof VerbForms]!.length > 100,
+        ) ||
+        [word.verbForms.present, word.verbForms.auxiliary].some(
+          (form) =>
+            form !== undefined &&
+            (typeof form !== "string" || form.length > 100),
         ) ||
         !["", "regular", "irregular"].includes(word.verbForms.regularity))
     )
       throw new Error("Yedekte fiil hâlleri geçersiz.");
+  for (const word of parsed.words)
+    if (
+      (word.noun !== undefined &&
+        (!word.noun ||
+          typeof word.noun !== "object" ||
+          (word.noun.article !== "" && !isGermanArticle(word.noun.article)) ||
+          typeof word.noun.plural !== "string" ||
+          word.noun.plural.length > 200)) ||
+      (word.forms !== undefined &&
+        (!Array.isArray(word.forms) ||
+          word.forms.length > 200 ||
+          word.forms.some(
+            (form) => typeof form !== "string" || form.length > 200,
+          )))
+    )
+      throw new Error("Yedekte kelime çekimi geçersiz.");
   if (
     parsed.words.some(
       (w) =>
@@ -666,9 +696,19 @@ export function validateNotebook(value: unknown): Notebook {
               past: w.verbForms.past,
               participle: w.verbForms.participle,
               regularity: w.verbForms.regularity,
+              ...(w.verbForms.present !== undefined
+                ? { present: w.verbForms.present }
+                : {}),
+              ...(w.verbForms.auxiliary !== undefined
+                ? { auxiliary: w.verbForms.auxiliary }
+                : {}),
             },
           }
         : {}),
+      ...(w.noun
+        ? { noun: { article: w.noun.article, plural: w.noun.plural } }
+        : {}),
+      ...(w.forms ? { forms: [...w.forms] } : {}),
       ...(w.review
         ? {
             review: {

@@ -1,3 +1,5 @@
+import { isGermanArticle, splitArticle } from "../../german.ts";
+import { LANGUAGES, type LanguageCode } from "../../languages.ts";
 import { isModalityTopic } from "../../modality.ts";
 import type {
   Grammar,
@@ -26,10 +28,24 @@ export function applyEditor(
   editor: Editor,
   extraSenses: WordSense[],
   makeId: () => string,
+  language: LanguageCode = "en",
 ): { data: Notebook; recordId: string } {
   const values = Object.fromEntries(
     Object.entries(editor.values).map(([key, value]) => [key, value.trim()]),
   );
+  const { inflection } = LANGUAGES[language];
+  if (editor.kind === "words" && inflection === "de") {
+    // "der Bahnhof" is the word "Bahnhof" with its article.
+    const { article, word } = splitArticle(
+      values.word ?? "",
+      wordTypeKey(values.type) === "noun",
+    );
+    if (article) {
+      values.word = word;
+      values.nounArticle ||= article;
+      values.type ||= "noun";
+    }
+  }
   const required =
     editor.kind === "stories"
       ? ["title", "text"]
@@ -83,6 +99,7 @@ export function applyEditor(
       : [];
   if (
     editor.kind === "words" &&
+    inflection === "en" &&
     isVerbType(values.type) &&
     (values.verbRegularity === "regular" ||
       values.verbRegularity === "irregular") &&
@@ -151,19 +168,41 @@ export function applyEditor(
         translation: sense.translation.trim(),
       })),
       ...(values.tags !== undefined ? { tags: validateWordTags(tags) } : {}),
-      verbForms: isVerbType(values.type)
-        ? {
-            base: values.verbBase || values.word,
-            past: values.verbPast || "",
-            participle: values.verbParticiple || "",
-            regularity:
-              values.verbRegularity === "regular" ||
-              values.verbRegularity === "irregular"
-                ? values.verbRegularity
-                : "",
-          }
-        : undefined,
+      verbForms:
+        inflection !== "none" && isVerbType(values.type)
+          ? {
+              base: values.verbBase || values.word,
+              past: values.verbPast || "",
+              participle: values.verbParticiple || "",
+              regularity:
+                values.verbRegularity === "regular" ||
+                values.verbRegularity === "irregular"
+                  ? values.verbRegularity
+                  : "",
+              ...(inflection === "de"
+                ? {
+                    present: values.verbPresent || "",
+                    auxiliary: values.verbAuxiliary || "",
+                  }
+                : {}),
+            }
+          : undefined,
     };
+    if (inflection === "de") {
+      // The dictionary's forms belong to the old spelling.
+      if (old && old.word !== record.word) delete record.forms;
+      delete record.noun;
+      if (
+        wordTypeKey(values.type) === "noun" &&
+        (values.nounArticle || values.nounPlural)
+      )
+        record.noun = {
+          article: isGermanArticle(values.nounArticle)
+            ? values.nounArticle
+            : "",
+          plural: (values.nounPlural || "").replace(/^die\s+/i, ""),
+        };
+    }
     if (values.sourceStoryId) {
       const source = current.stories.find(
         (story) => story.id === values.sourceStoryId,
@@ -200,7 +239,7 @@ export function applyEditor(
           ? { ...w, rootWord: record.word }
           : w,
     );
-    next.words = addRelatedCards(next, record, makeId).words;
+    next.words = addRelatedCards(next, record, makeId, language).words;
   } else if (editor.kind === "storyNotes") {
     const focus = parseFocus(values.focus, values.selection);
     const record: StoryNote = {

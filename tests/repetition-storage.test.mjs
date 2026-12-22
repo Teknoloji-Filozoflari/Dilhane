@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createStore } from "../scripts/notebook-store.mjs";
+import { englishLibrary } from "../src/library.ts";
 import { validateNotebook } from "../src/model.ts";
 import {
   enrollMemorization,
@@ -59,11 +60,11 @@ test("new word, enrollment, learning and six answers survive independent store i
     () => word.id,
   );
   let saved = await store.save(created, null);
-  assert.equal(saved.data.words[0].word, "remember");
+  assert.equal(saved.data.desks.en.words[0].word, "remember");
   const save = async (update) => {
     store = createStore(path);
     const before = await store.read();
-    saved = await store.save(update(before.data), before.revision);
+    saved = await store.save(update(before.data.desks.en), before.revision);
     assert.deepEqual((await createStore(path).read()).data, saved.data);
   };
   await save((data) => enrollMemorization(data, "word", "2026-10-19"));
@@ -104,10 +105,10 @@ test("new word, enrollment, learning and six answers survive independent store i
   );
   assert.deepEqual(restored, saved.data);
   assert.deepEqual(
-    restored.words[0].memorization.reviews,
+    restored.desks.en.words[0].memorization.reviews,
     MEMORIZATION_DAYS.map((day) => addDays("2026-10-20", day)),
   );
-  assert.equal(restored.words[0].review.repetitions, 1);
+  assert.equal(restored.desks.en.words[0].review.repetitions, 1);
 });
 
 test("legacy notebook missing optional fields loads without modifying the original file", async (t) => {
@@ -115,9 +116,9 @@ test("legacy notebook missing optional fields loads without modifying the origin
   const raw = JSON.stringify(fixture());
   await writeFile(join(path, "notebook.json"), raw);
   const loaded = await createStore(path).read();
-  assert.equal(loaded.data.words[0].memorization, undefined);
-  assert.equal(loaded.data.words[0].review, undefined);
-  assert.deepEqual(loaded.data.words[0], word);
+  assert.equal(loaded.data.desks.en.words[0].memorization, undefined);
+  assert.equal(loaded.data.desks.en.words[0].review, undefined);
+  assert.deepEqual(loaded.data.desks.en.words[0], word);
   assert.equal(await readFile(join(path, "notebook.json"), "utf8"), raw);
 });
 
@@ -135,19 +136,33 @@ test("invalid dates and a stale concurrent answer leave the saved history intact
   const initial = await store.save(data, null);
   const expected = clone(data.words[0].memorization);
   const first = store.update(initial.revision, (current) =>
-    recordMemorization(current, "word", expected, "review", "2026-03-01"),
+    recordMemorization(
+      current.desks.en,
+      "word",
+      expected,
+      "review",
+      "2026-03-01",
+    ),
   );
   const duplicate = store.update(initial.revision, (current) =>
-    recordMemorization(current, "word", expected, "review", "2026-03-01"),
+    recordMemorization(
+      current.desks.en,
+      "word",
+      expected,
+      "review",
+      "2026-03-01",
+    ),
   );
   await first;
   await assert.rejects(duplicate, /başka bir pencerede/);
   const saved = await store.read();
   const bad = clone(saved.data);
-  bad.words[0].memorization.reviews.push("2026-02-30");
+  bad.desks.en.words[0].memorization.reviews.push("2026-02-30");
   await assert.rejects(store.save(bad, saved.revision), /ezber/);
   assert.deepEqual(await store.read(), saved);
-  assert.deepEqual(saved.data.words[0].memorization.reviews, ["2026-03-01"]);
+  assert.deepEqual(saved.data.desks.en.words[0].memorization.reviews, [
+    "2026-03-01",
+  ]);
 });
 
 test("full and word-only JSON backups restore both schedules and merge without losing existing progress", () => {
@@ -276,9 +291,9 @@ test("web adapter loads old local data, saves history and reloads with a fresh s
   const path = await directory(t);
   const api = await webStorage(t, path, JSON.stringify(fixture()));
   const firstSession = await api.loadModule();
-  const legacy = await firstSession.loadNotebook();
-  assert.equal(legacy.words[0].memorization, undefined);
-  let data = enrollMemorization(legacy, "word", "2026-10-19");
+  const legacy = await firstSession.loadLibrary();
+  assert.equal(legacy.desks.en.words[0].memorization, undefined);
+  let data = enrollMemorization(legacy.desks.en, "word", "2026-10-19");
   data = recordMemorization(
     data,
     "word",
@@ -293,9 +308,12 @@ test("web adapter loads old local data, saves history and reloads with a fresh s
     "review",
     "2026-10-20",
   );
-  await firstSession.saveNotebook(data);
+  await firstSession.saveLibrary(englishLibrary(data));
   const fresh = await api.loadModule();
-  assert.deepEqual(await fresh.loadNotebook(), validateNotebook(data));
+  assert.deepEqual(
+    await fresh.loadLibrary(),
+    englishLibrary(validateNotebook(data)),
+  );
   assert.equal(fresh.notebookRevision(), firstSession.notebookRevision());
 });
 
@@ -303,23 +321,19 @@ test("web save failures preserve the file and revision; retry saves exactly one 
   const path = await directory(t);
   const api = await webStorage(t, path, JSON.stringify(fixture()));
   const session = await api.loadModule();
-  const data = await session.loadNotebook();
+  const data = await session.loadLibrary();
   const initial = await api.store.read();
-  const answer = recordWordReview(
-    data,
-    "word",
-    undefined,
-    "good",
-    1800000000000,
+  const answer = englishLibrary(
+    recordWordReview(data.desks.en, "word", undefined, "good", 1800000000000),
   );
   api.fail(true);
-  await assert.rejects(session.saveNotebook(answer), /ulaşılamadı/);
+  await assert.rejects(session.saveLibrary(answer), /ulaşılamadı/);
   assert.deepEqual(await api.store.read(), initial);
   assert.equal(session.notebookRevision(), initial.revision);
   api.fail(false);
-  await session.saveNotebook(answer);
+  await session.saveLibrary(answer);
   const fresh = await api.loadModule();
-  const saved = await fresh.loadNotebook();
+  const saved = (await fresh.loadLibrary()).desks.en;
   assert.equal(saved.words[0].review.repetitions, 1);
   assert.equal(
     recordWordReview(saved, "word", undefined, "good", 1800000000000),
@@ -331,23 +345,29 @@ test("a stale web session cannot overwrite another session’s answer", async (t
   const path = await directory(t);
   const api = await webStorage(t, path, JSON.stringify(fixture()));
   const first = await api.loadModule();
-  const data = await first.loadNotebook();
+  const data = await first.loadLibrary();
   const second = await api.loadModule();
-  const old = await second.loadNotebook();
-  await first.saveNotebook(
-    recordWordReview(data, "word", undefined, "good", 1800000000000),
+  const old = await second.loadLibrary();
+  await first.saveLibrary(
+    englishLibrary(
+      recordWordReview(data.desks.en, "word", undefined, "good", 1800000000000),
+    ),
   );
   const saved = await api.store.read();
   await assert.rejects(
-    second.saveNotebook(enrollMemorization(old, "word", "2026-10-19")),
+    second.saveLibrary(
+      englishLibrary(enrollMemorization(old.desks.en, "word", "2026-10-19")),
+    ),
     /başka bir pencerede/,
   );
   assert.deepEqual(await api.store.read(), saved);
-  const fresh = await second.loadNotebook();
-  await second.saveNotebook(enrollMemorization(fresh, "word", "2026-10-19"));
+  const fresh = await second.loadLibrary();
+  await second.saveLibrary(
+    englishLibrary(enrollMemorization(fresh.desks.en, "word", "2026-10-19")),
+  );
   assert.deepEqual(
-    (await api.store.read()).data.words[0].review,
-    saved.data.words[0].review,
+    (await api.store.read()).data.desks.en.words[0].review,
+    saved.data.desks.en.words[0].review,
   );
 });
 
@@ -359,6 +379,6 @@ test("unreadable history is reported without replacing the existing file with an
   await writeFile(join(path, "notebook.json"), raw);
   const api = await webStorage(t, path);
   const session = await api.loadModule();
-  await assert.rejects(session.loadNotebook(), /ezber/);
+  await assert.rejects(session.loadLibrary(), /ezber/);
   assert.equal(await readFile(join(path, "notebook.json"), "utf8"), raw);
 });

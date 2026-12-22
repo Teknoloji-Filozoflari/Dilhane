@@ -3,11 +3,22 @@ import {
   themePreference,
   type ThemePreference,
 } from "../../theme";
+import { connection, storageText } from "../../shell";
 import type { Topic } from "../../topics";
 import React from "react";
-import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  Image,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import logo from "../../../assets/logo.png";
+import { useLanguage } from "../language";
 import { styles } from "../styles";
 import type { GrammarSection, Page } from "../types";
+import { LanguageBadge } from "./LanguagePicker";
 const navigation: { key: Page; title: string; number: string }[] = [
   { key: "today", title: "Bugün", number: "00" },
   { key: "stories", title: "Hikâyeler", number: "01" },
@@ -16,7 +27,6 @@ const navigation: { key: Page; title: string; number: string }[] = [
   { key: "exams", title: "Sınavlar", number: "04" },
 ];
 type Props = {
-  desktop: boolean;
   page: Page;
   grammarSection: GrammarSection;
   grammarExpanded: boolean;
@@ -33,6 +43,7 @@ type Props = {
   goToTenses: () => void;
   goToModality: () => void;
   goToLessons: () => void;
+  openLanguages: () => void;
   storageError: string;
   busy: boolean;
   backup: () => void;
@@ -53,7 +64,6 @@ const nextTheme: Record<ThemePreference, ThemePreference> = {
   dark: "system",
 };
 export function Navigation({
-  desktop,
   page,
   grammarSection,
   grammarExpanded,
@@ -70,6 +80,7 @@ export function Navigation({
   goToTenses,
   goToModality,
   goToLessons,
+  openLanguages,
   storageError,
   busy,
   backup,
@@ -79,6 +90,7 @@ export function Navigation({
   translationSetup,
   translationInstalling = false,
 }: Props) {
+  const language = useLanguage();
   const grammarItems = [
     {
       key: "notes",
@@ -86,24 +98,28 @@ export function Navigation({
       active: grammarSection === "notes" && !grammarTopicId,
       action: () => goToGrammarTopic(""),
     },
-    {
-      key: "tenses",
-      label: "Tense",
-      active: grammarSection === "tenses",
-      action: goToTenses,
-    },
-    {
-      key: "modality",
-      label: "Modality",
-      active: grammarSection === "modality",
-      action: goToModality,
-    },
-    {
-      key: "lessons",
-      label: "Konu anlatımları",
-      active: grammarSection === "lessons",
-      action: goToLessons,
-    },
+    ...(language.grammarGuide
+      ? [
+          {
+            key: "tenses",
+            label: "Tense",
+            active: grammarSection === "tenses",
+            action: goToTenses,
+          },
+          {
+            key: "modality",
+            label: "Modality",
+            active: grammarSection === "modality",
+            action: goToModality,
+          },
+          {
+            key: "lessons",
+            label: "Konu anlatımları",
+            active: grammarSection === "lessons",
+            action: goToLessons,
+          },
+        ]
+      : []),
     ...grammarTopics.map((t) => ({
       key: t.id,
       label: t.title,
@@ -119,9 +135,9 @@ export function Navigation({
       action: () => goToExamTopic(t.id),
     }),
   );
-  function submenu(section: "grammar" | "exams", mobile = false) {
+  function submenu(section: "grammar" | "exams") {
     return (
-      <View style={mobile ? styles.mobileSubnav : styles.subNavigation}>
+      <View style={styles.subNavigation}>
         {(section === "grammar" ? grammarItems : examItems).map((item) => (
           <Pressable
             key={item.key}
@@ -130,7 +146,7 @@ export function Navigation({
             accessibilityState={{ selected: page === section && item.active }}
             onPress={item.action}
             style={[
-              mobile ? styles.mobileSubnavItem : styles.subNavItem,
+              styles.subNavItem,
               page === section && item.active && styles.activeNav,
             ]}
           >
@@ -151,32 +167,48 @@ export function Navigation({
     <ScrollView
       nativeID="study-navigation"
       style={{
-        width: desktop ? 244 : "100%",
+        width: 244,
         flexGrow: 0,
         flexShrink: 0,
-        maxHeight: desktop ? "100%" : "50%",
+        maxHeight: "100%",
       }}
-      contentContainerStyle={[
-        styles.sidebar,
-        { width: "100%", flexGrow: 1 },
-        !desktop && styles.mobileHeader,
-      ]}
+      contentContainerStyle={[styles.sidebar, { width: "100%", flexGrow: 1 }]}
       keyboardShouldPersistTaps="handled"
       nestedScrollEnabled
     >
       <View style={styles.brandRow}>
-        <View style={styles.logo}>
-          <Text style={styles.logoText}>ed.</Text>
-        </View>
+        <Image
+          source={logo}
+          style={styles.logo}
+          accessibilityIgnoresInvertColors
+        />
         <View>
-          <Text style={styles.brand}>English Desk</Text>
-          <Text style={styles.brandSubtitle}>KİŞİSEL ÇALIŞMA ALANI</Text>
+          <Text style={styles.brand}>Dilhane</Text>
+          <Text style={styles.brandSubtitle}>KİŞİSEL DİL DEFTERİ</Text>
         </View>
       </View>
-      {desktop && <Text style={styles.navCaption}>ÇALIŞMA MASAM</Text>}
-      <View style={[styles.navigation, !desktop && styles.mobileNavigation]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Öğrenilen dil: ${language.name}. Değiştir`}
+        disabled={busy}
+        onPress={openLanguages}
+        style={({ pressed }) => [
+          styles.languageButton,
+          pressed && { opacity: 0.6 },
+        ]}
+      >
+        <LanguageBadge code={language.code} active />
+        <Text style={styles.languageName}>{language.name}</Text>
+        <Text style={styles.navChevron}>⌄</Text>
+      </Pressable>
+      <Text style={styles.navCaption}>ÇALIŞMA MASAM</Text>
+      <View
+        accessibilityRole="tablist"
+        aria-label="Sayfalar"
+        style={styles.navigation}
+      >
         {navigation.map((tab) => (
-          <View key={tab.key} style={!desktop && styles.mobileNavGroup}>
+          <View key={tab.key}>
             <Pressable
               accessibilityRole="tab"
               aria-selected={page === tab.key}
@@ -188,11 +220,7 @@ export function Navigation({
                     ? setExamsExpanded((value) => !value)
                     : go(tab.key)
               }
-              style={[
-                styles.navItem,
-                !desktop && styles.mobileNavItem,
-                page === tab.key && styles.activeNav,
-              ]}
+              style={[styles.navItem, page === tab.key && styles.activeNav]}
             >
               <Text
                 style={[
@@ -203,11 +231,7 @@ export function Navigation({
                 {tab.number}
               </Text>
               <Text
-                style={[
-                  styles.navLabel,
-                  !desktop && { fontSize: 12 },
-                  page === tab.key && styles.activeText,
-                ]}
+                style={[styles.navLabel, page === tab.key && styles.activeText]}
               >
                 {tab.title}
               </Text>
@@ -219,28 +243,16 @@ export function Navigation({
                 </Text>
               )}
             </Pressable>
-            {desktop &&
-              tab.key === "grammar" &&
-              grammarExpanded &&
-              submenu("grammar")}
-            {desktop &&
-              tab.key === "exams" &&
-              examsExpanded &&
-              submenu("exams")}
+            {tab.key === "grammar" && grammarExpanded && submenu("grammar")}
+            {tab.key === "exams" && examsExpanded && submenu("exams")}
           </View>
         ))}
       </View>
-      {!desktop &&
-        page === "grammar" &&
-        grammarExpanded &&
-        submenu("grammar", true)}
-      {!desktop && page === "exams" && examsExpanded && submenu("exams", true)}
-      <View style={[styles.sidebarFooter, !desktop && styles.mobileFooter]}>
-        {desktop && (
-          <Text style={styles.sidebarQuote}>
-            Her gün biraz.{"\n"}Her kelimede ileri.
-          </Text>
-        )}
+      <View style={styles.sidebarFooter}>
+        <Text style={styles.sidebarQuote}>
+          Her gün biraz.{"\n"}Her kelimede ileri.
+        </Text>
+
         <Pressable
           accessibilityRole="button"
           disabled={!!storageError || busy}
@@ -288,6 +300,15 @@ export function Navigation({
             <Text style={styles.footerLink}>⚙ Sistem ve gizlilik</Text>
           </Pressable>
         )}
+        {connection() && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => connection()?.()}
+            style={styles.textButton}
+          >
+            <Text style={styles.footerLink}>⇄ Sunucu bağlantısı</Text>
+          </Pressable>
+        )}
         {translationSetup && (
           <Pressable
             accessibilityRole="button"
@@ -301,14 +322,10 @@ export function Navigation({
             </Text>
           </Pressable>
         )}
-        {desktop && (
-          <Text style={styles.storageHint}>
-            {Platform.OS === "web"
-              ? "Kayıtlar bu bilgisayarda tutulur."
-              : "Kayıtlar bu cihazda tutulur."}
-            {"\n"}Ara sıra yedek almayı unutma.
-          </Text>
-        )}
+        <Text style={styles.storageHint}>
+          {storageText()}
+          {"\n"}Ara sıra yedek almayı unutma.
+        </Text>
       </View>
     </ScrollView>
   );

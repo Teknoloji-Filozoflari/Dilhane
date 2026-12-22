@@ -26,6 +26,7 @@ import {
 import { Button } from "./ui";
 import { styles } from "../styles";
 import { makeId, type Persist } from "../types";
+import { useLanguage } from "../language";
 type Props = {
   data: Notebook;
   persist: Persist;
@@ -33,6 +34,7 @@ type Props = {
   onClose: () => void;
 };
 export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
+  const { code } = useLanguage();
   const [source, setSource] = useState<{ name: string; text: string } | null>(
       null,
     ),
@@ -119,7 +121,13 @@ export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
     setNotice("");
     try {
       setPlan(
-        planWordImport(data, table, { mapping, header, duplicates, tags }),
+        planWordImport(data, table, {
+          mapping,
+          header,
+          duplicates,
+          tags,
+          language: code,
+        }),
       );
       setPage(0);
     } catch (e) {
@@ -201,7 +209,7 @@ export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
     try {
       const count = await downloadAnkiPackage(data);
       setNotice(
-        `${count} kelime “English Desk” destesi olarak Anki paketine yazıldı. Anki'de Dosya > İçe aktar ile aç.`,
+        `${count} kelime “Dilhane” destesi olarak Anki paketine yazıldı. Anki'de Dosya > İçe aktar ile aç.`,
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Anki paketi hazırlanamadı.");
@@ -579,9 +587,9 @@ export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
             </View>
             {ankiPackageSupported && (
               <Text style={styles.hint}>
-                Anki paketi her kelimeyi yeni kart olarak “English Desk”
-                destesine ekler. Aynı paketi yeniden içe aktarınca Anki aynı
-                notları günceller.
+                Anki paketi her kelimeyi yeni kart olarak “Dilhane” destesine
+                ekler. Aynı paketi yeniden içe aktarınca Anki aynı notları
+                günceller.
               </Text>
             )}
             {exportPreview && (

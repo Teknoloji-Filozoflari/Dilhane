@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { notebookFixture } from "./fixture.mjs";
+import {
+  addWord,
+  notebookFixture,
+  openPage,
+  savedNotebook,
+} from "./fixture.mjs";
 import { apkgToText, wordsToApkg } from "../../scripts/anki-package.mjs";
 import {
   decodeTransferBytes,
@@ -51,7 +56,7 @@ function fixture() {
   return d;
 }
 async function snapshot(request) {
-  return (await request.get("/api/notebook")).json();
+  return savedNotebook(request);
 }
 async function seed(request, data) {
   const { revision } = await snapshot(request);
@@ -82,10 +87,8 @@ async function preview(page) {
 test.beforeEach(async ({ page, request }) => {
   await seed(request, fixture());
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page
-    .getByRole("button", { name: "CSV / TSV aktarımı", exact: true })
-    .click();
+  await openPage(page, "Kelimeler");
+  await addWord(page, "CSV / Anki");
 });
 test("CSV preview reports adds, existing/file duplicates and invalid rows, then imports only after explicit confirmation", async ({
   page,
@@ -131,9 +134,11 @@ test("CSV preview reports adds, existing/file duplicates and invalid rows, then 
     .getByRole("button", { name: "Kelime aktarımını kapat", exact: true })
     .click();
   await page.reload();
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
   await page.getByRole("button", { name: "give up", exact: true }).click();
-  await expect(page.getByText("vazgeçmek", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("vazgeçmek", { exact: true }).last(),
+  ).toBeVisible();
 });
 test("unknown headers can be mapped manually; changing a mapping invalidates the prior plan", async ({
   page,
@@ -292,7 +297,7 @@ test("a failed import save leaves records intact and safely retries the same con
     .poll(async () => (await snapshot(request)).data.words.length)
     .toBe(2);
 });
-test("a concurrent external edit invalidates the file revision instead of letting an old import overwrite it", async ({
+test("an import made on an older copy keeps an edit saved elsewhere meanwhile", async ({
   page,
   request,
 }) => {
@@ -313,15 +318,14 @@ test("a concurrent external edit invalidates the file revision instead of lettin
       exact: true,
     })
     .click();
-  await expect(
-    page.getByText(
-      "Aktarım kaydedilemedi. Mevcut kartlar korundu; yeniden deneyebilirsin.",
-      { exact: true },
-    ),
-  ).toBeVisible();
-  const after = await snapshot(request);
-  expect(after.data.words).toHaveLength(1);
-  expect(after.data.words[0].meaning).toBe("Başka oturumda düzenlendi");
+  await expect
+    .poll(async () => (await snapshot(request)).data.words.length)
+    .toBe(2);
+  const { words } = (await snapshot(request)).data;
+  expect(words.find((item) => item.id === current.data.words[0].id)).toEqual(
+    current.data.words[0],
+  );
+  expect(words.map((item) => item.word)).toContain("new");
 });
 test("malformed UTF-8, broken CSV and APKG fail visibly without changing the notebook", async ({
   page,

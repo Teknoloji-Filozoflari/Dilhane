@@ -46,6 +46,10 @@ for (const file of [
   "main.mjs",
   "updater.mjs",
   "update-settings.mjs",
+  "connection.html",
+  "connection.js",
+  "connection-preload.cjs",
+  "preload.cjs",
   "icons/256x256.png",
 ])
   await cp(join(root, "desktop", file), join(app, "desktop", file));
@@ -57,9 +61,9 @@ await writeFile(
   JSON.stringify(
     {
       name: "english-desk",
-      productName: "English Desk",
+      productName: "Dilhane",
       version: pkg.version,
-      description: "Kişisel İngilizce çalışma masası",
+      description: "Kişisel dil çalışma masası",
       author: "Teknoloji Filozofları",
       license: pkg.license,
       type: "module",

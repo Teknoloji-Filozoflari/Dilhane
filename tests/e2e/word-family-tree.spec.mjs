@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  wordSection,
+} from "./fixture.mjs";
 
 const card = (id, word, meaning, extra = {}) => ({
   id,
@@ -27,7 +32,7 @@ test("a word family is confirmed, shown as a tree and drawn in the graph", async
     card("w4", "recent", "yakın zamanda olan", { type: "adjective" }),
     card("w5", "cent", "sent", { type: "noun" }),
   ];
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   await page.route("**/api/words/lookup", (route) =>
     route.fulfill({
@@ -48,13 +53,11 @@ test("a word family is confirmed, shown as a tree and drawn in the graph", async
     }),
   );
   const word = async (name) =>
-    (await (await request.get("/api/notebook")).json()).data.words.find(
-      (w) => w.word === name,
-    );
+    (await savedNotebook(request)).data.words.find((w) => w.word === name);
   if (info.project.name.startsWith("mobile"))
     await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
   const open = (name) =>
     page.getByRole("button", { name, exact: true }).click();
   const close = () =>
@@ -83,7 +86,7 @@ test("a word family is confirmed, shown as a tree and drawn in the graph", async
   await expect(
     page.getByRole("button", { name: "Kartı aç: misplace" }),
   ).toBeVisible();
-  await expect(page.getByText("yanlış yere koymak")).toBeVisible();
+  await expect(page.getByText("yanlış yere koymak").last()).toBeVisible();
 
   await page.getByRole("button", { name: "Kartı aç: replace" }).click();
   await expect(page.getByText("Nasıl oluşmuş?")).toBeVisible();
@@ -95,7 +98,7 @@ test("a word family is confirmed, shown as a tree and drawn in the graph", async
   expect(fits).toBe(true);
   await close();
 
-  await page.getByRole("tab", { name: "Bağlantı grafiği" }).click();
+  await wordSection(page, "Bağlantı grafiği").click();
   await expect(page.locator('[data-node="n:replacement"]')).toBeVisible();
   await page.getByLabel("Grafikte ara").fill("replacement");
   await page.getByRole("button", { name: /^replacement, kartı yok/ }).click();
@@ -108,7 +111,7 @@ test("a word family is confirmed, shown as a tree and drawn in the graph", async
     .toBe("replace");
 
   // Leaving the family brings the question back.
-  await page.getByRole("tab", { name: "Kelimelerim", exact: true }).click();
+  await wordSection(page, "Kelimelerim").click();
   await open("replace");
   await page.getByRole("button", { name: /ailesinden çıkar/ }).click();
   await expect(

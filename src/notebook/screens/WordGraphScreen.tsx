@@ -24,6 +24,7 @@ import { Blank, Button, Choices } from "../components/ui";
 import { graphDrawable, WordGraph } from "../components/WordGraph";
 import { styles } from "../styles";
 import { makeId, type Persist } from "../types";
+import { useLanguage } from "../language";
 
 const STORY_LINKS: StoryLinks[] = ["found", "saved", "none"];
 const LINES: [EdgeKind, string, string, "solid" | "dashed" | "dotted"][] = [
@@ -74,9 +75,10 @@ export function WordGraphScreen({
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const { words, stories } = data;
+  const { code } = useLanguage();
   const graph = useMemo(
-    () => buildWordGraph({ words, stories }, storyLinks),
-    [words, stories, storyLinks],
+    () => buildWordGraph({ words, stories }, storyLinks, code),
+    [words, stories, storyLinks, code],
   );
   const nodes = usePlacedNodes(graph);
   const byId = useMemo(

@@ -13,11 +13,7 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 import busboy from "busboy";
-import {
-  backupCounts,
-  planRestore,
-  emptyNotebook,
-} from "../src/backup-core.ts";
+import { libraryCounts, planLibraryRestore } from "../src/library-backup.ts";
 import { collectBackup } from "./backup-export.mjs";
 import {
   MAX_ARCHIVE_BYTES,
@@ -32,6 +28,7 @@ import {
   isEncryptedBackup,
 } from "./backup-crypto.mjs";
 const TTL = 30 * 60_000;
+const DOWNLOAD_GRACE = 60_000;
 const MAX_PASSWORD_ATTEMPTS = 5;
 async function readBody(req) {
   const chunks = [];
@@ -104,6 +101,7 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
         void dispose(token).catch(() => {});
       }
     };
+    session.expire = expire;
     session.timer = setTimeout(expire, TTL);
     session.timer.unref();
     sessions.set(token, session);
@@ -180,7 +178,11 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
         if (req.method === "HEAD") res.end();
         else {
           await pipeline(createReadStream(session.file), res);
-          await dispose(pathname.slice("/api/backups/download/".length));
+          // Android asks twice: the page's request only starts its download
+          // manager, which then fetches the same address itself.
+          clearTimeout(session.timer);
+          session.timer = setTimeout(session.expire, DOWNLOAD_GRACE);
+          session.timer.unref();
         }
         return true;
       }
@@ -214,7 +216,7 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
               token,
               locked: true,
               sections: [],
-              counts: backupCounts(emptyNotebook(), []),
+              counts: {},
               warnings: [],
             });
             return true;
@@ -233,9 +235,7 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
           json(res, 200, {
             token,
             sections: source.bundle.sections,
-            counts: backupCounts(source.bundle.data, source.bundle.sections, [
-              ...source.audioFiles.keys(),
-            ]),
+            counts: libraryCounts(source.bundle, [...source.audioFiles.keys()]),
             warnings: [],
           });
         } finally {
@@ -278,9 +278,7 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
           json(res, 200, {
             token: body.token,
             sections: source.bundle.sections,
-            counts: backupCounts(source.bundle.data, source.bundle.sections, [
-              ...source.audioFiles.keys(),
-            ]),
+            counts: libraryCounts(source.bundle, [...source.audioFiles.keys()]),
             warnings: [],
           });
         } finally {
@@ -311,7 +309,7 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
           temporary = await mkdtemp(join(tmpdir(), "english-desk-backup-"));
           let file = join(temporary, "backup.zip");
           await writeBackupArchive(file, bundle, files);
-          let name = `english-desk-${bundle.sections.length === 4 ? "tam" : bundle.sections.join("-")}-${new Date().toISOString().slice(0, 10)}.zip`;
+          let name = `dilhane-${bundle.sections.length === 4 ? "tam" : bundle.sections.join("-")}-${new Date().toISOString().slice(0, 10)}.zip`;
           if (protectedWithPassword) {
             const sealed = file + ".enc";
             await encryptBackupFile(file, sealed, body.password);
@@ -343,8 +341,8 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
       const session = get(body.token, "import");
       const current = await assertRevision(body.revision);
       const available = await audioIds(session);
-      const plan = planRestore(
-        current.data ?? emptyNotebook(),
+      const plan = planLibraryRestore(
+        current.data,
         session.bundle,
         body,
         available,
@@ -360,16 +358,19 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
         result = await store.update(
           body.revision,
           async (value) => {
-            const candidate = planRestore(
-              value ?? emptyNotebook(),
+            const candidate = planLibraryRestore(
+              value,
               session.bundle,
               body,
               available,
             ).data;
-            const existing = new Set((value?.stories ?? []).map((s) => s.id));
-            if (body.sections.includes("stories")) {
-              await mkdir(join(directory, "story-audio"), { recursive: true });
-              for (const story of candidate.stories) {
+            if (!body.sections.includes("stories")) return candidate;
+            await mkdir(join(directory, "story-audio"), { recursive: true });
+            for (const code of body.languages) {
+              const existing = new Set(
+                (value?.desks[code]?.stories ?? []).map((s) => s.id),
+              );
+              for (const story of candidate.desks[code].stories) {
                 if (body.mode !== "replace" && existing.has(story.id)) continue;
                 const source = session.audioFiles.get(story.audioId);
                 if (!source) continue;

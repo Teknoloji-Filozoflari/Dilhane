@@ -1,10 +1,15 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  storyAction,
+} from "./fixture.mjs";
 
 const RED = "rgb(179, 38, 30)";
 const BLUE = "rgb(31, 79, 184)";
 const note = async (request) =>
-  (await (await request.get("/api/notebook")).json()).data.storyNotes[0];
+  (await savedNotebook(request)).data.storyNotes[0];
 
 test("the point of a note is marked in the form, the story and the note", async ({
   page,
@@ -12,12 +17,12 @@ test("the point of a note is marked in the form, the story and the note", async 
 }, info) => {
   const data = notebookFixture();
   data.stories[0].text = "Tomiko likes London. She likes tea.";
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   if (info.project.name.startsWith("mobile"))
     await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await page
     .getByRole("button", { name: "A quiet morning", exact: true })
     .click();

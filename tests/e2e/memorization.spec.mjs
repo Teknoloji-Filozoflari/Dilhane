@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import {
+  memorize,
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  wordSection,
+} from "./fixture.mjs";
 import { addDays, calendarDay } from "../../src/memorization.ts";
 
 test.use({ timezoneId: "Europe/Istanbul" });
@@ -17,7 +23,7 @@ const word = {
   level: "A1",
 };
 async function seed(request, memorization) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const response = await request.put("/api/notebook", {
     data: {
       revision,
@@ -31,11 +37,10 @@ async function seed(request, memorization) {
 }
 async function open(page) {
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
 }
 async function savedPlan(request) {
-  return (await (await request.get("/api/notebook")).json()).data.words[0]
-    .memorization;
+  return (await savedNotebook(request)).data.words[0].memorization;
 }
 test("select a word, record the learning day, and preserve the plan on reload", async ({
   page,
@@ -43,11 +48,8 @@ test("select a word, record the learning day, and preserve the plan on reload", 
 }) => {
   await seed(request);
   await open(page);
-  await page.getByRole("button", { name: "Ezbere ekle", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "✓ Ezber listesinde" }),
-  ).toBeDisabled();
-  await page.getByRole("tab", { name: "Ezber", exact: true }).click();
+  await memorize(page, "remember");
+  await wordSection(page, "Ezber").click();
   await page.getByRole("tab", { name: /Ezberlenecekler/ }).click();
   await expect(page.getByText("remember", { exact: true })).toBeVisible();
   await expect(
@@ -62,8 +64,8 @@ test("select a word, record the learning day, and preserve the plan on reload", 
     .poll(async () => (await savedPlan(request)).learnedOn)
     .toBe(calendarDay());
   await page.reload();
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Ezber", exact: true }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Ezber").click();
   await page.getByRole("tab", { name: /Yaklaşan/ }).click();
   await expect(page.getByText("remember", { exact: true })).toBeVisible();
   await expect(
@@ -82,7 +84,7 @@ test("an overdue review records the actual day and moves out of today’s queue"
     reviews: [],
   });
   await open(page);
-  await page.getByRole("tab", { name: "Ezber", exact: true }).click();
+  await wordSection(page, "Ezber").click();
   await expect(page.getByText(/Geciken tekrar:/)).toBeVisible();
   await page
     .getByRole("button", { name: "Anlamı göster", exact: true })
@@ -114,7 +116,7 @@ test("two immediate clicks record one answer and a reload preserves it", async (
     reviews: [],
   });
   await open(page);
-  await page.getByRole("tab", { name: "Ezber", exact: true }).click();
+  await wordSection(page, "Ezber").click();
   await page
     .getByRole("button", { name: "Anlamı göster", exact: true })
     .click();
@@ -128,8 +130,8 @@ test("two immediate clicks record one answer and a reload preserves it", async (
     .poll(async () => (await savedPlan(request)).reviews)
     .toEqual([today]);
   await page.reload();
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Ezber", exact: true }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Ezber").click();
   await page.getByRole("tab", { name: /Yaklaşan/ }).click();
   await expect(
     page.getByText("Bugünkü tekrar kaydedildi. Sonraki adım yarın açılacak."),
@@ -159,7 +161,7 @@ test("failed saving keeps the answer available and a retry writes it once", asyn
     }
     return route.continue();
   });
-  await page.getByRole("tab", { name: "Ezber", exact: true }).click();
+  await wordSection(page, "Ezber").click();
   await page
     .getByRole("button", { name: "Anlamı göster", exact: true })
     .click();
@@ -190,7 +192,7 @@ test("an open screen moves the word to today’s queue at local midnight", async
   });
   await page.clock.install({ time: new Date("2026-10-19T23:59:50+03:00") });
   await open(page);
-  await page.getByRole("tab", { name: "Ezber", exact: true }).click();
+  await wordSection(page, "Ezber").click();
   await page.getByRole("tab", { name: /Yaklaşan/ }).click();
   await expect(page.getByText("remember", { exact: true })).toBeVisible();
   await page.clock.fastForward(11000);

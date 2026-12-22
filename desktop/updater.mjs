@@ -68,7 +68,7 @@ export function createUpdater({
       if (manualRun)
         void say({
           type: "info",
-          message: "English Desk güncel.",
+          message: "Dilhane güncel.",
           detail: `Kullandığın sürüm (${app.getVersion()}) en yeni yayın.`,
         });
     });
@@ -106,7 +106,7 @@ export function createUpdater({
     }
     const { response } = await say({
       type: "info",
-      message: `English Desk ${info.version} yayımlandı.`,
+      message: `Dilhane ${info.version} yayımlandı.`,
       detail: `Kullandığın sürüm: ${app.getVersion()}. Defterin, yedeklerin ve seslerin güncellemeden etkilenmez. Güncellemeyi şimdi indirmek ister misin?`,
       buttons: ["İndir", "Sonra", "Bu sürümü atla"],
       defaultId: 0,
@@ -132,7 +132,7 @@ export function createUpdater({
   async function installPrompt(info) {
     const { response } = await say({
       type: "info",
-      message: `English Desk ${info.version} indirildi.`,
+      message: `Dilhane ${info.version} indirildi.`,
       detail:
         "Şimdi yeniden başlatıp kurabilir ya da uygulamayı kapattığında kurulmasını bekleyebilirsin.",
       buttons: ["Yeniden başlat ve kur", "Kapatırken kur"],

@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  articleSlip,
   clozeExample,
   evaluateAnswer,
   meanings,
   normalizeAnswer,
   practiceSnapshot,
+  practiceLabel,
   PRACTICE_MODES,
 } from "../src/word-practice.ts";
 import {
@@ -226,7 +228,10 @@ test("both schedules from practice survive disk restart and selected JSON backup
     now,
   ).data;
   await createStore(path).save(data, null);
-  assert.deepEqual((await createStore(path).read()).data.words, data.words);
+  assert.deepEqual(
+    (await createStore(path).read()).data.desks.en.words,
+    data.words,
+  );
   const bundle = parseBackup(
     JSON.parse(
       JSON.stringify(
@@ -248,4 +253,28 @@ test("both schedules from practice survive disk restart and selected JSON backup
       .words,
     data.words,
   );
+});
+
+test("German answers: the article is optional but a wrong one is shown", () => {
+  const word = {
+    ...card(),
+    word: "Straße",
+    type: "noun",
+    synonyms: "der Weg",
+    noun: { article: "die", plural: "Straßen" },
+  };
+  const grade = (answer, more = {}) =>
+    evaluateAnswer({ ...word, ...more }, answer, "tr-en", false, "de");
+  for (const answer of ["die Straße", "Straße", "strasse", "die STRASSE"])
+    assert.equal(grade(answer), "correct", answer);
+  assert.equal(grade("der Straße"), "uncertain");
+  assert.equal(articleSlip(word, "der Straße"), "die Straße");
+  assert.equal(articleSlip(word, "Straße"), null);
+  assert.equal(grade("Weg"), "uncertain", "a synonym");
+  assert.equal(grade("Haus"), "incorrect");
+  assert.equal(grade("die"), "incorrect");
+  assert.equal(grade("schoen", { word: "schön", noun: undefined }), "correct");
+  assert.equal(grade("schon", { word: "schön", noun: undefined }), "incorrect");
+  assert.equal(practiceLabel("tr-en", "Almanca"), "Türkçe → Almanca");
+  assert.equal(practiceLabel("cloze", "Almanca"), "Boşluk doldurma");
 });

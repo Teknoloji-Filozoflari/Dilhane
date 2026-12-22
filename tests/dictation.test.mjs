@@ -47,6 +47,19 @@ test("case, punctuation and spoken numbers are not mistakes", () => {
   assert.deepEqual(statuses(result), Array(7).fill("correct"));
 });
 
+test("numbers are English only; German accepts ae and ss", () => {
+  assert.equal(
+    compareDictation("Die Straße ist schön.", "die strasse ist schoen", "de")
+      .exact,
+    true,
+  );
+  assert.equal(
+    compareDictation("Ich habe 3.", "ich habe three", "de").exact,
+    false,
+  );
+  assert.equal(compareDictation("Tengo 3.", "tengo three", "es").exact, false);
+});
+
 test("a spelling slip is close, another word is wrong", () => {
   const slip = compareDictation("I receive letters", "I recieve letters");
   assert.deepEqual(statuses(slip), ["correct", "close", "correct"]);

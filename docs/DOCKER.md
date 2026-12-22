@@ -1,4 +1,4 @@
-# English Desk · Docker kurulumu
+# Dilhane · Docker kurulumu
 
 Docker kurulumu bilgisayarda Node.js, npm veya Python yüklemeni gerektirmez. Windows/macOS için Docker Desktop; Linux için Docker Engine ve Compose eklentisi gerekir. Docker servisi çalışıyor olmalıdır.
 
@@ -129,6 +129,8 @@ Sağlık kontrolü `/api/health` adresini kullanır. Başlangıç başarılı ol
 Varsayılan port yayını `127.0.0.1` ile bilgisayarına sınırlıdır ve parola istemez; bu, kişisel yerel kullanım içindir.
 
 ## Yerel ağdan erişim (isteğe bağlı)
+
+> Bunu senin yerine `sh Sunucu-Kur.sh` yapar; alan adı ve HTTPS dahil anlatım: [Kendi sunucun](SERVER.md). Aşağıdakiler elle kurulum içindir.
 
 Uygulamayı telefondan veya ağdaki başka bir bilgisayardan açmak için üç ayarı **birlikte** yap. `Docker.env.example` dosyasını `.env` olarak kopyala ve şunları ekle (adresi kendi bilgisayarınınkiyle değiştir):
 

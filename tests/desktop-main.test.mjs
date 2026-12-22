@@ -18,5 +18,5 @@ test("Linux builds reach the system's voices", async () => {
 test("no spell-check dictionary is downloaded at start", async () => {
   const main = await read("desktop/main.mjs");
   const off = main.indexOf("setSpellCheckerLanguages([])");
-  assert.ok(off > 0 && off < main.indexOf("await startServer()"));
+  assert.ok(off > 0 && off < main.indexOf("await createWindow()"));
 });

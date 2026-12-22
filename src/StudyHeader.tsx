@@ -40,7 +40,7 @@ export function StudyHeader({
             <Text style={s.bookType}>Aa</Text>
             <View style={s.bookLine} />
             <View style={[s.bookLine, { width: 42 }]} />
-            <Text style={s.bookLabel}>ENGLISH DESK</Text>
+            <Text style={s.bookLabel}>DİLHANE</Text>
           </View>
           <View style={s.circle}>
             <Text style={s.star}>✳</Text>

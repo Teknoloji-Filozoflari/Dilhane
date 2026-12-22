@@ -1,4 +1,5 @@
 import { Text, type StyleProp, type TextStyle } from "react-native";
+import { useLanguage } from "../language";
 import { theme } from "../../theme";
 import { findInExample, rootPieces, type FindableWord } from "../../word-forms";
 
@@ -16,7 +17,8 @@ export function ExampleText({
   selection?: string;
   style?: StyleProp<TextStyle>;
 }) {
-  const roots = findInExample(sentence, word, selection).flatMap(
+  const { code } = useLanguage();
+  const roots = findInExample(sentence, word, selection, code).flatMap(
     (match) => match.roots,
   );
   return (

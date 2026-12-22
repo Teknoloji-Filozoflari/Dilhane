@@ -48,6 +48,16 @@ export default tseslint.config(
     },
   },
   {
+    // Sandboxed Electron preloads and Expo config plugins must be CommonJS.
+    files: ["**/*.cjs"],
+    languageOptions: { globals: { ...globals.node } },
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
+  {
+    files: ["desktop/connection.js"],
+    languageOptions: { sourceType: "script", globals: { ...globals.browser } },
+  },
+  {
     // Playwright callbacks run inside the browser page.
     files: ["tests/e2e/**/*.mjs"],
     languageOptions: { globals: { ...globals.browser } },

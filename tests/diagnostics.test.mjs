@@ -66,9 +66,9 @@ test("the report counts records and never carries notebook text or paths", async
   assert.equal(text.includes(directory), false);
   assert.match(text, /<data>/);
   assert.equal(report.notebook.readable, true);
-  assert.equal(report.notebook.counts.stories, 1);
-  assert.equal(report.notebook.counts.words, 1);
-  assert.equal(report.notebook.counts.audioTimings, 1);
+  assert.equal(report.notebook.counts.en.stories, 1);
+  assert.equal(report.notebook.counts.en.words, 1);
+  assert.equal(report.notebook.counts.en.audioTimings, 1);
   assert.equal(report.data.storyAudio.files, 1);
   assert.equal(report.data.storyAudio.bytes, 3);
   assert.ok(report.data.notebookDatabaseBytes > 0);

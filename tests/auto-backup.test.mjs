@@ -80,11 +80,16 @@ const names = async (folder) => (await readdir(folder)).sort();
 
 test("backup names carry their UTC time and nothing else matches", () => {
   const name = autoBackupName(new Date("2026-03-04T05:06:07.890Z"));
-  assert.equal(name, "english-desk-auto-20260304-050607.zip");
+  assert.equal(name, "dilhane-auto-20260304-050607.zip");
   assert.equal(autoBackupTime(name), Date.UTC(2026, 2, 4, 5, 6, 7));
+  assert.equal(
+    autoBackupTime("english-desk-auto-20260304-050607.zip"),
+    autoBackupTime(name),
+    "a backup from before the new name",
+  );
   for (const other of [
     "notes.zip",
-    "english-desk-auto-2026-03-04.zip",
+    "dilhane-auto-2026-03-04.zip",
     "english-desk-auto-20260304-050607.zip.enc",
     "x-english-desk-auto-20260304-050607.zip",
     ".english-desk-auto-20260304-050607.zip.tmp",
@@ -95,7 +100,7 @@ test("backup names carry their UTC time and nothing else matches", () => {
 test("a run writes a complete, restorable backup and no temporary files", async () => {
   await withBackup(async ({ folder, backup, root }) => {
     const result = await backup.run();
-    assert.equal(result.file, "english-desk-auto-20260110-120000.zip");
+    assert.equal(result.file, "dilhane-auto-20260110-120000.zip");
     assert.deepEqual(await names(folder), [result.file]);
     const opened = await readBackupArchive(
       join(folder, result.file),
@@ -107,8 +112,11 @@ test("a run writes a complete, restorable backup and no temporary files", async 
       "grammar",
       "exams",
     ]);
-    assert.equal(opened.bundle.data.words[0].word, "garden");
-    assert.equal(opened.bundle.data.stories[0].title, "A quiet morning");
+    assert.equal(opened.bundle.desks.en.data.words[0].word, "garden");
+    assert.equal(
+      opened.bundle.desks.en.data.stories[0].title,
+      "A quiet morning",
+    );
     assert.deepEqual([...opened.audioFiles.keys()], ["audio-one"]);
     const status = await backup.status();
     assert.equal(status.lastFile, result.file);
@@ -140,7 +148,7 @@ test("a lost recording does not stop the backup", async () => {
       join(root, "staging"),
     );
     assert.equal(opened.audioFiles.size, 0);
-    assert.equal(opened.bundle.data.words[0].word, "garden");
+    assert.equal(opened.bundle.desks.en.data.words[0].word, "garden");
     assert.match((await backup.status()).lastWarning, /ses dosyaları/);
   });
 });
@@ -176,6 +184,23 @@ test("only the oldest automatic backups beyond the limit are removed", async () 
       "notes.txt",
     ]);
     assert.equal((await stat(join(root, "outside.zip"))).size, 4);
+  });
+});
+
+test("backups with the old and the new name are cleared by age together", async () => {
+  await withBackup(async ({ folder }) => {
+    for (const name of [
+      "english-desk-auto-20260101-000000.zip",
+      "english-desk-auto-20260104-000000.zip",
+      "dilhane-auto-20260102-000000.zip",
+      "dilhane-auto-20260105-000000.zip",
+    ])
+      await writeFile(join(folder, name), name);
+    assert.equal(await pruneAutoBackups(folder, 2), 2);
+    assert.deepEqual(await names(folder), [
+      "dilhane-auto-20260105-000000.zip",
+      "english-desk-auto-20260104-000000.zip",
+    ]);
   });
 });
 
@@ -233,7 +258,7 @@ test("the schedule takes a backup when due, and only when something changed", as
 
     assert.equal(
       (await backup.tick()).file,
-      "english-desk-auto-20260110-120000.zip",
+      "dilhane-auto-20260110-120000.zip",
     );
     // Too soon.
     clock.time += 3 * HOUR;
@@ -245,12 +270,15 @@ test("the schedule takes a backup when due, and only when something changed", as
     // Due and changed.
     const current = await store.read();
     await store.save(
-      { ...current.data, words: [...current.data.words, card("w2", "river")] },
+      {
+        ...current.data.desks.en,
+        words: [...current.data.desks.en.words, card("w2", "river")],
+      },
       current.revision,
     );
     assert.equal(
       (await backup.tick()).file,
-      "english-desk-auto-20260110-190000.zip",
+      "dilhane-auto-20260110-190000.zip",
     );
     assert.equal((await names(folder)).length, 2);
   });
@@ -436,7 +464,7 @@ test("a scheduled run keeps to the administrator's root", async () => {
     assert.deepEqual(await readdir(outside), []);
     await settings.update({ autoBackup: { folder: allowed } });
     const result = await backup.run();
-    assert.match(result.file, /^english-desk-auto-/);
+    assert.match(result.file, /^dilhane-auto-/);
     assert.equal((await readdir(allowed)).length, 1);
   } finally {
     backup.stop();

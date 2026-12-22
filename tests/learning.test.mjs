@@ -27,6 +27,7 @@ import {
 } from "../src/learning.ts";
 import { dailyStudy } from "../src/daily-study.ts";
 import { applyEditor } from "../src/notebook/services/editor.ts";
+import { englishBundle } from "./helpers/english-bundle.mjs";
 import { createStore } from "../scripts/notebook-store.mjs";
 import {
   writeBackupArchive,
@@ -628,7 +629,7 @@ test("disk restart and ZIP round trip preserve partial weekly work, source resul
     const store = join(dir, "store");
     await createStore(store).save(d, null);
     assert.deepEqual(
-      (await createStore(store).read()).data.learning,
+      (await createStore(store).read()).data.desks.en.learning,
       d.learning,
     );
     const file = join(dir, "backup.zip");
@@ -639,7 +640,7 @@ test("disk restart and ZIP round trip preserve partial weekly work, source resul
     const loaded = await readBackupArchive(file, join(dir, "stage"));
     const restored = planRestore(
       emptyNotebook(),
-      loaded.bundle,
+      englishBundle(loaded.bundle),
       { sections: BACKUP_SECTIONS, mode: "replace" },
       [],
     ).data;

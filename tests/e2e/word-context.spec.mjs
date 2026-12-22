@@ -1,13 +1,21 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction } from "./fixture.mjs";
+import {
+  isPhone,
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  searchFor,
+  storyAction,
+  wordSection,
+} from "./fixture.mjs";
 async function read(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 async function words(page) {
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
+  await openPage(page, "Kelimeler");
 }
 test.beforeEach(async ({ page, request }) => {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const data = notebookFixture();
   data.stories = [
     {
@@ -60,7 +68,7 @@ test("phrase selection preserves two sources, contextual meanings, type and tags
   page,
   request,
 }) => {
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await page
     .getByRole("button", { name: "Second source", exact: true })
     .click();
@@ -98,15 +106,20 @@ test("phrase selection preserves two sources, contextual meanings, type and tags
   await page.reload();
   await words(page);
   for (const query of ["seyahat", "their seats", "yerini bırakmak"]) {
-    await page.getByLabel("Kelimelerde ara").fill(query);
+    await searchFor(page, "Kelimelerde ara", query);
     await expect(
       page.getByRole("button", { name: "give up", exact: true }),
     ).toBeVisible();
   }
-  await page
-    .getByRole("button", { name: "Kelime türü: Tüm türler", exact: true })
-    .click();
-  await page.getByRole("button", { name: /Eşdizim \(collocation\)/ }).click();
+  if (isPhone(page)) {
+    await page.getByRole("button", { name: /^Sırala ve filtrele: / }).click();
+    await page.getByRole("radio", { name: /Eşdizim \(collocation\)/ }).click();
+  } else {
+    await page
+      .getByRole("button", { name: "Kelime türü: Tüm türler", exact: true })
+      .click();
+    await page.getByRole("button", { name: /Eşdizim \(collocation\)/ }).click();
+  }
   await expect(
     page.getByRole("button", { name: "give up", exact: true }),
   ).toBeVisible();
@@ -161,11 +174,11 @@ test("personal examples can be saved, edited, searched and used for cloze with a
     .toBe("We give up our tickets.");
   await page.reload();
   await words(page);
-  await page.getByLabel("Kelimelerde ara").fill("our tickets");
+  await searchFor(page, "Kelimelerde ara", "our tickets");
   await expect(
     page.getByRole("button", { name: "give up", exact: true }),
   ).toBeVisible();
-  await page.getByRole("tab", { name: "Kelime testleri", exact: true }).click();
+  await wordSection(page, "Kelime testleri").click();
   await page.getByRole("tab", { name: "Boşluk doldurma", exact: true }).click();
   await page
     .getByRole("button", { name: "Cümle 2 · Kendi örneğim", exact: true })

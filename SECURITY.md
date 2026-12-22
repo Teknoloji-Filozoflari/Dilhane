@@ -6,7 +6,7 @@ Güvenlik düzeltmeleri yalnızca en son yayımlanan sürüme yapılır.
 
 ## Güvenlik modeli
 
-English Desk kişisel, yerel kullanım için tasarlanmıştır:
+Dilhane kişisel, yerel kullanım için tasarlanmıştır:
 
 - Sunucu varsayılan olarak yalnızca `127.0.0.1` adresini dinler. Docker
   kurulumunda port yalnızca `127.0.0.1` üzerinden yayımlanır.

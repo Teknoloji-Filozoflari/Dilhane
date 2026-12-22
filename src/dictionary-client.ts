@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import type { LanguageCode } from "./languages";
 import type { WordLookup } from "./word-enrichment";
 
 export async function fetchWord(
@@ -6,6 +7,7 @@ export async function fetchWord(
   type: string,
   example: string,
   signal: AbortSignal,
+  language: LanguageCode,
 ): Promise<WordLookup> {
   if (Platform.OS !== "web")
     throw new Error(
@@ -14,7 +16,7 @@ export async function fetchWord(
   const response = await fetch("/api/words/lookup", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ word, type, example }),
+    body: JSON.stringify({ word, type, example, language }),
     signal,
   });
   if (!response.headers.get("content-type")?.includes("application/json"))

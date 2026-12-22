@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openFigures,
+  openPage,
+  savedNotebook,
+  wordSection,
+} from "./fixture.mjs";
 import { FSRS_WEIGHTS } from "../../src/fsrs.ts";
 import { different, learner, learnerWords } from "../helpers/fsrs-learner.mjs";
 
@@ -31,17 +37,17 @@ const scheduled = (id, late) =>
     },
   });
 async function saved(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 async function seed(request, data) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   expect(
     (await request.put("/api/notebook", { data: { data, revision } })).ok(),
   ).toBeTruthy();
 }
 async function today(page) {
   await page.goto("/");
-  await page.getByRole("tab", { name: /00.*Bugün/ }).click();
+  await openFigures(page);
 }
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time });
@@ -99,7 +105,7 @@ test("retention and the daily limit are validated, saved and kept after a reload
   });
 
   await page.reload();
-  await page.getByRole("tab", { name: /00.*Bugün/ }).click();
+  await openFigures(page);
   await expect(page.getByRole("radio", { name: "%95" })).toBeChecked();
   await expect(
     page.getByRole("textbox", { name: "Günlük tekrar sınırı" }),
@@ -146,8 +152,8 @@ test("a lower target retention gives a longer first interval", async ({
   ];
   await seed(request, data);
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Tekrar et", exact: true }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Tekrar et").click();
   await page
     .getByRole("button", { name: "Anlamı göster", exact: true })
     .click();
@@ -175,6 +181,7 @@ test("a backlog is spread over the next days and the daily limit follows", async
   await expect(page.getByLabel("Kalan tekrar", { exact: true })).toHaveText(
     "25",
   );
+  await openPage(page, "Bugün");
   await expect(
     page.getByRole("heading", { name: "Geride mi kaldın?" }),
   ).toBeVisible();
@@ -238,6 +245,7 @@ test("a backlog is spread over the next days and the daily limit follows", async
     expect(item.review.stability).toBe(10);
     expect(item.review.lastReview).toBe(time.getTime() - (late + 10) * DAY);
   }
+  await openFigures(page);
   await expect(page.getByLabel("Kalan tekrar", { exact: true })).toHaveText(
     "10",
   );
@@ -263,8 +271,8 @@ test("the daily limit holds words back in the review screen and can be lifted fo
     ),
   ).toBeVisible();
 
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Tekrar et", exact: true }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Tekrar et").click();
   await expect(
     page.getByText(
       /2 kelime tekrar bekliyor\..*Günlük sınır nedeniyle 3 kelime sonraya kaldı/,

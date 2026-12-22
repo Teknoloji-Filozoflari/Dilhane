@@ -5,16 +5,21 @@ import {
   translationStatus,
   type TranslationStatus,
 } from "../../translation-client";
+import type { Language } from "../../languages";
 import { errorMessage } from "../types";
 
-export function useTranslationSetup(setNotice: (message: string) => void) {
+export function useTranslationSetup(
+  { code, translation }: Language,
+  setNotice: (message: string) => void,
+) {
+  const available = translationSetupAvailable && translation;
   const [status, setStatus] = useState<TranslationStatus | null>(null);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const wasInstalling = useRef(false);
   const refresh = useCallback(async () => {
     try {
-      const next = await translationStatus();
+      const next = await translationStatus(code);
       setStatus(next);
       setError("");
       if (wasInstalling.current && !next.installing && next.ready)
@@ -25,10 +30,10 @@ export function useTranslationSetup(setNotice: (message: string) => void) {
     } catch (failure) {
       setError(errorMessage(failure));
     }
-  }, [setNotice]);
+  }, [setNotice, code]);
   useEffect(() => {
-    if (translationSetupAvailable) void refresh();
-  }, [refresh]);
+    if (available) void refresh();
+  }, [refresh, available]);
   const installing = !!status?.installing;
   useEffect(() => {
     if (!installing) return;
@@ -38,7 +43,7 @@ export function useTranslationSetup(setNotice: (message: string) => void) {
   async function install() {
     setError("");
     try {
-      const next = await startTranslationInstall();
+      const next = await startTranslationInstall(code);
       wasInstalling.current = next.installing;
       setStatus(next);
     } catch (failure) {

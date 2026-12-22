@@ -14,13 +14,13 @@ import {
   isEncryptedBackup,
 } from "../../scripts/backup-crypto.mjs";
 import { makeBackup, emptyNotebook } from "../../src/backup-core.ts";
-import { notebookFixture } from "./fixture.mjs";
+import {
+  menuEntry,
+  notebookFixture,
+  openPage,
+  savedNotebook as snapshot,
+} from "./fixture.mjs";
 
-async function snapshot(request) {
-  const response = await request.get("/api/notebook");
-  expect(response.ok()).toBeTruthy();
-  return response.json();
-}
 async function seed(request, data) {
   const { revision } = await snapshot(request);
   const response = await request.put("/api/notebook", {
@@ -30,7 +30,7 @@ async function seed(request, data) {
 }
 async function upload(page, file) {
   const picker = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: /Yedekten geri yükle/ }).click();
+  await (await menuEntry(page, /Yedekten geri yükle/)).click();
   await (await picker).setFiles(file);
 }
 async function download(page, directory) {
@@ -59,7 +59,7 @@ const card = () => ({
 test.beforeEach(async ({ page, request }) => {
   await seed(request, notebookFixture());
   await page.goto("/");
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await expect(
     page.getByRole("button", { name: "A quiet morning", exact: true }),
   ).toBeVisible();
@@ -74,7 +74,7 @@ test("only selected sections are exported with all card fields and story referen
   data.grammar = [{ id: "g", title: "My grammar", body: "Note" }];
   await seed(request, data);
   await page.reload();
-  await page.getByRole("button", { name: /Yedeği indir/ }).click();
+  await (await menuEntry(page, /Yedeği indir/)).click();
   await page.getByRole("button", { name: "Bölüm seç", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Yedeği oluştur ve indir", exact: true }),
@@ -86,11 +86,11 @@ test("only selected sections are exported with all card fields and story referen
   try {
     const result = await download(page, directory);
     expect(result.bundle.sections).toEqual(["words"]);
-    expect(result.bundle.data.words[0]).toMatchObject(card());
-    expect(result.bundle.data.stories).toHaveLength(0);
-    expect(result.bundle.data.grammar).toHaveLength(0);
-    expect(result.bundle.data.exams.tests).toHaveLength(0);
-    expect(result.bundle.storyReferences).toEqual([
+    expect(result.bundle.desks.en.data.words[0]).toMatchObject(card());
+    expect(result.bundle.desks.en.data.stories).toHaveLength(0);
+    expect(result.bundle.desks.en.data.grammar).toHaveLength(0);
+    expect(result.bundle.desks.en.data.exams.tests).toHaveLength(0);
+    expect(result.bundle.desks.en.storyReferences).toEqual([
       { id: "story-test", title: "A quiet morning", level: "A1" },
     ]);
   } finally {
@@ -226,13 +226,15 @@ test("ZIP story restoration saves audio and timings while replacing only stories
     );
     expect(response.status()).toBe(206);
     expect(await response.body()).toEqual(bytes.subarray(0, 5));
-    await page.getByRole("button", { name: /Yedeği indir/ }).click();
+    await (await menuEntry(page, /Yedeği indir/)).click();
     await expect(
       page.getByRole("checkbox", { name: "Sesleri de ekle", exact: true }),
     ).toBeChecked();
     const exported = await download(page, join(directory, "exported"));
     expect(exported.audioFiles.size).toBe(1);
-    expect(exported.bundle.data.audioTimings).toEqual(data.audioTimings);
+    expect(exported.bundle.desks.en.data.audioTimings).toEqual(
+      data.audioTimings,
+    );
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -294,7 +296,7 @@ test("a password-protected backup downloads encrypted and restores only with the
     data.words = [card()];
     await seed(request, data);
     await page.reload();
-    await page.getByRole("button", { name: /Yedeği indir/ }).click();
+    await (await menuEntry(page, /Yedeği indir/)).click();
     await page
       .getByRole("checkbox", { name: "Parola ile şifrele", exact: true })
       .click();
@@ -322,7 +324,7 @@ test("a password-protected backup downloads encrypted and restores only with the
     const plain = join(directory, "backup.zip");
     await decryptBackupFile(encrypted, plain, "correct horse");
     const opened = await readBackupArchive(plain, join(directory, "out"));
-    expect(opened.bundle.data.words[0]).toMatchObject(card());
+    expect(opened.bundle.desks.en.data.words[0]).toMatchObject(card());
 
     const empty = notebookFixture();
     await seed(request, empty);

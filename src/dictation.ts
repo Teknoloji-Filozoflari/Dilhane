@@ -1,6 +1,8 @@
 // Dictation: a sentence is read aloud and the learner types what they heard.
 // The typed text is lined up with the original word by word, ignoring case
 // and punctuation, so one slip does not turn every following word wrong.
+import { germanKey } from "./german.ts";
+import type { LanguageCode } from "./languages.ts";
 import type { Word } from "./model.ts";
 import type { Evaluation } from "./word-practice.ts";
 
@@ -68,8 +70,13 @@ export function dictationWords(text: string): string[] {
 }
 // What two spellings are compared by: case, curly quotes and spoken numbers
 // ("3" is read aloud as "three") do not count as differences.
-export function dictationKey(word: string): string {
-  const key = word.toLocaleLowerCase("en").replaceAll("’", "'");
+export function dictationKey(
+  word: string,
+  language: LanguageCode = "en",
+): string {
+  if (language === "de") return germanKey(word);
+  const key = word.toLowerCase().replaceAll("’", "'");
+  if (language !== "en") return key;
   return NUMBERS[key] ?? key;
 }
 
@@ -105,11 +112,13 @@ export function nearMiss(expected: string, typed: string): boolean {
 export function compareDictation(
   sentence: string,
   typedText: string,
+  language: LanguageCode = "en",
 ): DictationResult {
+  const key = (word: string) => dictationKey(word, language);
   const original = dictationWords(sentence);
   const typed = dictationWords(typedText);
-  const keys = original.map(dictationKey);
-  const heard = typed.map(dictationKey);
+  const keys = original.map(key);
+  const heard = typed.map(key);
   const n = original.length;
   const m = typed.length;
   const pair = (i: number, j: number) =>
@@ -170,9 +179,14 @@ export function compareDictation(
 }
 
 // The words of `sentence` that are the practised word itself.
-function targetRange(word: Word, sentence: string): [number, number] | null {
-  const target = dictationWords(word.word).map(dictationKey);
-  const keys = dictationWords(sentence).map(dictationKey);
+function targetRange(
+  word: Word,
+  sentence: string,
+  language: LanguageCode,
+): [number, number] | null {
+  const spell = (text: string) => dictationKey(text, language);
+  const target = dictationWords(word.word).map(spell);
+  const keys = dictationWords(sentence).map(spell);
   if (!target.length) return null;
   for (let start = 0; start + target.length <= keys.length; start++)
     if (target.every((key, offset) => keys[start + offset] === key))
@@ -188,13 +202,14 @@ export function gradeDictation(
   word: Word,
   sentence: string,
   typedText: string,
+  language: LanguageCode = "en",
 ): {
   result: DictationResult;
   target: "correct" | "close" | "wrong";
   evaluation: Evaluation;
 } {
-  const result = compareDictation(sentence, typedText);
-  const range = targetRange(word, sentence);
+  const result = compareDictation(sentence, typedText, language);
+  const range = targetRange(word, sentence, language);
   const hit = range ? result.tokens.slice(range[0], range[1]) : [];
   const target = !hit.length
     ? "wrong"

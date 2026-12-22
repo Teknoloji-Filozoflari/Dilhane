@@ -1,7 +1,7 @@
 import { theme } from "./theme";
 import { StudyHeader } from "./StudyHeader";
 import { CollectionBrowser, type BrowserState } from "./CollectionBrowser";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { storyLibraryItems, SUCCESS_SERIES } from "./story-series";
 import { StorySeriesPanel } from "./StorySeriesPanel";
 import {
@@ -13,10 +13,13 @@ import {
   Text,
   View,
 } from "react-native";
-import { LEVELS, Level, Story } from "./model";
+import { LEVELS, Level, Story, type Word } from "./model";
+import { useLanguage } from "./notebook/language";
+import { AddButton, usePhone } from "./notebook/mobile/phone";
 
 type Props = {
   stories: Story[];
+  words: Word[];
   wide: boolean;
   onRead: (story: Story) => void;
   onAdd: (level?: Level) => void;
@@ -57,6 +60,7 @@ function Action({
 }
 export function StoryLibrary({
   stories,
+  words,
   wide,
   onRead,
   onAdd,
@@ -66,13 +70,47 @@ export function StoryLibrary({
   onBrowserStateChange,
   recommendations,
 }: Props) {
+  const language = useLanguage();
+  const { phone } = usePhone();
   const [seriesOpen, setSeriesOpen] = useState(false);
-  return (
+  const items = useMemo(() => {
+    const saved = new Map<string, number>();
+    for (const word of words)
+      for (const id of new Set([word.storyId, ...(word.storyIds ?? [])]))
+        if (id) saved.set(id, (saved.get(id) ?? 0) + 1);
+    return storyLibraryItems(stories, saved);
+  }, [stories, words]);
+  const fileLabel =
+    Platform.OS === "web" ? "PDF / dosya ekle" : "Metin dosyası ekle";
+  const fileHint =
+    Platform.OS === "web"
+      ? "PDF, Markdown veya TXT dosyalarını tek tek ekleyebilirsin. Dosyalar bu cihazda işlenir."
+      : "Markdown veya TXT dosyalarını ekleyebilirsin. PDF için bilgisayardaki web sürümünü kullan.";
+  const write = () =>
+    onAdd(
+      LEVELS.includes(browserState.level as Level)
+        ? (browserState.level as Level)
+        : undefined,
+    );
+  const header = phone ? (
+    <AddButton
+      label="Metin ekle"
+      options={[
+        { label: fileLabel, hint: fileHint, disabled, onPress: onImport },
+        {
+          label: "Metin yaz",
+          hint: "Kendi metnini yapıştır veya yaz.",
+          disabled,
+          onPress: write,
+        },
+      ]}
+    />
+  ) : (
     <>
       <StudyHeader
         eyebrow="OKU · KEŞFET · ÖĞREN"
         title="Bir hikâyeyle başla."
-        description="Merak ettiğin bir dünyaya adım at. Her sayfada İngilizcene yeni bir şey kat."
+        description={`Merak ettiğin bir dünyaya adım at. Her sayfada ${language.name} bilgine yeni bir şey kat.`}
         count={stories.length}
         unit="okuma metni"
         wide={wide}
@@ -86,24 +124,12 @@ export function StoryLibrary({
         </View>
         <View style={s.actions}>
           <Action
-            label={
-              Platform.OS === "web" ? "PDF / dosya ekle" : "Metin dosyası ekle"
-            }
+            label={fileLabel}
             primary
             disabled={disabled}
             onPress={onImport}
           />
-          <Action
-            label="+ Metin yaz"
-            disabled={disabled}
-            onPress={() =>
-              onAdd(
-                LEVELS.includes(browserState.level as Level)
-                  ? (browserState.level as Level)
-                  : undefined,
-              )
-            }
-          />
+          <Action label="+ Metin yaz" disabled={disabled} onPress={write} />
         </View>
       </View>
       <View style={s.progressRow}>
@@ -123,12 +149,17 @@ export function StoryLibrary({
         </View>
       </View>
       {recommendations}
+    </>
+  );
+  return (
+    <>
+      {header}
       <CollectionBrowser
         kind="stories"
         wide={wide}
         state={browserState}
         onStateChange={onBrowserStateChange}
-        items={storyLibraryItems(stories)}
+        items={items}
         onOpen={(id) => {
           if (id === SUCCESS_SERIES) {
             setSeriesOpen(true);
@@ -176,11 +207,7 @@ export function StoryLibrary({
           </View>
         </View>
       </Modal>
-      <Text style={s.footnote}>
-        {Platform.OS === "web"
-          ? "PDF, Markdown veya TXT dosyalarını tek tek ekleyebilirsin. Dosyalar bu cihazda işlenir."
-          : "Markdown veya TXT dosyalarını ekleyebilirsin. PDF için bilgisayardaki web sürümünü kullan."}
-      </Text>
+      {!phone && <Text style={s.footnote}>{fileHint}</Text>}
     </>
   );
 }

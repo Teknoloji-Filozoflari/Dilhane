@@ -94,7 +94,8 @@ export async function importAudioStory({
   const text = extractStory(stdout, title, startAt, endAt);
   const store = createStore(dataDirectory);
   const current = await store.read();
-  if (!current.data) throw new Error("Önce uygulamayı açıp defteri oluştur.");
+  const desk = current.data?.desks.en;
+  if (!desk) throw new Error("Önce uygulamayı açıp defteri oluştur.");
   const audioDirectory = join(dataDirectory, "story-audio");
   await mkdir(audioDirectory, { recursive: true });
   const temporary = join(audioDirectory, `.${id}-${randomUUID()}.tmp`);
@@ -104,7 +105,7 @@ export async function importAudioStory({
   } finally {
     await unlink(temporary).catch(() => {});
   }
-  const previous = current.data.stories.find((story) => story.id === id);
+  const previous = desk.stories.find((story) => story.id === id);
   const story = {
     ...previous,
     id,
@@ -117,9 +118,9 @@ export async function importAudioStory({
     audioId: id,
   };
   const stories = previous
-    ? current.data.stories.map((row) => (row.id === id ? story : row))
-    : [...current.data.stories, story];
-  await store.save({ ...current.data, stories }, current.revision);
+    ? desk.stories.map((row) => (row.id === id ? story : row))
+    : [...desk.stories, story];
+  await store.save({ ...desk, stories }, current.revision);
   return {
     id,
     title,

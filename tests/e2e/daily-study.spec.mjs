@@ -1,5 +1,14 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import {
+  isPhone,
+  notebookFixture,
+  openFigures,
+  openPage,
+  openPlan,
+  pageTab,
+  savedNotebook,
+  startStudy,
+} from "./fixture.mjs";
 import { emptyNotebook } from "../../src/backup-core.ts";
 import { exampleTests } from "../../src/exams.ts";
 test.use({ timezoneId: "Europe/Istanbul" });
@@ -16,10 +25,10 @@ const word = (id, label) => ({
   storyId: "",
 });
 async function saved(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 async function seed(request, data) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   expect(
     (await request.put("/api/notebook", { data: { data, revision } })).ok(),
   ).toBeTruthy();
@@ -63,9 +72,7 @@ function fixture() {
   ];
   return data;
 }
-async function home(page) {
-  await page.getByRole("tab", { name: /00.*Bugün/ }).click();
-}
+const home = openFigures;
 test.beforeEach(async ({ page, request }) => {
   await seed(request, fixture());
   await page.clock.install({ time });
@@ -76,10 +83,8 @@ test("daily home counts real data, requires saved answers, and preserves goal an
   page,
   request,
 }) => {
-  await expect(page.getByRole("tab", { name: /00.*Bugün/ })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  await expect(pageTab(page, "Bugün")).toHaveAttribute("aria-selected", "true");
+  await openPlan(page);
   await expect(page.getByLabel("Kalan tekrar", { exact: true })).toHaveText(
     "2",
   );
@@ -96,9 +101,7 @@ test("daily home counts real data, requires saved answers, and preserves goal an
     path: test.info().outputPath("daily-home.png"),
     fullPage: true,
   });
-  await page
-    .getByRole("button", { name: "Ezber tekrarlarını aç · 1", exact: true })
-    .click();
+  await startStudy(page, "Ezber tekrarlarını aç · 1");
   await page
     .getByRole("button", { name: "Anlamı göster", exact: true })
     .click();
@@ -106,9 +109,7 @@ test("daily home counts real data, requires saved answers, and preserves goal an
   await expect(
     page.getByLabel("Tamamlanan tekrar", { exact: true }),
   ).toHaveText("0");
-  await page
-    .getByRole("button", { name: "Ezber tekrarlarını aç · 1", exact: true })
-    .click();
+  await startStudy(page, "Ezber tekrarlarını aç · 1");
   await page
     .getByRole("button", { name: "Anlamı göster", exact: true })
     .click();
@@ -123,9 +124,7 @@ test("daily home counts real data, requires saved answers, and preserves goal an
     "aria-valuenow",
     "33",
   );
-  await page
-    .getByRole("button", { name: "Tekrar et alanını aç · 1", exact: true })
-    .click();
+  await startStudy(page, "Tekrar et alanını aç · 1");
   await expect(page.getByText("review", { exact: true })).toBeVisible();
   await page
     .getByRole("button", { name: "Anlamı göster", exact: true })
@@ -135,9 +134,7 @@ test("daily home counts real data, requires saved answers, and preserves goal an
   await expect(
     page.getByLabel("Tamamlanan tekrar", { exact: true }),
   ).toHaveText("2");
-  await page
-    .getByRole("button", { name: "Ezberlenecekleri aç", exact: true })
-    .click();
+  await startStudy(page, "Ezberlenecekleri aç");
   await expect(page.getByText("new", { exact: true })).toBeVisible();
   await page
     .getByRole("button", { name: "Anlamı göster", exact: true })
@@ -160,6 +157,7 @@ test("daily home counts real data, requires saved answers, and preserves goal an
     "75",
   );
   await page.reload();
+  await openPlan(page);
   await expect(
     page.getByLabel("Günlük yeni kelime hedefi", { exact: true }),
   ).toHaveValue("2");
@@ -187,30 +185,41 @@ test("shortcuts open the actual story, grammar topic and unresolved questions", 
   await expect(
     page.getByText("A quiet morning", { exact: true }),
   ).toBeVisible();
-  await home(page);
+  await openPage(page, "Bugün");
   await page
     .getByRole("button", { name: "Kendi gramer notum", exact: true })
     .click();
   await expect(
     page.getByText("Personal notes.", { exact: true }),
   ).toBeVisible();
-  await home(page);
-  await expect(
-    page.getByLabel("Bekleyen yanlış soru sayısı", { exact: true }),
-  ).toHaveText("2");
-  await page
-    .getByRole("button", { name: "Tarayıcı test sınavı · 2 soru", exact: true })
-    .click();
+  await openPage(page, "Bugün");
+  if (isPhone(page))
+    await page
+      .getByRole("button", { name: "Yanlışların: 2 soru tekrar bekliyor" })
+      .click();
+  else {
+    await expect(
+      page.getByLabel("Bekleyen yanlış soru sayısı", { exact: true }),
+    ).toHaveText("2");
+    await page
+      .getByRole("button", {
+        name: "Tarayıcı test sınavı · 2 soru",
+        exact: true,
+      })
+      .click();
+  }
   await expect(
     page.getByText("2 soru tekrar bekliyor.", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Yanlışları tekrar et", exact: true }),
   ).toBeVisible();
-  await home(page);
-  await page
-    .getByRole("button", { name: "Hikâye kütüphanesi", exact: true })
-    .click();
+  await openPage(page, "Bugün");
+  if (isPhone(page)) await openPage(page, "Hikâyeler");
+  else
+    await page
+      .getByRole("button", { name: "Hikâye kütüphanesi", exact: true })
+      .click();
   await expect(
     page.getByRole("button", { name: "A quiet morning", exact: true }),
   ).toBeVisible();
@@ -220,6 +229,7 @@ test("invalid goals and a failed save never replace the persisted goal", async (
   page,
   request,
 }) => {
+  await openPlan(page);
   await page
     .getByLabel("Günlük yeni kelime hedefi", { exact: true })
     .fill("-1");
@@ -244,6 +254,7 @@ test("invalid goals and a failed save never replace the persisted goal", async (
   ).toBeVisible();
   expect((await saved(request)).studyPreferences.dailyNewWordGoal).toBe(1);
   await page.reload();
+  await openPlan(page);
   await expect(
     page.getByLabel("Günlük yeni kelime hedefi", { exact: true }),
   ).toHaveValue("1");
@@ -281,15 +292,16 @@ test("empty and sample-only data shows zero live counts and useful starting acti
   await expect(
     page.getByText("İlk çalışma gününü başlat", { exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Kelime eklemeye git", exact: true }),
+  ).toBeVisible();
+  await openPlan(page);
   await expect(page.getByLabel("Kalan tekrar", { exact: true })).toHaveText(
     "0",
   );
   await expect(page.getByLabel("Tahmini süre", { exact: true })).toHaveText(
     "0 dk",
   );
-  await expect(
-    page.getByRole("button", { name: "Kelime eklemeye git", exact: true }),
-  ).toBeVisible();
   await expect(page.getByRole("progressbar")).toHaveAttribute(
     "aria-valuenow",
     "0",
@@ -314,6 +326,7 @@ test("local midnight recomputes daily counts while retaining the saved goal", as
   ];
   await seed(request, notebook);
   await page.reload();
+  await openPlan(page);
   await expect(page.getByLabel("Yeni öğrenilen", { exact: true })).toHaveText(
     "1 / 1",
   );

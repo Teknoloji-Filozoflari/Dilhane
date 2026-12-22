@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import {
+  examSection,
+  isPhone,
+  notebookFixture,
+  openPage,
+  savedNotebook,
+} from "./fixture.mjs";
 test.use({ timezoneId: "Europe/Istanbul" });
 const now = new Date("2026-10-19T12:00:00+03:00");
 function fixture() {
@@ -77,23 +83,23 @@ function fixture() {
   return d;
 }
 async function read(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 async function seed(request, data) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   expect(
     (await request.put("/api/notebook", { data: { data, revision } })).ok(),
   ).toBeTruthy();
 }
 async function grammar(page) {
-  await page.getByRole("tab", { name: /03.*Gramer/ }).click();
+  await openPage(page, "Gramer");
   await page
     .getByRole("button", { name: "Gramer tekrarı çalış", exact: true })
     .click();
 }
 async function exams(page, tab = "Yanlışlarım") {
-  await page.getByRole("tab", { name: /04.*Sınavlar/ }).click();
-  await page.getByRole("button", { name: tab, exact: true }).click();
+  await openPage(page, "Sınavlar");
+  await examSection(page, tab).click();
 }
 async function doubleClick(locator) {
   await locator.evaluate((button) => {
@@ -314,10 +320,15 @@ test("wrong choice and blank text questions are really re-solved; original score
   const after = await read(request);
   expect(after.exams).toEqual(before.exams);
   expect(after.learning.grammarHistory).toEqual([]);
-  await page.getByRole("tab", { name: /Bugün/ }).click();
-  await expect(
-    page.getByLabel("Bekleyen yanlış soru sayısı", { exact: true }),
-  ).toHaveText("0");
+  await openPage(page, "Bugün");
+  if (isPhone(page))
+    await expect(
+      page.getByRole("button", { name: /^Yanlışların: / }),
+    ).toHaveCount(0);
+  else
+    await expect(
+      page.getByLabel("Bekleyen yanlış soru sayısı", { exact: true }),
+    ).toHaveText("0");
 });
 test("a failed review save retains feedback for retry and never changes the source result", async ({
   page,
@@ -467,9 +478,7 @@ test("empty sources show useful states and never generate a fake weekly exam", a
   await expect(
     page.getByText("Tekrar bekleyen yanlış soru yok", { exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Haftalık karma", exact: true })
-    .click();
+  await examSection(page, "Haftalık karma").click();
   await page
     .getByRole("button", {
       name: "Bu haftanın mini sınavını başlat",

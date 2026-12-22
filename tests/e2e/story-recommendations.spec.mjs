@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import {
+  backToStories,
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  storyTab,
+} from "./fixture.mjs";
 
 test.use({ timezoneId: "Europe/Istanbul" });
 const FRUIT = [
@@ -59,7 +65,7 @@ function fixture({ learned = true } = {}) {
   return data;
 }
 async function seed(request, data) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   expect(
     (await request.put("/api/notebook", { data: { data, revision } })).ok(),
   ).toBeTruthy();
@@ -67,7 +73,8 @@ async function seed(request, data) {
 async function open(page) {
   await page.clock.install({ time: new Date("2026-10-21T12:00:00+03:00") });
   await page.goto("/");
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
+  await storyTab(page, "Sana uygun");
 }
 
 test("unread stories are recommended by the share of words the learner knows", async ({
@@ -103,9 +110,7 @@ test("unread stories are recommended by the share of words the learner knows", a
   await page
     .getByRole("button", { name: "Öneriyi oku: Good one", exact: true })
     .click();
-  await expect(
-    page.getByRole("button", { name: "← Hikâyelerime dön", exact: true }),
-  ).toBeVisible();
+  await expect(backToStories(page)).toBeVisible();
 });
 
 test("without learned words the card explains what is missing instead of guessing", async ({

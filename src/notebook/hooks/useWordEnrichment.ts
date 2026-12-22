@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { fetchWord } from "../../dictionary-client";
+import { LANGUAGES, type LanguageCode } from "../../languages";
 import type { Notebook, Word } from "../../model";
 import {
   mergeLookup,
@@ -10,6 +11,7 @@ import { errorMessage, type Persist } from "../types";
 export function useWordEnrichment(
   dataRef: RefObject<Notebook>,
   persist: Persist,
+  language: LanguageCode,
   storageError: string,
   setNotice: (message: string) => void,
 ) {
@@ -18,7 +20,12 @@ export function useWordEnrichment(
   const wordController = useRef<AbortController | null>(null);
   useEffect(() => () => wordController.current?.abort(), []);
   async function enrichCards(seedIds: string[]) {
-    if (wordController.current || storageError) return;
+    if (
+      wordController.current ||
+      storageError ||
+      !LANGUAGES[language].dictionary
+    )
+      return;
     const controller = new AbortController();
     wordController.current = controller;
     setWordMessages([]);
@@ -42,8 +49,10 @@ export function useWordEnrichment(
             item.type,
             item.example,
             controller.signal,
+            language,
           );
           if (controller.signal.aborted) break;
+          let renamed = item.word;
           const saved = await persist((current) => {
             const existing = current.words.find((w) => w.id === item.id);
             if (
@@ -51,7 +60,13 @@ export function useWordEnrichment(
               normalizeWord(existing.word) !== normalizeWord(item.word)
             )
               return current;
-            const merged = mergeLookup(existing, result);
+            const merged = mergeLookup(
+              existing,
+              result,
+              language,
+              current.words.filter((w) => w.id !== item.id),
+            );
+            renamed = merged.word;
             const next = {
               ...current,
               words: current.words.map((w) => (w.id === item.id ? merged : w)),
@@ -65,6 +80,10 @@ export function useWordEnrichment(
           result.warnings.forEach((message) =>
             messages.add(item.word + ": " + message),
           );
+          if (normalizeWord(renamed) !== normalizeWord(item.word))
+            messages.add(
+              `${item.word}: Sözlükteki biçimiyle kaydedildi: ${renamed}.`,
+            );
           completed++;
         } catch (error) {
           if (!controller.signal.aborted)
@@ -94,7 +113,12 @@ export function useWordEnrichment(
     }
   }
   async function refreshTurkishMeaning(item: Word) {
-    if (wordController.current || storageError) return;
+    if (
+      wordController.current ||
+      storageError ||
+      !LANGUAGES[language].dictionary
+    )
+      return;
     const controller = new AbortController();
     wordController.current = controller;
     setWordStatus(`${item.word} · Türkçe karşılık aranıyor…`);
@@ -104,8 +128,9 @@ export function useWordEnrichment(
         item.type,
         item.example,
         controller.signal,
+        language,
       );
-      if (!result.meaning || !result.sources.includes("English Wiktionary")) {
+      if (!result.meaning || !/Wiktionary|Vikisözlük/.test(result.sources)) {
         setNotice(
           "Doğrulanmış Türkçe sözlük karşılığı bulunamadı; mevcut anlam korundu.",
         );

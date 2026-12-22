@@ -1,3 +1,5 @@
+import type { LanguageCode } from "./languages.ts";
+import type { Library } from "./library.ts";
 import type { Notebook, Story } from "./model.ts";
 
 export const BACKUP_SECTIONS = [
@@ -15,6 +17,8 @@ export const sectionLabels: Record<BackupSection, string> = {
   exams: "Sınavlar",
 };
 export type StoryReference = Pick<Story, "id" | "title" | "level">;
+// One language: how a desk is packed, and what a backup file held before there
+// were several languages.
 export type BackupBundle = {
   format: "english-desk-backup";
   version: 1;
@@ -23,6 +27,17 @@ export type BackupBundle = {
   includeAudio: boolean;
   data: Notebook;
   storyReferences: StoryReference[];
+};
+// The file that is written today.
+export type LibraryBackup = {
+  format: "english-desk-backup";
+  version: 2;
+  sections: BackupSection[];
+  createdAt?: string;
+  includeAudio: boolean;
+  desks: Partial<
+    Record<LanguageCode, Pick<BackupBundle, "data" | "storyReferences">>
+  >;
 };
 export type BackupCounts = Record<BackupSection, number> & {
   notes: number;
@@ -43,13 +58,15 @@ export type RestorePlan = {
   summary: RestoreSummary;
   warnings: string[];
 };
+export type LibraryRestorePlan = Omit<RestorePlan, "data"> & { data: Library };
 export type BackupImport = {
   token?: string;
   // A password-protected backup: nothing is known about it until it is opened.
   locked?: boolean;
-  bundle?: BackupBundle;
+  bundle?: LibraryBackup;
   sections: BackupSection[];
-  counts: BackupCounts;
+  // Per language in the backup.
+  counts: Partial<Record<LanguageCode, BackupCounts>>;
   warnings: string[];
 };
 export type BackupOptions = {
@@ -59,6 +76,9 @@ export type BackupOptions = {
   password?: string;
 };
 export type RestoreOptions = { sections: BackupSection[]; mode: RestoreMode };
+export type LibraryRestoreOptions = RestoreOptions & {
+  languages: LanguageCode[];
+};
 export const emptyCounts = (): Record<BackupSection, number> => ({
   stories: 0,
   words: 0,

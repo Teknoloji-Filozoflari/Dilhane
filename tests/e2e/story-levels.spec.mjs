@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, openPage, savedNotebook } from "./fixture.mjs";
 
 test("all stories are grouped under level headings", async ({
   page,
@@ -14,12 +14,12 @@ test("all stories are grouped under level headings", async ({
     ["Bridge", "A1"],
     ["Castle", "A2"],
   ].map(([title, level]) => ({ ...story, id: title, title, level }));
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   await page.goto("/");
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await expect(
-    page.getByRole("button", { name: "Son eklenen", exact: true }),
+    page.getByRole("button", { name: /Son eklenen$/ }),
   ).toBeVisible();
 
   // Reading order of the headings and the titles below them.
@@ -40,7 +40,7 @@ test("all stories are grouped under level headings", async ({
       expect(previous).toBeGreaterThan(y);
     }
   }
-  await page.getByRole("button", { name: "A2 · 1", exact: true }).click();
+  await page.getByRole("button", { name: /^A2( ·|,) 1/ }).click();
   await expect(title("Castle")).toBeVisible();
   await expect(title("Apple")).toHaveCount(0);
 });

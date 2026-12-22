@@ -5,6 +5,7 @@ import {
   exportWordTable,
 } from "./word-transfer";
 import { wordLevel, type Notebook } from "./model";
+import { saveFile } from "./shell.web";
 export async function chooseWordTable(): Promise<{
   name: string;
   text: string;
@@ -38,16 +39,9 @@ export async function downloadWordTable(
 ): Promise<void> {
   const result = exportWordTable(data, format);
   const blob = new Blob([result.text], {
-      type: `${result.mime};charset=utf-8`,
-    }),
-    url = URL.createObjectURL(blob),
-    link = document.createElement("a");
-  link.href = url;
-  link.download = `english-desk-${format}-${Date.now()}.${result.extension}`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
+    type: `${result.mime};charset=utf-8`,
+  });
+  await saveFile(blob, `dilhane-${format}-${Date.now()}.${result.extension}`);
 }
 
 export const ankiPackageSupported = true;
@@ -95,13 +89,6 @@ export async function downloadAnkiPackage(data: Notebook): Promise<number> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ words }),
   });
-  const url = URL.createObjectURL(await response.blob()),
-    link = document.createElement("a");
-  link.href = url;
-  link.download = `english-desk-${Date.now()}.apkg`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  await saveFile(await response.blob(), `dilhane-${Date.now()}.apkg`);
   return words.filter((w) => w.word.trim()).length;
 }

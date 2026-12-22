@@ -20,18 +20,26 @@ export function Action({
   onPress,
   primary = false,
   disabled = false,
+  wide = false,
 }: {
   label: string;
   onPress: () => void;
   primary?: boolean;
   disabled?: boolean;
+  // Shares the line evenly with the buttons beside it.
+  wide?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      style={[s.button, primary && s.primary, disabled && { opacity: 0.45 }]}
+      style={[
+        s.button,
+        primary && s.primary,
+        wide && { flex: 1, alignItems: "center" },
+        disabled && { opacity: 0.45 },
+      ]}
     >
       <Text style={[s.buttonText, primary && { color: t.onAccent }]}>
         {label}

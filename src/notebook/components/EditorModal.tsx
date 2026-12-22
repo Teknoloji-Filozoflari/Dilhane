@@ -12,7 +12,7 @@ import {
 import { isModalityTopic } from "../../modality";
 import { LEVELS, STORY_NOTE_CATEGORIES, type WordSense } from "../../model";
 import { isTenseName } from "../../tenses";
-import { isVerbType } from "../../word-types";
+import { isVerbType, wordTypeKey } from "../../word-types";
 import { WordTypePicker } from "../../WordTypePicker";
 import { styles } from "../styles";
 import { storyNoteLabels, type Editor } from "../types";
@@ -20,6 +20,8 @@ import { formatFocus, parseFocus } from "../../note-focus";
 import { ExampleText } from "./ExampleText";
 import { NoteFocusPicker } from "./NoteSelection";
 import { Button, Field } from "./ui";
+import { useLanguage } from "../language";
+const isNoun = (type: string) => wordTypeKey(type) === "noun";
 type Props = {
   editor: Editor | null;
   grammarTopics: Topic[];
@@ -44,6 +46,7 @@ export function EditorModal({
   setFormError,
   submitEditor,
 }: Props) {
+  const language = useLanguage();
   const field = (
     name: string,
     label: string,
@@ -79,6 +82,38 @@ export function EditorModal({
         }}
       />
     </React.Fragment>
+  );
+  const choices = (
+    name: string,
+    label: string,
+    options: [value: string, label: string][],
+  ) => (
+    <View accessibilityRole="radiogroup" style={styles.levels}>
+      {options.map(([value, text]) => {
+        const checked = (editor?.values[name] || "") === value;
+        return (
+          <Pressable
+            key={value}
+            accessibilityRole="radio"
+            accessibilityLabel={`${label}: ${text}`}
+            aria-checked={checked}
+            accessibilityState={{ checked }}
+            onPress={() =>
+              setEditor((current) =>
+                current
+                  ? { ...current, values: { ...current.values, [name]: value } }
+                  : null,
+              )
+            }
+            style={[styles.level, checked && styles.activeNav]}
+          >
+            <Text style={checked ? styles.activeText : styles.meta}>
+              {text}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
   return (
     <Modal
@@ -193,14 +228,18 @@ export function EditorModal({
                     </Pressable>
                   ))}
                 </View>
-                {field("text", "İngilizce hikâye *", true, true)}
+                {field("text", `${language.name} hikâye *`, true, true)}
               </>
             )}
             {editor?.kind === "words" && (
               <>
-                {field("word", "İngilizce kelime veya ifade *")}
+                {field("word", `${language.name} kelime veya ifade *`)}
                 {field("meaning", "İlk Türkçe anlam / açıklama")}
-                {field("definition", "İlk İngilizce sözlük açıklaması", true)}
+                {field(
+                  "definition",
+                  `İlk ${language.name} sözlük açıklaması`,
+                  true,
+                )}
                 <Text style={styles.label}>Seviye (isteğe bağlı)</Text>
                 <View style={styles.levels}>
                   {LEVELS.map((level) => (
@@ -242,31 +281,32 @@ export function EditorModal({
                   ))}
                 </View>
                 <Text style={styles.hint}>
-                  Yalnızca kelimeyi yazıp kaydedebilirsin. Boş alanlar sözlükten
-                  tamamlanır; yazdığın bilgiler korunur. Seviye boşsa yerel
-                  listeden aranır. Otomatik sonuçlar ilk anlama eklenir; diğer
-                  anlamları sen ayrı girersin.
+                  {!language.dictionary
+                    ? `${language.name} için otomatik sözlük yok; anlamı kendin yazarsın.`
+                    : `Yalnızca kelimeyi yazıp kaydedebilirsin. Boş alanlar sözlükten tamamlanır; yazdığın bilgiler korunur.${language.levels ? " Seviye boşsa yerel listeden aranır." : ""} Otomatik sonuçlar ilk anlama eklenir; diğer anlamları sen ayrı girersin.`}
                 </Text>
-                <Button
-                  small
-                  secondary
-                  onPress={() =>
-                    setEditor((current) =>
-                      current
-                        ? {
-                            ...current,
-                            values: {
-                              ...current.values,
-                              level: "",
-                              levelSource: "",
-                            },
-                          }
-                        : null,
-                    )
-                  }
-                >
-                  Seviyeyi otomatik bul
-                </Button>
+                {language.levels && (
+                  <Button
+                    small
+                    secondary
+                    onPress={() =>
+                      setEditor((current) =>
+                        current
+                          ? {
+                              ...current,
+                              values: {
+                                ...current.values,
+                                level: "",
+                                levelSource: "",
+                              },
+                            }
+                          : null,
+                      )
+                    }
+                  >
+                    Seviyeyi otomatik bul
+                  </Button>
+                )}
                 <WordTypePicker
                   value={editor.values.type}
                   onChange={(type) =>
@@ -277,67 +317,98 @@ export function EditorModal({
                     )
                   }
                 />
-                {isVerbType(editor.values.type) && (
+                {language.inflection === "de" && isNoun(editor.values.type) && (
                   <View style={styles.detailSection}>
-                    <Text style={styles.label}>Fiilin halleri</Text>
-                    <View style={styles.levels}>
-                      {(
-                        [
-                          ["", "Belirlenmemiş"],
-                          ["regular", "Düzenli"],
-                          ["irregular", "Düzensiz"],
-                        ] as const
-                      ).map(([value, label]) => (
-                        <Pressable
-                          key={value}
-                          accessibilityRole="radio"
-                          accessibilityState={{
-                            checked:
-                              (editor.values.verbRegularity || "") === value,
-                          }}
-                          onPress={() =>
-                            setEditor((current) =>
-                              current
-                                ? {
-                                    ...current,
-                                    values: {
-                                      ...current.values,
-                                      verbRegularity: value,
-                                    },
-                                  }
-                                : null,
-                            )
-                          }
-                          style={[
-                            styles.level,
-                            (editor.values.verbRegularity || "") === value &&
-                              styles.activeNav,
-                          ]}
-                        >
-                          <Text
-                            style={
-                              (editor.values.verbRegularity || "") === value
-                                ? styles.activeText
-                                : styles.meta
-                            }
-                          >
-                            {label}
-                          </Text>
-                        </Pressable>
-                      ))}
-                    </View>
-                    {field("verbBase", "V1 · Mastar (boşsa karttaki kelime)")}
-                    {field("verbPast", "V2 · Geçmiş zaman")}
-                    {field("verbParticiple", "V3 · Üçüncü hâl")}
+                    <Text style={styles.label}>Artikel</Text>
+                    {choices("nounArticle", "Artikel", [
+                      ["", "Belirlenmemiş"],
+                      ["der", "der"],
+                      ["die", "die"],
+                      ["das", "das"],
+                    ])}
+                    {field("nounPlural", "Çoğul (örneğin Bahnhöfe)")}
                   </View>
                 )}
+                {language.inflection === "de" &&
+                  isVerbType(editor.values.type) && (
+                    <View style={styles.detailSection}>
+                      <Text style={styles.label}>Fiilin halleri</Text>
+                      {field("verbPresent", "Şimdiki zaman (er/sie/es geht)")}
+                      {field("verbPast", "Präteritum (ging)")}
+                      {field("verbParticiple", "Partizip II (gegangen)")}
+                      <Text style={styles.label}>
+                        Perfekt için yardımcı fiil
+                      </Text>
+                      {choices("verbAuxiliary", "Yardımcı fiil", [
+                        ["", "Belirlenmemiş"],
+                        ["haben", "haben"],
+                        ["sein", "sein"],
+                      ])}
+                    </View>
+                  )}
+                {language.inflection === "en" &&
+                  isVerbType(editor.values.type) && (
+                    <View style={styles.detailSection}>
+                      <Text style={styles.label}>Fiilin halleri</Text>
+                      <View style={styles.levels}>
+                        {(
+                          [
+                            ["", "Belirlenmemiş"],
+                            ["regular", "Düzenli"],
+                            ["irregular", "Düzensiz"],
+                          ] as const
+                        ).map(([value, label]) => (
+                          <Pressable
+                            key={value}
+                            accessibilityRole="radio"
+                            accessibilityState={{
+                              checked:
+                                (editor.values.verbRegularity || "") === value,
+                            }}
+                            onPress={() =>
+                              setEditor((current) =>
+                                current
+                                  ? {
+                                      ...current,
+                                      values: {
+                                        ...current.values,
+                                        verbRegularity: value,
+                                      },
+                                    }
+                                  : null,
+                              )
+                            }
+                            style={[
+                              styles.level,
+                              (editor.values.verbRegularity || "") === value &&
+                                styles.activeNav,
+                            ]}
+                          >
+                            <Text
+                              style={
+                                (editor.values.verbRegularity || "") === value
+                                  ? styles.activeText
+                                  : styles.meta
+                              }
+                            >
+                              {label}
+                            </Text>
+                          </Pressable>
+                        ))}
+                      </View>
+                      {field("verbBase", "V1 · Mastar (boşsa karttaki kelime)")}
+                      {field("verbPast", "V2 · Geçmiş zaman")}
+                      {field("verbParticiple", "V3 · Üçüncü hâl")}
+                    </View>
+                  )}
                 {field("synonyms", "Eş anlamlılar (virgülle ayır)")}
                 {field("antonyms", "Zıt anlamlılar (virgülle ayır)")}
                 <Text style={styles.hint}>
                   Yalnızca bu alanlara yazdığın kelimeler için kart oluşturulur.
                   Boş bırakırsan ek kart oluşmaz.
                 </Text>
-                {field("rootWord", "Kök kelime (örneğin replace için place)")}
+                {language.family &&
+                  field("rootWord", "Kök kelime (örneğin replace için place)")}
                 {field("example", "İlk anlamın örnek cümlesi", true)}
                 {field("tags", "Kelime etiketleri (virgülle ayır)")}
                 {!!editor.values.sourceSentence && (
@@ -376,7 +447,7 @@ export function EditorModal({
                         label={
                           {
                             meaning: "Türkçe anlam *",
-                            definition: "İngilizce açıklama",
+                            definition: `${language.name} açıklama`,
                             example: "Örnek cümle",
                             translation: "Örneğin çevirisi",
                           }[key]

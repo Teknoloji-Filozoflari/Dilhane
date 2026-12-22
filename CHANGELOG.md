@@ -9,6 +9,33 @@ içinde ayrıca tutulur.
 
 ### Eklendi
 
+- **Birden çok dil**: öğrendiğin her dilin kendi masası (hikâyeler, kelimeler,
+  gramer, sınavlar, tekrarlar, hedefler) vardır; dil değişince yalnız o dilin
+  kayıtları görünür. İngilizce ve Almancanın yanında sekiz dil daha
+  **+ Dil ekle** ile açılır. Eski defter ve eski yedekler İngilizce masası olur;
+  yeni biçim ilk yazılmadan önce eski defterin kopyası alınır.
+- **Almanca**: Almanca Wiktionary'den Türkçe anlam, artikel, çoğul, fiil hâlleri
+  ve örnek cümle; hikâyede çekimli kelimeyi tanıma (Häuser → Haus, ging →
+  gehen); yazılı cevapta artikel ve `ß`/`ss` kuralları; İngilizce üzerinden
+  çevrimdışı cümle çevirisi (isteğe bağlı kurulum).
+- **Telefon görünümü** baştan tasarlandı: altta beş sekme, tek **Menü**, sağ
+  altta ekleme düğmesi, ev biçiminde günlük ilerleme kartı, okurken altta açılan
+  anlam paneli.
+- Telefonda okuma ekranının üstündeki hoparlör düğmesi hikâyeyi cihazın sesiyle
+  okur.
+- Kendi sunucundaki deftere başka bilgisayardan ve telefondan erişim
+  ([docs/SERVER.md](docs/SERVER.md)): `Sunucu-Kur.sh` parola üretip sunucuyu
+  yerel ağda ya da alan adıyla HTTPS üzerinden (Caddy) kurar.
+- **Android uygulaması (APK)**: telefondaki defterle sunucusuz çalışır; istersen
+  **⇄ Sunucu bağlantısı** ile kendi sunucundaki deftere bağlanır. GitHub'da
+  derlenir ve emülatörde denenir.
+- Masaüstü uygulamasında **⇄ Sunucu bağlantısı**: bu bilgisayardaki defter
+  (varsayılan) ya da kendi sunucun. İki defter ayrı kalır.
+- Birden çok cihaz aynı anda açıkken değişiklikler kayıt kayıt birleştirilir ve
+  açık sayfalar kendiliğinden güncellenir. Aynı kayıt iki yerde değiştiyse
+  uyarı gösterilir; önceden ikinci cihazın her kaydı reddediliyordu.
+- `ENGLISH_DESK_TRUST_PROXY=1`: ters vekil sunucu arkasında hatalı parola
+  denemeleri cihaz başına sayılır.
 - Kelime ailesi: içinde başka bir kelime geçen kelimeler (place → replace →
   replacement, displace, misplace) kartta **Aile ağacı** olarak görünür.
   Uygulama olası bağı sorar, **Aileye ekle** ya da **İlgisiz** ile sen karar
@@ -139,6 +166,11 @@ içinde ayrıca tutulur.
 
 ### Değişti
 
+- Uygulamanın adı **Dilhane**, logosu ev biçiminde bir kitap oldu. Paketler
+  `Dilhane-…`, otomatik yedekler `dilhane-auto-…` adını alır. Veri klasörü,
+  uygulama kimliği, `english-desk` komutu ve `ENGLISH_DESK_…` ayarları aynı
+  kalır; mevcut kurulumun üstüne güncellenir ve eski yedekler geçerlidir.
+- Yedek bütün dilleri içerir; geri yüklerken hangi dillerin değişeceği seçilir.
 - Hikâyeler sayfasında **Tümü** seçiliyken hikâyeler, Kelimelerim'deki gibi
   seviye başlıkları altında (A1, A2, B1…) gruplanır; önceden seviyeler
   karışık sıralanıyordu.

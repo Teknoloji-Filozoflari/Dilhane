@@ -1,18 +1,24 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction } from "./fixture.mjs";
+import {
+  isPhone,
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  settled,
+  storyAction,
+} from "./fixture.mjs";
 
-const story = async (request) =>
-  (await (await request.get("/api/notebook")).json()).data.stories[0];
+const story = async (request) => (await savedNotebook(request)).data.stories[0];
 
 test.beforeEach(async ({ page, request }, info) => {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", {
     data: { data: notebookFixture(), revision },
   });
   if (info.project.name.startsWith("mobile"))
     await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
-  await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
+  await openPage(page, "Hikâyeler");
   await page
     .getByRole("button", { name: "A quiet morning", exact: true })
     .click();
@@ -46,9 +52,15 @@ test("the story actions sit in one menu at the top right of the card", async ({
   expect(button.x).toBeGreaterThan(title.x);
   const list = await page.getByRole("menu").boundingBox();
   expect(list.x).toBeGreaterThanOrEqual(0);
-  expect(Math.abs(list.x + list.width - button.x - button.width)).toBeLessThan(
-    2,
-  );
+  // On a phone the menu rises from the bottom edge instead.
+  if (isPhone(page))
+    expect(list.y + list.height).toBeLessThanOrEqual(
+      page.viewportSize().height,
+    );
+  else
+    expect(
+      Math.abs(list.x + list.width - button.x - button.width),
+    ).toBeLessThan(2);
   // Nothing from the card below covers the open menu.
   for (const item of await page.getByRole("menuitem").all())
     await item.click({ trial: true });
@@ -64,6 +76,15 @@ test("the menu follows the keyboard and closes on an outside click", async ({
   await trigger.focus();
   await page.keyboard.press("Enter");
   const item = (name) => page.getByRole("menuitem", { name, exact: true });
+  if (isPhone(page)) {
+    await settled(page);
+    await page.keyboard.press("Tab");
+    await expect(page.locator('[aria-modal="true"] :focus')).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    return;
+  }
   await expect(item("Kelime/ifade kaydet")).toBeFocused();
   await page.keyboard.press("ArrowUp");
   await expect(item("Sil")).toBeFocused();

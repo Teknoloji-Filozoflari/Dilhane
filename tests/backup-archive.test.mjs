@@ -10,7 +10,12 @@ import {
   writeBackupArchive,
   readBackupArchive,
 } from "../scripts/backup-archive.mjs";
-import { emptyNotebook, makeBackup, planRestore } from "../src/backup-core.ts";
+import { emptyNotebook } from "../src/backup-core.ts";
+import { englishLibrary } from "../src/library.ts";
+import {
+  makeLibraryBackup,
+  planLibraryRestore,
+} from "../src/library-backup.ts";
 async function legacyZip(file, entries) {
   const zip = new yazl.ZipFile();
   const writing = pipeline(zip.outputStream, createWriteStream(file));
@@ -54,38 +59,41 @@ test("ZIP round-trip preserves both repetition schedules and merges without repl
       ["words"],
       ["stories", "words", "grammar", "exams"],
     ]) {
-      const bundle = makeBackup(data, { sections, includeAudio: false });
+      const bundle = makeLibraryBackup(englishLibrary(data), {
+        sections,
+        includeAudio: false,
+      });
       const zip = join(dir, `${sections.length}.zip`);
       await writeBackupArchive(zip, bundle);
       const restored = await readBackupArchive(
         zip,
         join(dir, `stage-${sections.length}`),
       );
-      const replacement = planRestore(
-        emptyNotebook(),
+      const replacement = planLibraryRestore(
+        null,
         restored.bundle,
-        { sections, mode: "replace" },
+        { sections, mode: "replace", languages: ["en"] },
         [],
-      ).data;
+      ).data.desks.en;
       assert.deepEqual(replacement.words, data.words);
       assert.deepEqual(replacement.studyPreferences, data.studyPreferences);
       const current = structuredClone(data);
       current.words[0].memorization.reviews.push("2026-10-04");
-      const merged = planRestore(
-        current,
+      const merged = planLibraryRestore(
+        englishLibrary(current),
         restored.bundle,
-        { sections, mode: "merge" },
+        { sections, mode: "merge", languages: ["en"] },
         [],
       );
-      assert.deepEqual(merged.data.words, current.words);
+      assert.deepEqual(merged.data.desks.en.words, current.words);
     }
     const oldZip = join(dir, "old-words.zip");
     await legacyZip(oldZip, [
       ["words.json", JSON.stringify({ version: 1, words: [word] })],
     ]);
     const old = await readBackupArchive(oldZip, join(dir, "old-stage"));
-    assert.equal(old.bundle.data.words[0].memorization, undefined);
-    assert.deepEqual(old.bundle.data.words[0], word);
+    assert.equal(old.bundle.desks.en.data.words[0].memorization, undefined);
+    assert.deepEqual(old.bundle.desks.en.data.words[0], word);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -109,15 +117,21 @@ test("ZIP backup carries byte-identical audio, stories, notes and sentence timin
     const bytes = Buffer.from("synthetic audio bytes"),
       audio = join(dir, "source.mp3");
     await writeFile(audio, bytes);
-    const bundle = makeBackup(data, {
+    const bundle = makeLibraryBackup(englishLibrary(data), {
         sections: ["stories"],
         includeAudio: true,
       }),
       zip = join(dir, "backup.zip");
     await writeBackupArchive(zip, bundle, new Map([["audio", audio]]));
     const result = await readBackupArchive(zip, join(dir, "stage"));
-    assert.deepEqual(result.bundle.data.stories, bundle.data.stories);
-    assert.deepEqual(result.bundle.data.audioTimings, data.audioTimings);
+    assert.deepEqual(
+      result.bundle.desks.en.data.stories,
+      bundle.desks.en.data.stories,
+    );
+    assert.deepEqual(
+      result.bundle.desks.en.data.audioTimings,
+      data.audioTimings,
+    );
     assert.deepEqual(await readFile(result.audioFiles.get("audio")), bytes);
   } finally {
     await rm(dir, { recursive: true, force: true });

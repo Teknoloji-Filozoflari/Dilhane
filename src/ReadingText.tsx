@@ -4,6 +4,7 @@ import { Platform, Text } from "react-native";
 import { tokenize, Token, Word, StoryNote } from "./model";
 import { createWordFinder, rootPieces } from "./word-forms";
 import { inFocus } from "./note-focus";
+import { useLanguage } from "./notebook/language";
 export function ReadingText({
   text,
   savedWords,
@@ -12,6 +13,7 @@ export function ReadingText({
   onPick,
   fontSize = 22,
   lineHeight = 1.9,
+  underline = false,
 }: {
   text: string;
   savedWords: Word[];
@@ -23,10 +25,13 @@ export function ReadingText({
   // Highlighting needs the desktop app's level service; the experimental mobile
   // reader leaves it out.
   hardWords?: Map<string, string>;
+  // Saved words get a line below them instead of a tinted background.
+  underline?: boolean;
 }) {
+  const { code } = useLanguage();
   const matches = useMemo(
-    () => createWordFinder(savedWords).find(text),
-    [savedWords, text],
+    () => createWordFinder(savedWords, code).find(text),
+    [savedWords, text, code],
   );
   const noteRanges = savedNotes.flatMap((note) => {
     const start = text.indexOf(note.selection);
@@ -77,7 +82,7 @@ export function ReadingText({
                 style={{
                   color: focused ? ink : theme.accent,
                   backgroundColor:
-                    selectedStart === token.start
+                    underline || selectedStart === token.start
                       ? undefined
                       : theme.accentSoft,
                 }}
@@ -106,6 +111,12 @@ export function ReadingText({
             onPress={() => onPick(token)}
             style={{
               ...(ink ? { color: ink } : {}),
+              ...(underline && match
+                ? {
+                    textDecorationLine: "underline",
+                    textDecorationColor: theme.accent,
+                  }
+                : {}),
               ...(focused ? { fontWeight: "700" } : {}),
               backgroundColor:
                 selectedStart === token.start

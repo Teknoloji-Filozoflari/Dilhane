@@ -142,3 +142,54 @@ test("invalid and duplicate drafts fail before changing the notebook", () => {
   );
   assert.deepEqual(original, before);
 });
+
+test("a German noun keeps its article apart from the word", () => {
+  const empty = { version: 1, stories: [], words: [], grammar: [] };
+  const blank = Object.fromEntries(
+    Object.keys(fixture().words[0]).map((field) => [field, ""]),
+  );
+  const save = (data, values, id) =>
+    applyEditor(
+      data,
+      { kind: "words", id, values: { ...blank, ...values } },
+      [],
+      () => "new",
+      "de",
+    );
+  const { data } = save(empty, {
+    word: "der Bahnhof",
+    nounPlural: "die Bahnhöfe",
+  });
+  const [station] = data.words;
+  assert.equal(station.word, "Bahnhof");
+  assert.equal(station.type, "noun");
+  assert.deepEqual(station.noun, { article: "der", plural: "Bahnhöfe" });
+  validateNotebook(data);
+  assert.throws(
+    () => save(data, { word: "der Bahnhof", type: "noun" }),
+    /zaten/,
+  );
+
+  station.forms = ["Bahnhofs"];
+  const texts = Object.fromEntries(
+    Object.entries(station).filter(([, value]) => typeof value === "string"),
+  );
+  const values = { ...texts, nounArticle: "der", nounPlural: "" };
+  assert.deepEqual(save(data, values, "new").data.words[0].forms, ["Bahnhofs"]);
+  const renamed = save(data, { ...values, word: "Hafen" }, "new").data.words[0];
+  assert.equal(renamed.forms, undefined);
+  assert.equal(
+    save(data, { ...values, type: "verb" }, "new").data.words[0].noun,
+    undefined,
+  );
+  const verb = save(data, {
+    word: "gehen",
+    type: "verb",
+    verbPresent: "geht",
+    verbPast: "ging",
+    verbParticiple: "gegangen",
+    verbAuxiliary: "sein",
+  }).data.words.at(-1);
+  assert.equal(verb.verbForms.present, "geht");
+  assert.equal(verb.verbForms.auxiliary, "sein");
+});

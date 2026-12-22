@@ -16,6 +16,8 @@ import { WeeklySummaryCard } from "./WeeklySummaryCard";
 import { VocabularyEstimateCard } from "./VocabularyEstimateCard";
 import { metric } from "./metric";
 import { WeakWordQuiz } from "./WeakWordQuiz";
+import { useLanguage } from "../language";
+import { usePhone } from "../mobile/phone";
 export function ProgressPanel({
   data,
   now,
@@ -31,6 +33,8 @@ export function ProgressPanel({
   onWord: (word: Word) => void;
   onGrammar: (note: Grammar) => void;
 }) {
+  const { levels } = useLanguage();
+  const { phone } = usePhone();
   const report = progressReport(data, now),
     heat = heatmap(report.daily, report.today),
     [weeklyGoal, setWeeklyGoal] = useState(String(report.weeklyGoal)),
@@ -84,9 +88,11 @@ export function ProgressPanel({
       : null;
   return (
     <View style={{ gap: 18 }}>
-      <Text accessibilityRole="header" style={styles.h2}>
-        Öğrenme istatistiklerin
-      </Text>
+      {!phone && (
+        <Text accessibilityRole="header" style={styles.h2}>
+          Öğrenme istatistiklerin
+        </Text>
+      )}
       <Text style={styles.hint}>
         {report.today} · Haftanın sınırı: {report.week} – {report.weekEnd}.
         Bugünden sonraki kayıtlar hesaplamaya katılmaz. Aynı kelime/tür ve
@@ -222,13 +228,17 @@ export function ProgressPanel({
         geçmişi bu sürümden sonraki cevaplarda oluşur; bilinmeyen geçmiş
         tamamlanmaz.
       </Text>
-      <Text style={styles.h2}>Kelime dağarcığı tahmini</Text>
-      <VocabularyEstimateCard
-        data={data}
-        today={report.today}
-        disabled={disabled}
-        persist={persist}
-      />
+      {levels && (
+        <>
+          <Text style={styles.h2}>Kelime dağarcığı tahmini</Text>
+          <VocabularyEstimateCard
+            data={data}
+            today={report.today}
+            disabled={disabled}
+            persist={persist}
+          />
+        </>
+      )}
       <Text style={styles.h2}>Sık unutulan kelimeler</Text>
       <Text style={styles.hint}>
         En az iki kayıtlı “tekrar/hatırlamadım” cevabı olan öğeler. Yanlış

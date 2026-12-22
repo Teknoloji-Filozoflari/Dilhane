@@ -56,8 +56,8 @@ export function SnapshotModal({
             <Text style={styles.muted}>
               Defter değişmeden önce en fazla 10 dakikada bir kopyası alınır.
               Son 50 kopya ve son 30 günün her günü için bir kopya saklanır;
-              daha eskileri silinir. Geri döndüğünde mevcut defter de yeni bir
-              kopya olarak korunur.
+              daha eskileri silinir. Kopyalar bütün dillerini içerir. Geri
+              döndüğünde mevcut defter de yeni bir kopya olarak korunur.
             </Text>
             {c.loading && <ActivityIndicator color={colors.blue} />}
             {!c.loading && !c.snapshots.length && !c.error && (

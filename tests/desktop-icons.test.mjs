@@ -38,3 +38,17 @@ test("the window icon used by the AppImage is packed with the app", async () => 
   assert.ok(build.includes(`"${icon}"`), `${icon} is not staged`);
   await read(`desktop/${icon}`);
 });
+
+test("the renamed desktop app keeps reading the first data folder", async () => {
+  const main = (await read("desktop/main.mjs")).toString();
+  const pinned = main.indexOf(
+    'app.setPath("userData", join(app.getPath("appData"), "English Desk"))',
+  );
+  assert.ok(pinned > 0);
+  assert.ok(pinned < main.indexOf("requestSingleInstanceLock"));
+  const builder = JSON.parse(await read("desktop/electron-builder.json"));
+  assert.equal(builder.productName, "Dilhane");
+  // Updates replace the installed app only while these stay the same.
+  assert.equal(builder.appId, "com.teknolojifilozoflari.englishdesk");
+  assert.equal(builder.deb.packageName, "english-desk");
+});

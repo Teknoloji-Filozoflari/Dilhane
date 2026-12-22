@@ -5,6 +5,7 @@ import { theme } from "./theme";
 import type { Grammar } from "./model";
 import { TENSE_GROUPS, type TenseName } from "./tenses";
 import { MODALITY_TOPICS, type ModalityTopic } from "./modality";
+import { usePhone } from "./notebook/mobile/phone";
 
 type Props = {
   section: "tenses" | "modality";
@@ -35,6 +36,7 @@ export function TenseGuide({
     null,
   );
 
+  const { phone } = usePhone();
   const removed = hidden?.[section] ?? [];
   function topicRow(
     topic: TenseName | ModalityTopic,
@@ -128,26 +130,28 @@ export function TenseGuide({
   }
 
   return (
-    <View style={styles.card}>
-      <View style={styles.heading}>
-        <View style={styles.headingCopy}>
-          <Text style={styles.kicker}>
-            GRAMER REHBERİ ·{" "}
-            {section === "tenses"
-              ? `${12 - removed.length} ZAMAN`
-              : `${16 - removed.length} MODAL KONU`}
-          </Text>
-          <Text style={styles.title}>
-            {section === "tenses" ? "English Tense" : "Modality"}
-          </Text>
-          <Text style={styles.description}>
-            {section === "tenses"
-              ? "Zamanlar için kendi notlarını ekle."
-              : "Modal konuları için kendi notlarını ekle."}
-          </Text>
+    <View style={!phone && styles.card}>
+      {!phone && (
+        <View style={styles.heading}>
+          <View style={styles.headingCopy}>
+            <Text style={styles.kicker}>
+              GRAMER REHBERİ ·{" "}
+              {section === "tenses"
+                ? `${12 - removed.length} ZAMAN`
+                : `${16 - removed.length} MODAL KONU`}
+            </Text>
+            <Text style={styles.title}>
+              {section === "tenses" ? "English Tense" : "Modality"}
+            </Text>
+            <Text style={styles.description}>
+              {section === "tenses"
+                ? "Zamanlar için kendi notlarını ekle."
+                : "Modal konuları için kendi notlarını ekle."}
+            </Text>
+          </View>
         </View>
-      </View>
-      <View style={styles.body}>
+      )}
+      <View style={[styles.body, phone && { padding: 0 }]}>
         {section === "tenses" &&
           TENSE_GROUPS.map((group, groupIndex) => (
             <View key={group.title} style={styles.group}>

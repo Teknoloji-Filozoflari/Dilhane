@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import type { LanguageCode } from "./languages";
 
 export type TranslationStatus = {
   supported: boolean;
@@ -9,10 +10,14 @@ export type TranslationStatus = {
   error: string;
 };
 
-async function call(method: "GET" | "POST", path: string) {
+async function call(
+  method: "GET" | "POST",
+  path: string,
+  language: LanguageCode,
+) {
   let response: Response;
   try {
-    response = await fetch(`/api/translation/${path}`, {
+    response = await fetch(`/api/translation/${path}?language=${language}`, {
       method,
       cache: "no-store",
     });
@@ -28,5 +33,7 @@ async function call(method: "GET" | "POST", path: string) {
 }
 
 export const translationSetupAvailable = Platform.OS === "web";
-export const translationStatus = () => call("GET", "status");
-export const startTranslationInstall = () => call("POST", "install");
+export const translationStatus = (language: LanguageCode) =>
+  call("GET", "status", language);
+export const startTranslationInstall = (language: LanguageCode) =>
+  call("POST", "install", language);

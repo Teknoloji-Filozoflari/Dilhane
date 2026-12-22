@@ -94,7 +94,7 @@ function loginPage(message = "") {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>English Desk · Giriş</title>
+<title>Dilhane · Giriş</title>
 <style>
   :root { color-scheme: light dark; --ink:#252B35; --muted:#686D74; --line:#E2DED6; --bg:#F5F2EC; --surface:#FFFEFA; --accent:#A84427; --danger:#A52A36; }
   @media (prefers-color-scheme: dark) { :root { --ink:#E7E3DB; --muted:#A4A8AE; --line:#3A3F47; --bg:#16191E; --surface:#21252C; --accent:#D2704C; --danger:#F08A93; } }
@@ -112,7 +112,7 @@ function loginPage(message = "") {
 </head>
 <body>
 <main>
-  <h1>English Desk</h1>
+  <h1>Dilhane</h1>
   <p>Bu defter parolayla korunuyor.</p>
   <form method="post" action="/api/access/login">
     <label for="token">Erişim parolası</label>
@@ -143,6 +143,7 @@ export function createAccessGate({
   port = 80,
   secure = false,
   allowRequest = () => true,
+  trustProxy = false,
   now = Date.now,
   windowMs = 10 * 60_000,
   clientLimit = 8,
@@ -154,6 +155,18 @@ export function createAccessGate({
   const failures = new Map(); // client address -> failure times
   let allFailures = [];
 
+  // Behind a reverse proxy every request comes from the proxy, so one person's
+  // wrong guesses would lock everybody out. The proxy adds the address it saw
+  // at the end; anything before that was written by the client.
+  function clientAddress(req) {
+    const forwarded = trustProxy
+      ? String(req.headers["x-forwarded-for"] ?? "")
+          .split(",")
+          .at(-1)
+          .trim()
+      : "";
+    return (forwarded || req.socket?.remoteAddress) ?? "unknown";
+  }
   const recent = (times) => times.filter((time) => now() - time < windowMs);
   function waitSeconds(client) {
     const mine = recent(failures.get(client) ?? []);
@@ -211,7 +224,7 @@ export function createAccessGate({
   function check(req) {
     const header = String(req.headers.authorization ?? "");
     if (/^Bearer /i.test(header)) {
-      const client = req.socket?.remoteAddress ?? "unknown";
+      const client = clientAddress(req);
       const wait = waitSeconds(client);
       if (wait) return wait;
       if (timingSafeEqual(digest(header.slice(7).trim()), tokenDigest))
@@ -235,7 +248,7 @@ export function createAccessGate({
       form
         ? page(res, status, message, headers)
         : json(res, status, { error: message }, headers);
-    const client = req.socket?.remoteAddress ?? "unknown";
+    const client = clientAddress(req);
     const wait = waitSeconds(client);
     if (wait) {
       reply(429, "Çok fazla hatalı deneme. Biraz bekleyip tekrar dene.", {

@@ -3,8 +3,13 @@
 // enforces. Manual export and automatic backups share this one implementation.
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
-import { emptyNotebook, makeBackup } from "../src/backup-core.ts";
-import { MAX_ARCHIVE_BYTES, MAX_JSON_BYTES } from "./backup-archive.mjs";
+import { emptyDesk, englishLibrary } from "../src/library.ts";
+import { makeLibraryBackup } from "../src/library-backup.ts";
+import {
+  backupAudioIds,
+  MAX_ARCHIVE_BYTES,
+  MAX_JSON_BYTES,
+} from "./backup-archive.mjs";
 
 export const MISSING_AUDIO = "Bir hikâyenin ses dosyası bulunamadı.";
 
@@ -14,16 +19,14 @@ export async function collectBackup({
   sections,
   includeAudio,
 }) {
-  const bundle = makeBackup(data ?? emptyNotebook(), {
+  const bundle = makeLibraryBackup(data ?? englishLibrary(emptyDesk()), {
     sections,
     includeAudio,
   });
   const files = new Map();
   let total = 0;
   if (bundle.includeAudio)
-    for (const id of new Set(
-      bundle.data.stories.map((story) => story.audioId).filter(Boolean),
-    )) {
+    for (const id of backupAudioIds(bundle)) {
       const file = join(directory, "story-audio", id + ".mp3");
       let info;
       try {

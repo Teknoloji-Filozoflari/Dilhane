@@ -1,12 +1,17 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import {
+  notebookFixture,
+  openPage,
+  savedNotebook,
+  wordSection,
+} from "./fixture.mjs";
 import { calendarDay } from "../../src/memorization.ts";
 
 async function read(request) {
-  return (await (await request.get("/api/notebook")).json()).data.words[0];
+  return (await savedNotebook(request)).data.words[0];
 }
 test.beforeEach(async ({ page, request }) => {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const data = notebookFixture();
   data.words = [
     {
@@ -26,8 +31,8 @@ test.beforeEach(async ({ page, request }) => {
     (await request.put("/api/notebook", { data: { data, revision } })).ok(),
   ).toBeTruthy();
   await page.goto("/");
-  await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-  await page.getByRole("tab", { name: "Tekrar et", exact: true }).click();
+  await openPage(page, "Kelimeler");
+  await wordSection(page, "Tekrar et").click();
   await page
     .getByRole("button", { name: "Anlamı göster", exact: true })
     .click();
@@ -60,8 +65,8 @@ for (const [label, delay, interval, repetitions] of [
     expect(saved.review.due).toBeLessThanOrEqual(Date.now() + delay);
     expect(saved.memorization).toEqual(plan);
     await page.reload();
-    await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
-    await page.getByRole("tab", { name: "Tekrar et", exact: true }).click();
+    await openPage(page, "Kelimeler");
+    await wordSection(page, "Tekrar et").click();
     await expect(
       page.getByText(/Şimdilik tekrar edilecek kelime yok/),
     ).toBeVisible();

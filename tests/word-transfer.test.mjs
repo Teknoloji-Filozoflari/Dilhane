@@ -23,6 +23,7 @@ import {
 } from "../src/backup-core.ts";
 import { validateNotebook } from "../src/model.ts";
 import { progressReport } from "../src/progress.ts";
+import { englishBundle } from "./helpers/english-bundle.mjs";
 import { createStore } from "../scripts/notebook-store.mjs";
 import {
   writeBackupArchive,
@@ -477,7 +478,10 @@ test("imported data persists across store reopen and full JSON/ZIP backups remai
     validateNotebook(data);
     const path = join(dir, "store");
     await createStore(path).save(data, null);
-    assert.deepEqual((await createStore(path).read()).data.words, data.words);
+    assert.deepEqual(
+      (await createStore(path).read()).data.desks.en.words,
+      data.words,
+    );
     const bundle = parseBackup(
       JSON.parse(
         JSON.stringify(
@@ -500,7 +504,7 @@ test("imported data persists across store reopen and full JSON/ZIP backups remai
     assert.deepEqual(
       planRestore(
         emptyNotebook(),
-        loaded.bundle,
+        englishBundle(loaded.bundle),
         { sections: BACKUP_SECTIONS, mode: "replace" },
         [],
       ).data.words,
@@ -509,4 +513,19 @@ test("imported data persists across store reopen and full JSON/ZIP backups remai
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test("German words lose their article on the way in and get it back on the way out", () => {
+  const table = parse("Word,Meaning\nder Bahnhof,istasyon\ngehen,gitmek\n");
+  const data = applyWordImport(
+    notebook(),
+    plan(notebook(), table, { language: "de" }),
+    uid,
+  );
+  assert.equal(data.words[0].word, "Bahnhof");
+  assert.equal(data.words[0].type, "noun");
+  assert.deepEqual(data.words[0].noun, { article: "der", plural: "" });
+  assert.equal(data.words[1].noun, undefined);
+  validateNotebook(data);
+  assert.match(exportWordTable(data, "csv").text, /der Bahnhof/);
 });

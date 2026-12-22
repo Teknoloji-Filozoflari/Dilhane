@@ -5,6 +5,7 @@ import { theme } from "../../theme";
 import { buildWeakQuiz, type QuizQuestion } from "../../weak-quiz";
 import { styles } from "../styles";
 import { Button } from "./ui";
+import { withArticle } from "../../german";
 
 export function WeakWordQuiz({ weak, all }: { weak: Word[]; all: Word[] }) {
   const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
@@ -56,7 +57,7 @@ export function WeakWordQuiz({ weak, all }: { weak: Word[]; all: Word[] }) {
         Soru {index + 1}/{questions.length} · Doğru: {score}
       </Text>
       <Text accessibilityLabel="Mini sınav sorusu" style={styles.h2}>
-        {question.word.word}
+        {withArticle(question.word)}
       </Text>
       {question.options.map((option) => {
         const chosen = picked === option,

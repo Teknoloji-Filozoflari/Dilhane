@@ -21,6 +21,7 @@ import {
   evaluateAnswer,
   practiceSnapshot,
 } from "../src/word-practice.ts";
+import { englishBundle } from "./helpers/english-bundle.mjs";
 import { createStore } from "../scripts/notebook-store.mjs";
 import {
   writeBackupArchive,
@@ -393,7 +394,10 @@ test("new context fields survive file-store restart and ZIP export/import", asyn
     );
     const path = join(dir, "notebook.json");
     await createStore(path).save(d, null);
-    assert.deepEqual((await createStore(path).read()).data.words, d.words);
+    assert.deepEqual(
+      (await createStore(path).read()).data.desks.en.words,
+      d.words,
+    );
     const bundle = makeBackup(d, {
       sections: ["stories", "words"],
       includeAudio: false,
@@ -404,7 +408,7 @@ test("new context fields survive file-store restart and ZIP export/import", asyn
     assert.deepEqual(
       planRestore(
         emptyNotebook(),
-        loaded.bundle,
+        englishBundle(loaded.bundle),
         { sections: ["stories", "words"], mode: "replace" },
         [],
       ).data.words,

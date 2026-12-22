@@ -86,8 +86,8 @@ test("restoring a copy keeps the current notebook as a new copy", async (t) => {
     status: 409,
   });
   const restored = await store.restoreSnapshot(copy.id, revision);
-  assert.equal(restored.data.words[0].word, "first");
-  assert.equal((await store.read()).data.words[0].word, "first");
+  assert.equal(restored.data.desks.en.words[0].word, "first");
+  assert.equal((await store.read()).data.desks.en.words[0].word, "first");
   assert.equal((await store.listSnapshots()).length, 2);
   await assert.rejects(store.restoreSnapshot("../notebook", null), {
     status: 404,
@@ -108,8 +108,8 @@ test("a corrupt database can be recovered from a copy and is preserved", async (
   await assert.rejects(store.read());
   const [copy] = await store.listSnapshots();
   const restored = await store.restoreSnapshot(copy.id, null);
-  assert.equal(restored.data.words[0].word, "kept");
-  assert.equal((await store.read()).data.words[0].word, "kept");
+  assert.equal(restored.data.desks.en.words[0].word, "kept");
+  assert.equal((await store.read()).data.desks.en.words[0].word, "kept");
   const files = await readdir(join(path, "backups"));
   assert.ok(files.some((f) => /^corrupt-.*\.sqlite$/.test(f)));
   store.close();
@@ -128,7 +128,7 @@ test("a corrupt notebook.json from an earlier version is preserved on recovery",
   await assert.rejects(store.read());
   const [copy] = await store.listSnapshots();
   await store.restoreSnapshot(copy.id, null);
-  assert.equal((await store.read()).data.words[0].word, "old");
+  assert.equal((await store.read()).data.desks.en.words[0].word, "old");
   const files = await readdir(join(path, "backups"));
   assert.ok(files.some((f) => /^corrupt-.*\.json$/.test(f)));
   store.close();

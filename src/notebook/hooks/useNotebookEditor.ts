@@ -1,5 +1,6 @@
 import { useState, type RefObject } from "react";
 import { Platform } from "react-native";
+import type { Language } from "../../languages";
 import {
   wordLevel,
   type Grammar,
@@ -10,6 +11,7 @@ import {
   type WordSense,
 } from "../../model";
 import { formatFocus } from "../../note-focus";
+import { mergeLookup, type WordLookup } from "../../word-enrichment";
 import { applyEditor } from "../services/editor";
 import {
   errorMessage,
@@ -21,10 +23,13 @@ import {
 export function useNotebookEditor(
   dataRef: RefObject<Notebook>,
   persist: Persist,
+  language: Language,
   enrichCards: (ids: string[]) => Promise<void>,
   setNotice: (message: string) => void,
   setFormError: (message: string) => void,
 ) {
+  // The dictionary runs on the computer or server behind the web app.
+  const automatic = Platform.OS === "web" && language.dictionary;
   const [editor, setEditor] = useState<Editor | null>(null);
   const [extraSenses, setExtraSenses] = useState<WordSense[]>([]);
   function buildEditor(
@@ -65,6 +70,7 @@ export function useNotebookEditor(
       : {};
     const forms =
       kind === "words" ? (row as Word | undefined)?.verbForms : undefined;
+    const noun = kind === "words" ? (row as Word | undefined)?.noun : undefined;
     return {
       kind,
       id: row?.id,
@@ -80,8 +86,11 @@ export function useNotebookEditor(
               verbPast: forms.past,
               verbParticiple: forms.participle,
               verbRegularity: forms.regularity,
+              verbPresent: forms.present ?? "",
+              verbAuxiliary: forms.auxiliary ?? "",
             }
           : {}),
+        ...(noun ? { nounArticle: noun.article, nounPlural: noun.plural } : {}),
         ...((kind === "storyNotes" || kind === "words") && row
           ? { tags: ((row as StoryNote | Word).tags ?? []).join(", ") }
           : {}),
@@ -110,8 +119,12 @@ export function useNotebookEditor(
     setEditor(buildEditor(kind, row, preset, importNotes));
   }
   // Save a new word card straight from a story, without opening the form.
-  // On the desktop app the dictionary then fills in its meaning.
-  async function quickSaveWord(preset: Record<string, string>) {
+  // On the desktop app the dictionary then fills in its meaning, unless it was
+  // looked up before (`found`).
+  async function quickSaveWord(
+    preset: Record<string, string>,
+    found: WordLookup | null = null,
+  ) {
     let result: ReturnType<typeof applyEditor>;
     try {
       result = applyEditor(
@@ -119,26 +132,50 @@ export function useNotebookEditor(
         buildEditor("words", undefined, preset),
         [],
         id,
+        language.code,
       );
     } catch (error) {
       setNotice(errorMessage(error));
       return false;
     }
-    const ok = await persist(() => result.data);
+    const { data, recordId } = result;
+    const ok = await persist(() =>
+      found
+        ? {
+            ...data,
+            words: data.words.map((word) =>
+              word.id === recordId
+                ? mergeLookup(
+                    word,
+                    found,
+                    language.code,
+                    data.words.filter((other) => other.id !== recordId),
+                  )
+                : word,
+            ),
+          }
+        : data,
+    );
     if (!ok) return false;
     setNotice(
-      Platform.OS === "web"
+      automatic && !found
         ? `“${preset.word}” kartlarına eklendi. Anlamı sözlükten dolduruluyor.`
         : `“${preset.word}” kartlarına eklendi.`,
     );
-    if (Platform.OS === "web") void enrichCards([result.recordId]);
+    if (automatic && !found) void enrichCards([recordId]);
     return true;
   }
   async function submitEditor() {
     if (!editor) return;
     let result: ReturnType<typeof applyEditor>;
     try {
-      result = applyEditor(dataRef.current, editor, extraSenses, id);
+      result = applyEditor(
+        dataRef.current,
+        editor,
+        extraSenses,
+        id,
+        language.code,
+      );
     } catch (error) {
       setFormError(errorMessage(error));
       return;
@@ -147,7 +184,7 @@ export function useNotebookEditor(
     if (ok) {
       setEditor(null);
       setNotice("Kaydedildi.");
-      if (editor.kind === "words" && Platform.OS === "web")
+      if (editor.kind === "words" && automatic)
         void enrichCards([result.recordId]);
     }
   }

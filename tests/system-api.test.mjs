@@ -43,11 +43,11 @@ test("the support report downloads as a file, refuses foreign origins and lists 
     assert.equal(response.status, 200);
     assert.match(
       response.headers.get("content-disposition"),
-      /^attachment; filename="english-desk-diagnostics-\d{4}-\d{2}-\d{2}\.json"$/,
+      /^attachment; filename="dilhane-diagnostics-\d{4}-\d{2}-\d{2}\.json"$/,
     );
     const text = await response.text();
     const report = JSON.parse(text);
-    assert.equal(report.report, "English Desk diagnostics");
+    assert.equal(report.report, "Dilhane diagnostics");
     assert.equal(report.server.loopbackOnly, true);
     assert.equal(report.notebook.readable, true);
     assert.ok(

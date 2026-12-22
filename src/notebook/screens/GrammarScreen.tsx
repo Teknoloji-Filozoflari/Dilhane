@@ -5,6 +5,9 @@ import type { ModalityTopic } from "../../modality";
 import type { Grammar, Notebook } from "../../model";
 import { theme } from "../../theme";
 import { StudyHeader } from "../../StudyHeader";
+import { Heading, ListRow, PageTitle, SearchField } from "../mobile/parts";
+import { AddButton, usePhone, type SubPage } from "../mobile/phone";
+import { SheetRow } from "../mobile/Sheet";
 import { TenseGuide } from "../../TenseGuide";
 import type { TenseName } from "../../tenses";
 import { GRAMMAR_LESSONS } from "../../grammar-lessons";
@@ -15,6 +18,7 @@ import { type Editor } from "../types";
 import type { GrammarSection, Persist } from "../types";
 import { useState } from "react";
 import { GrammarPracticeScreen } from "./GrammarPracticeScreen";
+import { useLanguage } from "../language";
 type Props = {
   data: Notebook;
   persist: Persist;
@@ -42,6 +46,9 @@ type Props = {
     row?: Grammar,
     preset?: Record<string, string>,
   ) => void;
+  // The page behind this one on a phone.
+  sub: SubPage;
+  setSub: (page: SubPage) => void;
   deleteItem: (kind: Editor["kind"], id: string) => void;
 };
 export function GrammarScreen({
@@ -62,8 +69,13 @@ export function GrammarScreen({
   addModalityNote,
   openEditor,
   deleteItem,
+  sub,
+  setSub,
 }: Props) {
-  const [practice, setPractice] = useState(false);
+  const { phone } = usePhone();
+  const [query, setQuery] = useState("");
+  const language = useLanguage();
+  const practice = sub === "practice";
   const notes = data.grammar.filter(
     (g) => !g.tense && !g.modality && (g.topicId ?? "") === topicId,
   );
@@ -79,30 +91,34 @@ export function GrammarScreen({
       selected: grammarSection === "notes" && !topicId,
       action: () => onSelectTopic(""),
     },
-    {
-      id: "tenses",
-      title: "English Tense",
-      description: "12 zaman · kişisel konu notları",
-      count: `${data.grammar.filter((g) => g.tense).length} not`,
-      selected: grammarSection === "tenses",
-      action: goToTenses,
-    },
-    {
-      id: "modality",
-      title: "Modality",
-      description: "16 modal konu · kişisel örnekler",
-      count: `${data.grammar.filter((g) => g.modality).length} not`,
-      selected: grammarSection === "modality",
-      action: goToModality,
-    },
-    {
-      id: "lessons",
-      title: "Konu anlatımları",
-      description: `${GRAMMAR_LESSONS.length} hazır konu · salt okunur özetler`,
-      count: `${GRAMMAR_LESSONS.length} anlatım`,
-      selected: grammarSection === "lessons",
-      action: goToLessons,
-    },
+    ...(language.grammarGuide
+      ? [
+          {
+            id: "tenses",
+            title: phone ? "Zamanlar" : "English Tense",
+            description: "12 zaman · kişisel konu notları",
+            count: `${data.grammar.filter((g) => g.tense).length} not`,
+            selected: grammarSection === "tenses",
+            action: goToTenses,
+          },
+          {
+            id: "modality",
+            title: phone ? "Modal fiiller" : "Modality",
+            description: "16 modal konu · kişisel örnekler",
+            count: `${data.grammar.filter((g) => g.modality).length} not`,
+            selected: grammarSection === "modality",
+            action: goToModality,
+          },
+          {
+            id: "lessons",
+            title: "Konu anlatımları",
+            description: `${GRAMMAR_LESSONS.length} hazır konu · salt okunur özetler`,
+            count: `${GRAMMAR_LESSONS.length} anlatım`,
+            selected: grammarSection === "lessons",
+            action: goToLessons,
+          },
+        ]
+      : []),
     ...(data.grammarTopics ?? []).map((t) => ({
       id: t.id,
       title: t.title,
@@ -112,6 +128,218 @@ export function GrammarScreen({
       action: () => onSelectTopic(t.id),
     })),
   ];
+  const topicManager = (
+    trigger?: React.ComponentProps<typeof TopicManager>["trigger"],
+  ) => (
+    <TopicManager
+      topics={data.grammarTopics ?? []}
+      selected={topicId}
+      // A phone keeps the list open; a heading is opened from there.
+      onSelect={phone ? () => {} : onSelectTopic}
+      onSave={onSaveTopics}
+      disabled={disabled}
+      reserved={
+        language.grammarGuide
+          ? ["Genel konular", "Tense", "English Tense", "Modality"]
+          : ["Genel konular"]
+      }
+      showSelector={false}
+      trigger={trigger}
+    />
+  );
+  const noteList = (
+    <>
+      {notes.map((g) => (
+        <View key={g.id} style={s.note}>
+          <Text style={styles.h2}>{g.title}</Text>
+          <Text selectable style={styles.grammarText}>
+            {g.body}
+          </Text>
+          <View style={styles.actions}>
+            <Button
+              secondary
+              disabled={disabled}
+              onPress={() => openEditor("grammar", g)}
+            >
+              Düzenle
+            </Button>
+            <Button
+              danger
+              disabled={disabled}
+              onPress={() => deleteItem("grammar", g.id)}
+            >
+              Sil
+            </Button>
+          </View>
+        </View>
+      ))}
+      {!notes.length && (
+        <Blank
+          title="Bu başlık için ilk notunu ekle"
+          description="Konu ekle düğmesiyle yazdığın notlar burada birikir."
+        />
+      )}
+    </>
+  );
+  const content = (
+    <>
+      {grammarSection === "notes" && (
+        <View style={s.guide}>
+          <View style={s.header}>
+            <Text style={s.kicker}>GRAMER DEFTERİ · {notes.length} NOT</Text>
+            <Text accessibilityRole="header" style={s.title}>
+              {topic?.title ?? "Genel konular"}
+            </Text>
+            <Text style={s.description}>
+              Bu başlığa ait notlarını ekle ve düzenle.
+            </Text>
+          </View>
+          <View style={s.body}>
+            <View style={styles.headingRow}>
+              <Text style={styles.h2}>Konu notları</Text>
+              <Button
+                disabled={disabled}
+                onPress={() => openEditor("grammar", undefined, { topicId })}
+              >
+                + Konu ekle
+              </Button>
+            </View>
+            {noteList}
+          </View>
+        </View>
+      )}
+      {grammarSection === "lessons" && (
+        <GrammarLessons
+          disabled={disabled}
+          onAddNote={(note) =>
+            openEditor("grammar", undefined, {
+              title: note.title,
+              body: note.body,
+            })
+          }
+        />
+      )}
+      {(grammarSection === "tenses" || grammarSection === "modality") && (
+        <TenseGuide
+          section={grammarSection}
+          disabled={disabled}
+          hidden={data.hiddenGrammarTopics}
+          onDeleteTopic={(topic) => deleteGuideTopic(grammarSection, topic)}
+          onRestoreTopic={(topic) => {
+            void restoreGuideTopic(grammarSection, topic);
+          }}
+          notes={data.grammar}
+          onAdd={addTenseNote}
+          onAddModality={addModalityNote}
+          onEdit={(note) => openEditor("grammar", note)}
+          onDelete={(note) => deleteItem("grammar", note.id)}
+        />
+      )}
+    </>
+  );
+  if (phone && sub === "practice")
+    return (
+      <>
+        <PageTitle>Gramer tekrarı</PageTitle>
+        <GrammarPracticeScreen
+          data={data}
+          persist={persist}
+          disabled={disabled}
+        />
+      </>
+    );
+  if (phone && sub === "topic")
+    return (
+      <>
+        <PageTitle>
+          {sections.find((section) => section.selected)?.title ?? "Gramer"}
+        </PageTitle>
+        {grammarSection === "notes" ? (
+          <View style={{ gap: 14 }}>
+            <AddButton
+              label="Konu ekle"
+              options={[
+                {
+                  label: "Konu ekle",
+                  disabled,
+                  onPress: () => openEditor("grammar", undefined, { topicId }),
+                },
+              ]}
+            />
+            {noteList}
+          </View>
+        ) : (
+          content
+        )}
+      </>
+    );
+  if (phone) {
+    const needle = query.trim().toLocaleLowerCase("tr");
+    const found = needle
+      ? data.grammar.filter((note) =>
+          `${note.title} ${note.body}`.toLocaleLowerCase("tr").includes(needle),
+        )
+      : [];
+    const row = (section: (typeof sections)[number]) => (
+      <ListRow
+        key={section.id}
+        title={section.title}
+        accessibilityLabel={`Gramer başlığı: ${section.title}, ${section.count}`}
+        detail={section.count}
+        onPress={section.action}
+      />
+    );
+    const own = new Set((data.grammarTopics ?? []).map((t) => t.id));
+    return (
+      <>
+        <PageTitle>Gramer</PageTitle>
+        <SearchField
+          label="Gramer notlarında ara"
+          placeholder="Not başlığı veya içerik ara…"
+          value={query}
+          onChange={setQuery}
+        />
+        {needle ? (
+          <>
+            <Text accessibilityLiveRegion="polite" style={styles.meta}>
+              {found.length} not
+            </Text>
+            {found.map((note) => (
+              <ListRow
+                key={note.id}
+                title={note.title}
+                detail={note.body}
+                onPress={() => {
+                  if (note.tense) goToTenses();
+                  else if (note.modality) goToModality();
+                  else onSelectTopic(note.topicId ?? "");
+                }}
+              />
+            ))}
+          </>
+        ) : (
+          <>
+            <Button secondary onPress={() => setSub("practice")}>
+              Gramer tekrarı çalış
+            </Button>
+            <Heading>Konular</Heading>
+            {sections.filter((section) => !own.has(section.id)).map(row)}
+            <Heading>Kendi başlıkların</Heading>
+            {sections.filter((section) => own.has(section.id)).map(row)}
+            {topicManager((open, locked) => (
+              <SheetRow
+                icon="plus"
+                tone="accent"
+                label={own.size ? "Başlık ekle veya düzenle" : "Başlık ekle"}
+                disabled={locked}
+                onPress={open}
+              />
+            ))}
+          </>
+        )}
+      </>
+    );
+  }
   return (
     <>
       <StudyHeader
@@ -123,7 +351,7 @@ export function GrammarScreen({
         wide={desktop}
       />
       <View style={styles.headingRow}>
-        <Button secondary onPress={() => setPractice(!practice)}>
+        <Button secondary onPress={() => setSub(practice ? null : "practice")}>
           {practice ? "Gramer notlarına dön" : "Gramer tekrarı çalış"}
         </Button>
       </View>
@@ -140,18 +368,12 @@ export function GrammarScreen({
             Gramer başlıkları
           </Text>
           <Text style={styles.muted}>
-            Tense, Modality ve kendi başlıkların.
+            {language.grammarGuide
+              ? "Tense, Modality ve kendi başlıkların."
+              : "Genel notların ve kendi başlıkların."}
           </Text>
         </View>
-        <TopicManager
-          topics={data.grammarTopics ?? []}
-          selected={topicId}
-          onSelect={onSelectTopic}
-          onSave={onSaveTopics}
-          disabled={disabled}
-          reserved={["Genel konular", "Tense", "English Tense", "Modality"]}
-          showSelector={false}
-        />
+        {topicManager()}
       </View>
       <View style={[s.grid, practice && { display: "none" }]}>
         {sections.map((section, index) => (
@@ -181,88 +403,7 @@ export function GrammarScreen({
           </Pressable>
         ))}
       </View>
-      {!practice && grammarSection === "notes" && (
-        <View style={s.guide}>
-          <View style={s.header}>
-            <Text style={s.kicker}>GRAMER DEFTERİ · {notes.length} NOT</Text>
-            <Text accessibilityRole="header" style={s.title}>
-              {topic?.title ?? "Genel konular"}
-            </Text>
-            <Text style={s.description}>
-              Bu başlığa ait notlarını ekle ve düzenle.
-            </Text>
-          </View>
-          <View style={s.body}>
-            <View style={styles.headingRow}>
-              <Text style={styles.h2}>Konu notları</Text>
-              <Button
-                disabled={disabled}
-                onPress={() => openEditor("grammar", undefined, { topicId })}
-              >
-                + Konu ekle
-              </Button>
-            </View>
-            {notes.map((g) => (
-              <View key={g.id} style={s.note}>
-                <Text style={styles.h2}>{g.title}</Text>
-                <Text selectable style={styles.grammarText}>
-                  {g.body}
-                </Text>
-                <View style={styles.actions}>
-                  <Button
-                    secondary
-                    disabled={disabled}
-                    onPress={() => openEditor("grammar", g)}
-                  >
-                    Düzenle
-                  </Button>
-                  <Button
-                    danger
-                    disabled={disabled}
-                    onPress={() => deleteItem("grammar", g.id)}
-                  >
-                    Sil
-                  </Button>
-                </View>
-              </View>
-            ))}
-            {!notes.length && (
-              <Blank
-                title="Bu başlık için ilk notunu ekle"
-                description="Konu ekle düğmesiyle yazdığın notlar burada birikir."
-              />
-            )}
-          </View>
-        </View>
-      )}
-      {!practice && grammarSection === "lessons" && (
-        <GrammarLessons
-          disabled={disabled}
-          onAddNote={(note) =>
-            openEditor("grammar", undefined, {
-              title: note.title,
-              body: note.body,
-            })
-          }
-        />
-      )}
-      {!practice &&
-        (grammarSection === "tenses" || grammarSection === "modality") && (
-          <TenseGuide
-            section={grammarSection}
-            disabled={disabled}
-            hidden={data.hiddenGrammarTopics}
-            onDeleteTopic={(topic) => deleteGuideTopic(grammarSection, topic)}
-            onRestoreTopic={(topic) => {
-              void restoreGuideTopic(grammarSection, topic);
-            }}
-            notes={data.grammar}
-            onAdd={addTenseNote}
-            onAddModality={addModalityNote}
-            onEdit={(note) => openEditor("grammar", note)}
-            onDelete={(note) => deleteItem("grammar", note.id)}
-          />
-        )}
+      {!practice && content}
     </>
   );
 }

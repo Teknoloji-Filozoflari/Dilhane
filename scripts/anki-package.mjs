@@ -343,7 +343,7 @@ export async function wordsToApkg(words, { now = Date.now() } = {}) {
   const seconds = Math.floor(now / 1000);
   const model = {
     id: MODEL_ID,
-    name: "English Desk",
+    name: "Dilhane",
     type: 0,
     mod: seconds,
     usn: -1,
@@ -461,7 +461,7 @@ export async function wordsToApkg(words, { now = Date.now() } = {}) {
         JSON.stringify({ [MODEL_ID]: model }),
         JSON.stringify({
           1: deck(1, "Default"),
-          [DECK_ID]: deck(DECK_ID, "English Desk"),
+          [DECK_ID]: deck(DECK_ID, "Dilhane"),
         }),
         JSON.stringify(dconf),
       );
