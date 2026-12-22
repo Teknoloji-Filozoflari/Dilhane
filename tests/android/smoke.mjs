@@ -96,18 +96,23 @@ async function tap(label, options) {
   shell("input", "tap", String(node.x), String(node.y));
   await sleep(700);
 }
-// The box with this label, or the first one below its caption.
+// The box with this label, or the nearest one below its caption: the page
+// behind an open dialog is in the tree too.
 async function type(label, text) {
   const caption = await find(label, { scroll: true });
   const inputs = screen().filter((node) => node.input && node.visible);
   const box =
     inputs.find((node) => matches(node, label)) ??
-    inputs.find((node) => node.top >= caption.top);
+    inputs
+      .filter((node) => node.top >= caption.top)
+      .sort((a, b) => a.top - b.top)[0];
   assert.ok(box, `Yazı kutusu yok: ${label}`);
   shell("input", "tap", String(box.x), String(box.y));
   await sleep(700);
   shell("input", "text", text);
   await sleep(500);
+  // Android shows a password as dots.
+  if (text !== PASSWORD) await find(text);
 }
 const start = () =>
   shell("monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1");
