@@ -6,6 +6,11 @@ menüdeki **İfade seç** ve **Cümleyi seç** önceki hikâye notu akışların
 Açık olan seçim modu metnin üstünde anlatılır ve oradan da kapatılabilir.
 
 Mevcut kelime, büyük/küçük harf ve boşluk farkları normalize edilerek bulunur.
+Metindeki işaretler bu hikâyenin kartlarından gelir (`src/word-forms.ts`):
+her karttan yazım kurallarıyla çekimli hâller üretilir, kök renkli ve ek normal
+gösterilir. İşaretli bir yere dokunmak o kartı açar; işaretsiz çekimli bir
+kelimede başka hikâyedeki kök kartı bulunur. İfade seçerek kaydetme yalnız
+birebir eşleşmeye bakar, böylece "building" ayrı kart olabilir.
 Birden fazla türde aynı kelime varsa önce mevcut hikâyeyle ilişkili kart,
 ardından ilk eşleşen kart açılır. Kart editöründe tür ve anlam değiştirilebilir.
 Kaydetmeden kaynak ilişkisi eklenmez. Aynı kart başka hikâyeden kaydedildiğinde

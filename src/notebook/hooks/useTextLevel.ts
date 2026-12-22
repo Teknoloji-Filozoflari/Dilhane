@@ -6,6 +6,7 @@ import {
   textLevelAvailable,
   type TextLevel,
 } from "../../text-level-client";
+import { createWordFinder } from "../../word-forms";
 
 const STORAGE_KEY = "english-desk-reader-level";
 function storedLevel() {
@@ -32,19 +33,15 @@ export function useTextLevel(text: string, words: Word[]) {
     });
     return () => controller.abort();
   }, [text]);
-  const known = useMemo(
-    () =>
-      new Set(words.map((word) => word.word.trim().toLocaleLowerCase("en"))),
-    [words],
-  );
+  const finder = useMemo(() => createWordFinder(words), [words]);
   const hardWords = useMemo(() => {
     const map = new Map<string, string>();
     if (!result) return map;
     for (const [word, level] of Object.entries(result.words))
-      if (aboveLevel(level, readerLevel) && !known.has(word))
+      if (aboveLevel(level, readerLevel) && !finder.card(word))
         map.set(word, level);
     return map;
-  }, [result, readerLevel, known]);
+  }, [result, readerLevel, finder]);
   function setReaderLevel(level: string) {
     setReaderLevelState(level);
     try {

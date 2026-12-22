@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { sentenceAt, type Story, type Token, type Word } from "../../model";
 import { normalizeWord } from "../../word-enrichment";
+import { createWordFinder } from "../../word-forms";
 import type { Editor } from "../types";
 
 // Word, phrase and sentence picking in the story reader.
@@ -32,7 +33,15 @@ export function useReaderSelection({
   const [phraseToWord, setPhraseToWord] = useState(false);
   const [phraseStart, setPhraseStart] = useState<Token | null>(null);
   const [sentenceMode, setSentenceMode] = useState(false);
-  function openStoryWord(selection: string, start: number, end: number) {
+  const inStory = (word: Word) =>
+    word.storyId === story?.id || !!word.storyIds?.includes(story?.id ?? "");
+  // `card` is the saved word behind a tapped form ("called" → "call").
+  function openStoryWord(
+    selection: string,
+    start: number,
+    end: number,
+    card?: Word,
+  ) {
     if (!story) return;
     if (selection.length > 500) {
       setNotice("Daha kısa bir ifade seç; en fazla 500 karakter.");
@@ -41,11 +50,7 @@ export function useReaderSelection({
     const candidates = words.filter(
       (word) => normalizeWord(word.word) === normalizeWord(selection),
     );
-    const existing =
-      candidates.find(
-        (word) =>
-          word.storyId === story.id || word.storyIds?.includes(story.id),
-      ) ?? candidates[0];
+    const existing = card ?? candidates.find(inStory) ?? candidates[0];
     const sentence = sentenceAt(readingText, start, end);
     if (quickSave && !existing) {
       void quickSaveWord({
@@ -123,7 +128,19 @@ export function useReaderSelection({
       setNotice("Daha kısa bir ifade seç; en fazla 500 karakter.");
       return;
     }
-    openStoryWord(word, start, end);
+    // The marks in the text come from this story's cards, so a tap opens the
+    // card that is marked: the phrase, or the word this is a form of.
+    const marked = createWordFinder(words.filter(inStory))
+      .find(readingText)
+      .find((match) => match.start < end && match.end > start);
+    if (marked)
+      openStoryWord(
+        readingText.slice(marked.start, marked.end),
+        marked.start,
+        marked.end,
+        marked.word,
+      );
+    else openStoryWord(word, start, end, createWordFinder(words).card(word));
   }
   function openChapter(row: Story) {
     setStoryId(row.id);

@@ -1,6 +1,7 @@
 import { theme } from "./theme";
-import React from "react";
+import React, { useMemo } from "react";
 import { tokenize, Token, Word, StoryNote } from "./model";
+import { createWordFinder, rootPieces } from "./word-forms";
 
 export function ReadingText({
   text,
@@ -22,9 +23,12 @@ export function ReadingText({
   /** Lowercased words to mark as likely unknown, with their CEFR level. */
   hardWords?: Map<string, string>;
 }) {
-  const saved = new Map(
-    savedWords.map((word) => [word.word.toLocaleLowerCase("en"), word]),
+  const matches = useMemo(
+    () => createWordFinder(savedWords).find(text),
+    [savedWords, text],
   );
+  const matchAt = (start: number, end: number) =>
+    matches.find((match) => match.start < end && match.end > start);
   const noteRanges = savedNotes.flatMap((note) => {
     const start = text.indexOf(note.selection);
     return start < 0
@@ -59,7 +63,20 @@ export function ReadingText({
         return part.split(/(\s+)/).map((chunk, chunkIndex) => {
           const chunkStart = cursor;
           cursor += chunk.length;
-          if (/^\s+$/.test(chunk)) return " ";
+          if (/^\s+$/.test(chunk)) {
+            // A saved phrase is marked as one piece, spaces included.
+            const phrase = matchAt(chunkStart, cursor);
+            return phrase ? (
+              <span
+                key={`${index}-${chunkIndex}`}
+                style={{ background: theme.accentSoft }}
+              >
+                {" "}
+              </span>
+            ) : (
+              " "
+            );
+          }
           return (
             <span
               key={`${index}-${chunkIndex}`}
@@ -71,8 +88,19 @@ export function ReadingText({
                   start: token.start + chunkStart,
                   end: token.end + chunkStart,
                 };
-                const savedWord = saved.get(token.text.toLocaleLowerCase("en"));
+                const match = token.isWord
+                  ? matchAt(absolute.start, absolute.end)
+                  : undefined;
+                const savedWord = match?.word;
+                const phrase = !!match && match.roots.length > 1;
                 const meaning = savedWord?.meaning.trim();
+                // "called (call)": the card behind another form or a phrase.
+                const name =
+                  !savedWord ||
+                  savedWord.word.trim().toLocaleLowerCase("en") ===
+                    token.text.toLocaleLowerCase("en")
+                    ? token.text
+                    : `${token.text} (${savedWord.word.trim()})`;
                 const hardLevel = savedWord
                   ? undefined
                   : hardWords?.get(token.text.toLocaleLowerCase("en"));
@@ -96,7 +124,7 @@ export function ReadingText({
                     }
                     aria-label={
                       meaning
-                        ? `${token.text}: ${meaning}`
+                        ? `${name}: ${meaning}`
                         : note
                           ? `${token.text}: ${note.title}`
                           : hardLevel
@@ -117,12 +145,11 @@ export function ReadingText({
                       background:
                         selectedStart === absolute.start
                           ? theme.amber
-                          : savedWord
+                          : phrase
                             ? theme.accentSoft
-                            : note
+                            : !savedWord && note
                               ? theme.highlight
                               : undefined,
-                      color: savedWord ? theme.accent : undefined,
                       ...(hardLevel
                         ? {
                             textDecorationLine: "underline",
@@ -134,7 +161,27 @@ export function ReadingText({
                         : {}),
                     }}
                   >
-                    {token.text}
+                    {rootPieces(token.text, absolute.start, match).map(
+                      (piece, pieceIndex) =>
+                        piece.root ? (
+                          <span
+                            key={pieceIndex}
+                            className="reading-root"
+                            style={{
+                              color: theme.accent,
+                              borderRadius: 3,
+                              background:
+                                phrase || selectedStart === absolute.start
+                                  ? undefined
+                                  : theme.accentSoft,
+                            }}
+                          >
+                            {piece.text}
+                          </span>
+                        ) : (
+                          piece.text
+                        ),
+                    )}
                   </span>
                 ) : (
                   token.text

@@ -95,7 +95,7 @@ function distance(a: string, b: string): number {
 }
 // A spelling slip: one letter off in a short word, up to a quarter of the
 // letters in a longer one.
-function nearMiss(expected: string, typed: string): boolean {
+export function nearMiss(expected: string, typed: string): boolean {
   const longest = Math.max(expected.length, typed.length);
   // Very short words differ too easily: "is" and "it" are different words.
   if (longest < 4) return false;

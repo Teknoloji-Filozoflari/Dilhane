@@ -122,6 +122,8 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 
 Okuma işlemleri hikâye kartının sağ üstündeki **Menü** düğmesinde toplanır: kelime/ifade kaydetme, ifade veya cümleye not, okundu işareti, okuma görünümü, düzenleme ve silme. Menüden **⚡ Tek tıkla kaydet** açıkken bir kelimeye dokunmak onu cümlesiyle birlikte hemen kartlarına ekler; bilgisayardaki sürümde anlamı sözlükten doldurulur. Kartlardaki 🔊 düğmesi kelimeyi cihazın kendi İngilizce sesiyle okur (tarayıcıda Web Speech, telefonda expo-speech).
 
+Bu hikâyeden kaydettiğin kelimeler metinde, çekimli hâlleriyle birlikte işaretlenir: "call" kartı "called" içinde **call** kısmını renklendirir, ek normal kalır. "look at" gibi ifadeler tek parça işaretlenir. İşaretli yere dokunmak kartı açar; çekimli hâli ayrı kart yapmak için **Menü → Kelime/ifade kaydet** ile aynı kelimeye iki kez dokun.
+
 Hikâye açıldığında metnin **tahmini CEFR seviyesi** gösterilir: kelimeler CEFR-J, Octanove ve Words-CEFR-Dataset listelerinden (çekimli hâlleri kök kelimeye indirilerek) eşleştirilir; metnin en az %95'ini kapsayan en düşük seviye tahmin olarak seçilir. Özel isimler ve listede olmayan kelimeler hesaba katılmaz. **Zor kelimeleri göster** seçilen seviyenin üstünde olup defterinde bulunmayan kelimelerin altını noktalı çizgiyle çizer; seviyen bu bilgisayarda hatırlanır.
 
 ### Tema ve kısayollar

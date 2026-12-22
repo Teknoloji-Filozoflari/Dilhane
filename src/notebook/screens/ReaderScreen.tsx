@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { Notebook, Story, StoryNote, Token, Word } from "../../model";
 import { ReadingText } from "../../ReadingText";
@@ -65,6 +65,13 @@ export function ReaderScreen({
   setQuickSave,
   wordCard,
 }: Props) {
+  const storyWords = useMemo(
+    () =>
+      data.words.filter(
+        (w) => w.storyId === story.id || w.storyIds?.includes(story.id),
+      ),
+    [data.words, story.id],
+  );
   const level = useTextLevel(story.text, data.words);
   const estimate = level.result?.estimate ?? "";
   const {
@@ -339,9 +346,7 @@ export function ReaderScreen({
         )}
         <ReadingText
           text={readingText}
-          savedWords={data.words.filter(
-            (w) => w.storyId === story.id || w.storyIds?.includes(story.id),
-          )}
+          savedWords={storyWords}
           savedNotes={(data.storyNotes ?? []).filter(
             (note) => note.storyId === story.id,
           )}
@@ -360,25 +365,10 @@ export function ReaderScreen({
       </View>
       <View style={styles.sectionHeading}>
         <Text style={styles.h2}>Bu hikâyeden kelimeler</Text>
-        <Text style={styles.meta}>
-          {
-            data.words.filter(
-              (w) => w.storyId === story.id || w.storyIds?.includes(story.id),
-            ).length
-          }{" "}
-          kayıt
-        </Text>
+        <Text style={styles.meta}>{storyWords.length} kayıt</Text>
       </View>
-      <View style={styles.cards}>
-        {data.words
-          .filter(
-            (w) => w.storyId === story.id || w.storyIds?.includes(story.id),
-          )
-          .map(wordCard)}
-      </View>
-      {!data.words.some(
-        (w) => w.storyId === story.id || w.storyIds?.includes(story.id),
-      ) && (
+      <View style={styles.cards}>{storyWords.map(wordCard)}</View>
+      {!storyWords.length && (
         <Blank
           title="Kelimelerin burada birikecek"
           description="Hikâyedeki bir kelimeye dokunup Türkçe anlamını ekle."

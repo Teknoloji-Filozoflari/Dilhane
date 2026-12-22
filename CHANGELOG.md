@@ -117,6 +117,13 @@ içinde ayrıca tutulur.
 
 ### Değişti
 
+- Hikâyede kayıtlı kelimenin çekimli hâlleri de (calls, called, calling,
+  children, went, bigger…) işaretlenir: kök renkli, ek normal görünür.
+  Kaydedilen ifadeler ("look at") ve çekimli hâlleri ("looked at") metinde tek
+  parça işaretlenir. İşaretli kelimeye dokununca kökün kartı açılır; ayrı kart
+  için **Menü → Kelime/ifade kaydet** kullanılır. Kurallar yazıma bakar,
+  yanıltan benzerler (new/news, even/evening) listeyle ayıklanır.
+- Fiil hâlleri tablosu yaklaşık 140 düzensiz fiile genişledi.
 - Hikâye üstündeki düğmeler (Kelime/ifade kaydet, Tek tıkla kaydet, İfade seç,
   Cümleyi seç, Okudum, Okuma görünümü, Düzenle, Sil) kartın sağ üstündeki tek
   **Menü** düğmesinde toplandı. Menü klavyeyle de gezilir; açık seçim modu
