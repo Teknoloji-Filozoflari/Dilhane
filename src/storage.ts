@@ -1,38 +1,32 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { File, Paths } from "expo-file-system";
 import {
   emptyDesk,
   englishLibrary,
   validateLibrary,
   type Library,
 } from "./library";
+import { createSlots } from "./notebook-slots";
 
-const STORAGE_KEY = "english-desk-native-v1";
-const SINGLE_LANGUAGE_COPY = STORAGE_KEY + ".single-language";
-// The stored text while it is still the notebook of a version that knew one
-// language; kept aside when the first save replaces it.
-let singleLanguage: string | null = null;
+const file = (name: string) => new File(Paths.document, name);
+const slots = createSlots({
+  read: async (name) => (file(name).exists ? file(name).text() : null),
+  write: (name, text) => file(name).write(text),
+  // Never changed or removed: it is also the copy an older version can open.
+  legacy: () => AsyncStorage.getItem("english-desk-native-v1"),
+});
 export async function loadLibrary(): Promise<Library> {
-  const raw = await AsyncStorage.getItem(STORAGE_KEY);
-  if (raw === null) return englishLibrary(emptyDesk());
-  const stored = JSON.parse(raw);
-  const library = validateLibrary(stored);
-  singleLanguage = stored.version === 2 ? null : raw;
-  return library;
+  const stored = await slots.load();
+  return stored === null
+    ? englishLibrary(emptyDesk())
+    : validateLibrary(stored);
 }
 export async function saveLibrary(
   library: Library,
   _base?: Library,
   _options?: { keepCopy?: boolean },
 ): Promise<Library> {
-  const checked = validateLibrary(library);
-  if (singleLanguage !== null) {
-    // Storage that is nearly full must not stop the person from saving.
-    await AsyncStorage.setItem(SINGLE_LANGUAGE_COPY, singleLanguage).catch(
-      () => {},
-    );
-    singleLanguage = null;
-  }
-  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+  await slots.save(validateLibrary(library));
   return library;
 }
 // The notebook on the device has no second writer.

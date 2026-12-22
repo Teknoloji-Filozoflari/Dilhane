@@ -5,11 +5,14 @@
 // covers both the app's own screens and the web page inside it.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { DatabaseSync } from "node:sqlite";
 import { createNotebookServer } from "../../scripts/serve.mjs";
+import { emptyDesk, validateLibrary } from "../../src/library.ts";
+import { SLOTS } from "../../src/notebook-slots.ts";
 
 const APP = "com.teknolojifilozoflari.englishdesk";
 const PASSWORD = "sunucu-parolasi-2026";
@@ -181,6 +184,67 @@ async function notebook(change) {
   });
   assert.ok(saved.revision, JSON.stringify(saved));
 }
+// Files of the app on the emulator. Writing into the file that is there keeps
+// its owner, so the app can still open it.
+const DATA = `/data/data/${APP}`;
+const FILES = `${DATA}/files`;
+const OLD_STORAGE = `${DATA}/databases/RKStorage`;
+async function replaceFile(target, content) {
+  const local = join(directory, "push");
+  await writeFile(local, content);
+  adb("push", local, "/data/local/tmp/push");
+  shell(`cat /data/local/tmp/push > ${target}`);
+}
+const card = (word) => ({
+  id: word,
+  word,
+  meaning: "deneme",
+  type: "",
+  synonyms: "",
+  antonyms: "",
+  example: "",
+  translation: "",
+  storyId: "",
+});
+const library = (word, stories = []) =>
+  JSON.stringify(
+    validateLibrary({
+      version: 2,
+      desks: { en: { ...emptyDesk(), stories, words: [card(word)] } },
+    }),
+  );
+// Above both old limits: 2 MB for one record and 6 MB for all of them.
+const bigLibrary = (word) =>
+  library(
+    word,
+    Array.from({ length: 80 }, (_, i) => ({
+      id: `story-${i}`,
+      title: `Story ${i}`,
+      text: "The ship left the harbour before dawn. ".repeat(2400),
+      level: "A1",
+      read: false,
+    })),
+  );
+// The notebook as versions up to 0.3.1 kept it: one row and no files.
+async function seedOldVersion(word) {
+  const local = join(directory, "RKStorage");
+  for (const suffix of ["", "-wal", "-shm"]) {
+    try {
+      adb("pull", OLD_STORAGE + suffix, local + suffix);
+    } catch {
+      assert.notEqual(suffix, "", "RKStorage alınamadı");
+    }
+  }
+  const db = new DatabaseSync(local);
+  db.exec("PRAGMA journal_mode = DELETE");
+  db.prepare(
+    "INSERT OR REPLACE INTO catalystLocalStorage (key, value) VALUES (?, ?)",
+  ).run("english-desk-native-v1", library(word));
+  db.close();
+  shell("rm", "-f", `${OLD_STORAGE}-wal`, `${OLD_STORAGE}-shm`);
+  await replaceFile(OLD_STORAGE, await readFile(local));
+  for (const name of SLOTS) shell("rm", "-f", `${FILES}/${name}`);
+}
 const words = (data) => (data?.words ?? []).map((item) => item.word);
 
 try {
@@ -268,6 +332,37 @@ try {
   await find("harbour", { scroll: true });
   assert.equal(seen("lantern"), false);
   await shot("phone-again");
+
+  console.log("6. Büyük defter ve eski sürümden geçiş");
+  // The emulator image allows root, which reaches the app's own files.
+  adb("root");
+  await sleep(3000);
+  adb("wait-for-device");
+  const big = bigLibrary("lighthouse");
+  assert.ok(Buffer.byteLength(big) > 7_000_000);
+  shell("am", "force-stop", APP);
+  await replaceFile(`${FILES}/${SLOTS[0]}`, `900 ${big.length}\n${big}`);
+  shell("rm", "-f", `${FILES}/${SLOTS[1]}`);
+  start();
+  await tap("Kelimeler", { seconds: 90 });
+  await find("lighthouse", { scroll: true });
+  await addWord("ferry", "vapur");
+  await restart();
+  await tap("Kelimeler", { seconds: 90 });
+  await find("ferry", { scroll: true });
+  await shot("phone-big");
+
+  shell("am", "force-stop", APP);
+  await seedOldVersion("pier");
+  start();
+  await tap("Kelimeler", { seconds: 90 });
+  await find("pier", { scroll: true });
+  await addWord("buoy", "duba");
+  await restart();
+  await tap("Kelimeler", { seconds: 90 });
+  await find("buoy", { scroll: true });
+  await find("pier", { scroll: true });
+  await shot("phone-moved");
   console.log(
     "Android uygulaması telefondaki defterle ve sunucudaki defterle çalışıyor.",
   );

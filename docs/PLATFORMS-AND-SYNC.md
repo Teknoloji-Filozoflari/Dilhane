@@ -17,7 +17,7 @@ hale getirildi ve CI'a eklendi. Geniş native ekranlardaki kayıt açıklaması 
 | Özellik                                  | Yerel web                                                                                  | Android / iOS kaynak uygulaması                                                      |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | Çalıştırma | Node.js 24+ yerel sunucu ve tarayıcı | Android: APK. iOS: yalnız kaynak kod |
-| Kalıcı veri                              | `data/notebook.sqlite`, yerel `/api/notebook`                                              | AsyncStorage, `english-desk-native-v1` anahtarı                                      |
+| Kalıcı veri                              | `data/notebook.sqlite`, yerel `/api/notebook`                                              | Uygulama alanında dönüşümlü iki dosya: `notebook-a.json`, `notebook-b.json`                                    |
 | Kelime, ezber, gramer, sınav, istatistik | Ortak veri modeli ve çalışma motorları                                                     | Aynı ortak model ve motorlar; JavaScript derlemesi doğrulandı                        |
 | Kelime dosyaları                         | CSV / TSV / Anki metin dosyası, tarayıcı seçici ve indirme                                 | Aynı metin biçimleri, Expo dosya seçici ve paylaşım menüsü                           |
 | Tam / seçili yedek                       | ZIP dışa aktarımı; JSON / ZIP geri yükleme; sesler isteğe bağlı                            | JSON paylaşımı ve JSON geri yükleme; ZIP arşivi ve ses dosyası aktarımı uygulanmamış |
@@ -42,7 +42,7 @@ Web'de **internetsiz kullanım ile yerel sunucunun kapalı olması farklıdır**
 - İlk bağımlılık kurulumu / container imajı hazırlama internet gerektirebilir.
   Otomatik sözlük kaynakları erişilemezken mevcut içerik korunur; elle kayıt
   çalışır. Bütün sözlük özellikleri çevrimdışı çalışıyormuş gibi sunulmaz.
-- Android uygulaması telefondaki defter için AsyncStorage kullanır. Sunucu
+- Android uygulaması telefondaki defteri kendi dosyalarında tutar. Sunucu
   seçilirse sunucunun kendi web uygulamasını gösterir; iki defter ayrıdır.
   Cihazdaki kalıcılık, dosya izinleri, paylaşım menüsü ve arka plandan dönüş
   davranışlarının fiziksel cihaz doğrulaması ayrıca gereklidir.
@@ -60,9 +60,11 @@ Okuma hatası düzenlemeyi kapatır; bozuk veya erişilemeyen kayıt sessizce bo
 defterle değiştirilmez. Web dosyası varsa eski localStorage verisi devreye
 girmez; yerel sunucu hatasında da bu eski veriye geri düşülmez.
 
-Native katman da okumada/yazmada `validateNotebook` kullanır ve eski anahtarı
-korur. Web'deki dosya revizyonu, otomatik önceki dosya kopyası ve çok pencere
-korumasının AsyncStorage'da eşdeğeri bulunmuyor. Uygulama düzeyindeki işlem
+Native katman da okumada/yazmada `validateLibrary` kullanır. Defter iki dosyada
+dönüşümlü durur (`src/notebook-slots.ts`): yarıda kalan bir kayıt yalnız eski
+kopyayı bozabilir. Eski sürümün AsyncStorage kaydı ilk açılışta okunur ve
+silinmez. Web'deki dosya revizyonu, tarihli otomatik kopyalar ve çok pencere
+korumasının telefonda eşdeğeri bulunmuyor. Uygulama düzeyindeki işlem
 kilidi, cihazlar arası çakışma koruması olarak değerlendirilmemelidir.
 
 **Kurtarma:** Defter `data/notebook.sqlite` dosyası okunamazsa uygulama düzenlemeyi kapatır ve **Otomatik kopyalar** ekranını önerir. Seçilen kopyaya dönülürken bozuk dosya `data/backups/corrupt-…` adıyla korunur.

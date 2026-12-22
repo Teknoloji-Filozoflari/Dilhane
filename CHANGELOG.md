@@ -6,6 +6,14 @@ aynı kayıtlar kullanılır.
 
 ## [Yayınlanmamış]
 
+### Düzeltilenler
+
+- Android: telefondaki defter yaklaşık 2 MB'ı geçince kaydediliyor ama sonraki
+  açılışta okunamıyordu; toplam sınır da 6 MB'tı. Defter artık uygulamanın kendi
+  dosyalarında durur. Mevcut defterin ilk kayıtta kendiliğinden taşınır.
+- Android: yarıda kesilen bir kayıt defteri bozamaz; bir önceki kayıt ikinci
+  dosyada kalır ve gerekirse o açılır.
+
 ## [0.3.1] - 2026-12-22
 
 Android uygulaması artık projenin kendi anahtarıyla imzalanır.
