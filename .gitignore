@@ -9,8 +9,8 @@ data/*.tmp
 .env*
 *.log
 *.tsbuildinfo
-android/
-ios/
+/android/
+/ios/
 .venv/
 .runtime/
 data/dictionary-cache/

@@ -70,7 +70,8 @@ test("the graph draws linked words and stories and opens them", async ({
   await page.mouse.down();
   await page.mouse.move(box.x + 72, box.y + 42, { steps: 4 });
   await page.mouse.up();
-  expect((await place()) - start).toBeCloseTo(60, 0);
+  // The map is drawn again a moment after the pointer moves.
+  await expect.poll(async () => (await place()) - start).toBeCloseTo(60, 0);
   // A drag is not a click: the selection stays.
   await expect(page.getByRole("heading", { name: "calm" })).toBeVisible();
 
