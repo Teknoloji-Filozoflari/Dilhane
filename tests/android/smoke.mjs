@@ -123,9 +123,15 @@ async function restart() {
   shell("am", "force-stop", APP);
   start();
 }
+// Everything that is about the notebook itself is behind the menu button.
+async function menu(entry) {
+  await tap("Menü", { seconds: 60 });
+  await tap(entry);
+}
 async function addWord(word, meaning) {
-  await tap(/Kelimelerim/);
-  await tap("+ Kelime ekle", { scroll: true });
+  await tap("Kelimeler");
+  await tap("Kelime ekle");
+  await tap("Elle yaz");
   await type("İngilizce kelime veya ifade *", word);
   await type("İlk Türkçe anlam / açıklama", meaning);
   await tap("Kaydet");
@@ -192,19 +198,24 @@ try {
   await shot("phone-today");
   await addWord("harbour", "liman");
   await shot("phone-words");
+  await tap("Menü");
+  await find("Yedeği indir");
+  await shot("phone-menu");
+  shell("input", "keyevent", "BACK");
+  await sleep(700);
   await restart();
-  await tap(/Kelimelerim/, { seconds: 60 });
+  await tap("Kelimeler", { seconds: 60 });
   await find("harbour", { scroll: true });
 
   console.log("2. Sunucuya bağlanma");
-  await tap(/Sunucu bağlantısı/);
+  await menu("Sunucu bağlantısı");
   await tap("Kendi sunucumda");
   await type("Sunucu adresi", "http://ornek.com");
   await tap("Bağlan");
   await find(/şifresiz \(http\) bağlanılmaz/);
   await shot("connection-refused");
   await tap("Vazgeç");
-  await tap(/Sunucu bağlantısı/);
+  await menu("Sunucu bağlantısı");
   await tap("Kendi sunucumda");
   await type("Sunucu adresi", ADDRESS);
   await shot("connection");
@@ -230,9 +241,7 @@ try {
   await shot("server-words");
 
   console.log("4. Yedek indirme, geri tuşu ve yeniden açılış");
-  shell("input", "swipe", "540", "900", "540", "2100", "200");
-  shell("input", "swipe", "540", "900", "540", "2100", "200");
-  await tap(/Yedeği indir/);
+  await menu("Yedeği indir");
   await tap("Tam yedek");
   await tap("Yedeği oluştur ve indir");
   const until = Date.now() + 40_000;
@@ -253,10 +262,10 @@ try {
   assert.equal(seen("Giriş yap"), false);
 
   console.log("5. Telefondaki deftere dönüş");
-  await tap(/Sunucu bağlantısı/);
+  await menu("Sunucu bağlantısı");
   await tap("Bu telefonda");
   await tap("Bu telefonu kullan");
-  await tap(/Kelimelerim/, { seconds: 60 });
+  await tap("Kelimeler", { seconds: 60 });
   await find("harbour", { scroll: true });
   assert.equal(seen("lantern"), false);
   await shot("phone-again");
