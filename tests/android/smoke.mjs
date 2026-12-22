@@ -231,7 +231,7 @@ try {
   shell("input", "swipe", "540", "900", "540", "2100", "200");
   await tap(/Yedeği indir/);
   await tap("Tam yedek");
-  await tap("Yedeği indir", { scroll: true });
+  await tap("Yedeği oluştur ve indir");
   const until = Date.now() + 40_000;
   let files = "";
   while (!/\.zip/.test(files) && Date.now() < until) {

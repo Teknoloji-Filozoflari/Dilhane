@@ -375,7 +375,7 @@ export function NotebookApp() {
             <Text style={styles.topbarStatus}>● Kişisel kütüphane</Text>
           </View>
           {Platform.OS !== "web" && page === "today" && (
-            <View style={styles.tip}>
+            <View style={[styles.tip, { marginBottom: 16 }]}>
               <Text style={styles.tipText}>
                 Defterin bu telefonda. PDF, ZIP yedeği, hikâye sesi ve otomatik
                 sözlük için menüdeki “Sunucu bağlantısı” ile kendi sunucuna
