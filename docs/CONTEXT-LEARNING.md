@@ -28,6 +28,11 @@ Kelime kartındaki **Bağlamlar ve kişisel örnekler** bölümünde kaynak baş
 saklanır: ana örneği veya hikâyeyi düzenlemek özgün cümleyi değiştirmez.
 Hikâye silinirse yalnız bağlantısı kaldırılır; başlık, cümle ve anlam kalır.
 
+Eş ve zıt anlamlılar kartta virgülle yazılan düz metindir; bağlar bu metinden
+hesaplanır (`src/word-links.ts`), bu yüzden kayıt değiştikçe kendiliğinden
+güncellenir ve iki yönde de geçerlidir. Aynı yazılışta birden çok kart varsa
+türü uyan kart seçilir. Kartı olmayan adlar düz metin kalır.
+
 Tür seçimi **Öbek fiil (phrasal verb)**, **Eşdizim (collocation)** ve genel
 **İfade** seçeneklerini içerir. Seviye önceki kart alanını kullanır. Kelime
 etiketleri virgülle girilir; en fazla 20 etiket, her biri 40 karakterdir.

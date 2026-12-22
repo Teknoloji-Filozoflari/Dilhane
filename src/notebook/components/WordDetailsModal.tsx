@@ -1,5 +1,5 @@
 import { SpeakButton } from "./SpeakButton";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Modal,
   Platform,
@@ -14,6 +14,8 @@ import { addFamilyCard } from "../../word-family";
 import { WORD_TYPES, isVerbType, wordTypeKey } from "../../word-types";
 import { styles } from "../styles";
 import { makeId as id, type Editor, type Persist } from "../types";
+import { wordLinks } from "../../word-links";
+import { WordLinks } from "./WordLinks";
 import { ExampleText } from "./ExampleText";
 import { Button } from "./ui";
 import { WordContextsPanel } from "./WordContextsPanel";
@@ -47,12 +49,27 @@ export function WordDetailsModal({
   onOpenStory,
 }: Props) {
   const [sourceCard, setSourceCard] = useState<string | null>(null);
+  // Cards opened from this card, to find the way back.
+  const [trail, setTrail] = useState<string[]>([]);
+  const links = useMemo(
+    () => selectedWord && wordLinks(selectedWord, data.words),
+    [selectedWord, data.words],
+  );
+  const previous = data.words.find((word) => word.id === trail.at(-1));
+  function follow(word: Word) {
+    if (selectedWord) setTrail([...trail, selectedWord.id]);
+    setSelectedWordId(word.id);
+  }
+  function close() {
+    setTrail([]);
+    setSelectedWordId(null);
+  }
   return (
     <Modal
       visible={!!selectedWord}
       transparent
       animationType="fade"
-      onRequestClose={() => setSelectedWordId(null)}
+      onRequestClose={close}
     >
       <View style={styles.overlay}>
         <View style={styles.modal}>
@@ -76,7 +93,7 @@ export function WordDetailsModal({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Kelime kartını kapat"
-              onPress={() => setSelectedWordId(null)}
+              onPress={close}
               style={styles.closeButton}
             >
               <Text style={styles.closeText}>×</Text>
@@ -84,8 +101,24 @@ export function WordDetailsModal({
           </View>
           {selectedWord && (
             <ScrollView
+              // Every card starts at its top, also when opened from another.
+              key={selectedWord.id}
               contentContainerStyle={[styles.modalBody, { paddingTop: 20 }]}
             >
+              {previous && (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setTrail(trail.slice(0, -1));
+                    setSelectedWordId(previous.id);
+                  }}
+                  style={styles.back}
+                >
+                  <Text style={styles.textButtonLabel}>
+                    ← {previous.word} kartına dön
+                  </Text>
+                </Pressable>
+              )}
               {!!selectedWord.type && (
                 <Text style={styles.meta}>{selectedWord.type}</Text>
               )}
@@ -101,7 +134,7 @@ export function WordDetailsModal({
                 disabled={busy || !!storageError}
                 persist={persist}
                 onOpenStory={(id) => {
-                  setSelectedWordId(null);
+                  close();
                   onOpenStory(id);
                 }}
               />
@@ -130,28 +163,16 @@ export function WordDetailsModal({
                   {selectedWord.definition}
                 </Text>
               )}
-              {!!selectedWord.synonyms && (
-                <View style={styles.detailSection}>
-                  <Text style={styles.label}>Eş anlamlılar</Text>
-                  <Text selectable style={styles.detailText}>
-                    {selectedWord.synonyms
-                      .split(",")
-                      .map((item) => item.trim())
-                      .join(", ")}
-                  </Text>
-                </View>
-              )}
-              {!!selectedWord.antonyms && (
-                <View style={styles.detailSection}>
-                  <Text style={styles.label}>Zıt anlamlılar</Text>
-                  <Text selectable style={styles.detailText}>
-                    {selectedWord.antonyms
-                      .split(",")
-                      .map((item) => item.trim())
-                      .join(", ")}
-                  </Text>
-                </View>
-              )}
+              <WordLinks
+                label="Eş anlamlılar"
+                links={links!.synonyms}
+                onOpen={follow}
+              />
+              <WordLinks
+                label="Zıt anlamlılar"
+                links={links!.antonyms}
+                onOpen={follow}
+              />
               {!!selectedWord.example &&
                 !wordContexts(selectedWord, data.stories).some(
                   (context) =>
@@ -259,7 +280,7 @@ export function WordDetailsModal({
                           disabled={busy || !!storageError}
                           onPress={() => {
                             if (existing) {
-                              setSelectedWordId(existing.id);
+                              follow(existing);
                               return;
                             }
                             let cardId = "";
@@ -333,7 +354,7 @@ export function WordDetailsModal({
                 <Button
                   secondary
                   onPress={() => {
-                    setSelectedWordId(null);
+                    close();
                     openEditor("words", selectedWord);
                   }}
                 >
@@ -344,7 +365,7 @@ export function WordDetailsModal({
                     secondary
                     disabled={busy || !!storageError || !!wordStatus}
                     onPress={() => {
-                      setSelectedWordId(null);
+                      close();
                       void refreshTurkishMeaning(selectedWord);
                     }}
                   >
@@ -356,7 +377,7 @@ export function WordDetailsModal({
                     secondary
                     disabled={busy || !!storageError || !!wordStatus}
                     onPress={() => {
-                      setSelectedWordId(null);
+                      close();
                       void enrichCards([selectedWord.id]);
                     }}
                   >
@@ -367,7 +388,7 @@ export function WordDetailsModal({
                   <Button
                     secondary
                     onPress={() => {
-                      setSelectedWordId(null);
+                      close();
                       onOpenStory(selectedWord.storyId);
                     }}
                   >
@@ -377,7 +398,7 @@ export function WordDetailsModal({
                 <Button
                   danger
                   onPress={() => {
-                    setSelectedWordId(null);
+                    close();
                     deleteItem("words", selectedWord.id);
                   }}
                 >

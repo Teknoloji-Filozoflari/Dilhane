@@ -9,6 +9,10 @@ içinde ayrıca tutulur.
 
 ### Eklendi
 
+- Kelime kartında, kendi kartı olan eş ve zıt anlamlılar düğme olur ve o kartı
+  açar; **← … kartına dön** geri götürür. Bağ iki yönlüdür: "consecutive"
+  kartında "successive" yazıyorsa "successive" kartı da "consecutive"i gösterir
+  (`src/word-links.ts`; kartların metni değiştirilmez).
 - Örnek cümlelerde kartın kendi kelimesi renkli gösterilir: kelime kartında,
   tekrar ve testlerde kartın arkasında, bağlam cümlelerinde ve ekleme formunda.
   Çekimli hâli ve uzun kelimelerde küçük yazım hatası da bulunur.

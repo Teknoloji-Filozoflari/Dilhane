@@ -569,7 +569,6 @@ export function NotebookApp() {
         </ScrollView>
       </View>
       <WordDetailsModal
-        key={selectedWordId ?? "closed"}
         selectedWord={selectedWord}
         data={data}
         busy={busy}
