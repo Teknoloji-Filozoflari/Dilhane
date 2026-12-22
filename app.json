@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "English Desk",
+    "name": "Dilhane",
     "slug": "english-desk",
     "version": "0.2.0",
     "orientation": "default",
@@ -11,7 +11,7 @@
     },
     "web": {
       "bundler": "metro",
-      "name": "English Desk",
+      "name": "Dilhane",
       "lang": "tr",
       "favicon": "./public/favicon.png"
     },
@@ -22,7 +22,7 @@
       "icon": "./assets/app-icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/app-foreground.png",
-        "backgroundColor": "#D87851"
+        "backgroundColor": "#D97850"
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"]
     }

@@ -148,7 +148,7 @@ export function SystemModal({
                   label="Yedek klasörü"
                   value={draft.folder}
                   onChange={(folder) => c.setDraft({ folder })}
-                  placeholder="/home/ad/Yedekler/english-desk"
+                  placeholder="/home/ad/Yedekler/dilhane"
                   plain
                 />
                 {!!settings.backupRoot && (
@@ -240,7 +240,7 @@ export function SystemModal({
                   Otomatik yedekler şifresiz ZIP olarak yazılır. Klasör bir
                   bulut hizmetiyle eşitleniyorsa önemli yedekleri ayrıca “Yedeği
                   indir” içindeki parola seçeneğiyle şifreleyerek al. Yalnızca
-                  english-desk-auto-*.zip adlı dosyalar eskidikçe silinir.
+                  dilhane-auto-*.zip adlı dosyalar eskidikçe silinir.
                 </Text>
 
                 <Text accessibilityRole="header" style={s.heading}>

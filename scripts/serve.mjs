@@ -612,7 +612,7 @@ if (
     });
   server.listen(config.port, config.bind, () =>
     console.log(
-      `English Desk: ${config.origins[0]}${config.accessToken ? " (parola korumalı)" : ""}`,
+      `Dilhane: ${config.origins[0]}${config.accessToken ? " (parola korumalı)" : ""}`,
     ),
   );
 }

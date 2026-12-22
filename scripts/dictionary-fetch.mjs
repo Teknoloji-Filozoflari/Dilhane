@@ -101,7 +101,7 @@ export function createDictionaryFetch({ fetcher, directory, allowNetwork }) {
           signal: AbortSignal.timeout(6000),
           headers: {
             Accept: "application/json",
-            "User-Agent": "EnglishDesk/0.1 (personal language study)",
+            "User-Agent": "LanguageNotebook/0.3 (local study app)",
           },
         });
         if (allowMissing && response.status === 404) return [];

@@ -112,14 +112,14 @@ async function main() {
       if (status.instanceId !== instanceId)
         throw Error(
           new URL(address).port +
-            " portunda başka bir English Desk klasörü açık. Veri karışmaması için onu kapatıp tekrar başlat.",
+            " portunda başka bir Dilhane klasörü açık. Veri karışmaması için onu kapatıp tekrar başlat.",
         );
       console.log("Uygulama zaten açık: " + address);
       openBrowser();
       return;
     }
   } catch (error) {
-    if (error.message?.includes("başka bir English Desk")) throw error;
+    if (error.message?.includes("başka bir Dilhane")) throw error;
   }
   await mkdir(runtime, { recursive: true });
   const lockHash = digest(await readFile("package-lock.json"));
@@ -207,7 +207,7 @@ async function main() {
     ]);
     await writeFile(join(runtime, "startup.json"), JSON.stringify(state));
   }
-  console.log("English Desk: " + address + " — Durdurmak için Ctrl+C");
+  console.log("Dilhane: " + address + " — Durdurmak için Ctrl+C");
   const server = spawn(
     process.execPath,
     [

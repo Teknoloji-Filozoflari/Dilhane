@@ -225,7 +225,7 @@ test("an automatic backup folder is created, checked and used", async () => {
 
     const run = await call("/api/system/auto-backup/run", { method: "POST" });
     assert.equal(run.status, 200);
-    assert.match(run.json.file, /^english-desk-auto-\d{8}-\d{6}\.zip$/);
+    assert.match(run.json.file, /^dilhane-auto-\d{8}-\d{6}\.zip$/);
     assert.equal(run.json.autoBackupStatus.lastFile, run.json.file);
     assert.deepEqual(await readdir(folder), [run.json.file]);
     assert.equal(

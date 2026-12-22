@@ -13,7 +13,7 @@ import { createNotebookServer } from "../../scripts/serve.mjs";
 
 const executable =
   process.platform === "win32"
-    ? "release/win-unpacked/English Desk.exe"
+    ? "release/win-unpacked/Dilhane.exe"
     : "release/linux-unpacked/english-desk";
 assert.ok(
   existsSync(executable),

@@ -165,7 +165,7 @@ export async function buildDiagnostics({
   const scrub = (text) => redactPaths(text, paths);
   const translationStatus = await safe(translation);
   return {
-    report: "English Desk diagnostics",
+    report: "Dilhane diagnostics",
     privacy:
       "Bu rapor kelime, hikâye veya not metni, dosya adı ya da klasör yolu içermez; yalnızca sürüm, boyut ve kayıt sayıları vardır.",
     generatedAt: now().toISOString(),

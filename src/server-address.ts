@@ -1,4 +1,4 @@
-// Where the person's own English Desk server is. Shared by the desktop app and
+// Where the person's own Dilhane server is. Shared by the desktop app and
 // the Android app, so both accept and refuse the same addresses. Written
 // without `URL`, which React Native only partly implements.
 export const DEFAULT_PORT = 8081;
@@ -65,7 +65,7 @@ type Request = (
   },
 ) => Promise<Reply>;
 
-// Asks the address whether it is an English Desk server that accepts this
+// Asks the address whether it is an Dilhane server that accepts this
 // address, before anything is stored. Throws a message that says what to fix.
 export async function checkServer(
   origin: string,
@@ -106,7 +106,7 @@ export async function checkServer(
     )
       return;
     throw new Error(
-      `${origin} adresinde güncel bir English Desk sunucusu bulunamadı. Adresi ve sunucunun sürümünü kontrol et.`,
+      `${origin} adresinde güncel bir Dilhane sunucusu bulunamadı. Adresi ve sunucunun sürümünü kontrol et.`,
     );
   } finally {
     clearTimeout(timer);

@@ -309,7 +309,7 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
           temporary = await mkdtemp(join(tmpdir(), "english-desk-backup-"));
           let file = join(temporary, "backup.zip");
           await writeBackupArchive(file, bundle, files);
-          let name = `english-desk-${bundle.sections.length === 4 ? "tam" : bundle.sections.join("-")}-${new Date().toISOString().slice(0, 10)}.zip`;
+          let name = `dilhane-${bundle.sections.length === 4 ? "tam" : bundle.sections.join("-")}-${new Date().toISOString().slice(0, 10)}.zip`;
           if (protectedWithPassword) {
             const sealed = file + ".enc";
             await encryptBackupFile(file, sealed, body.password);

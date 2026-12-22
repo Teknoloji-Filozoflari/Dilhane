@@ -61,9 +61,9 @@ await writeFile(
   JSON.stringify(
     {
       name: "english-desk",
-      productName: "English Desk",
+      productName: "Dilhane",
       version: pkg.version,
-      description: "Kişisel İngilizce çalışma masası",
+      description: "Kişisel dil çalışma masası",
       author: "Teknoloji Filozofları",
       license: pkg.license,
       type: "module",

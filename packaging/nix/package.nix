@@ -1,5 +1,5 @@
-# NixOS package for English Desk, wrapped from the release AppImage.
-# Build: nix-build packaging/nix --arg appimage ./English-Desk-0.2.0-linux-x86_64.AppImage
+# NixOS package for Dilhane, wrapped from the release AppImage.
+# Build: nix-build packaging/nix --arg appimage ./Dilhane-0.2.0-linux-x86_64.AppImage
 {
   lib,
   appimageTools,
@@ -25,7 +25,7 @@ appimageTools.wrapType2 {
     cp -r ${contents}/usr/share/icons $out/share/icons
   '';
   meta = {
-    description = "Kişisel İngilizce çalışma masası";
+    description = "Kişisel dil çalışma masası";
     homepage = "https://github.com/Teknoloji-Filozoflari/English-Desk";
     license = lib.licenses.gpl3Plus;
     platforms = [ "x86_64-linux" ];

@@ -85,7 +85,7 @@ export function createSystemApi({
         const day = report.generatedAt.slice(0, 10);
         res.writeHead(200, {
           "Content-Type": "application/json; charset=utf-8",
-          "Content-Disposition": `attachment; filename="english-desk-diagnostics-${day}.json"`,
+          "Content-Disposition": `attachment; filename="dilhane-diagnostics-${day}.json"`,
           "Cache-Control": "no-store",
           "X-Content-Type-Options": "nosniff",
         });

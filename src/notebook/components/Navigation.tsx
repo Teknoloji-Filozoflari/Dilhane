@@ -6,7 +6,15 @@ import {
 import { connection, storageText } from "../../shell";
 import type { Topic } from "../../topics";
 import React from "react";
-import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  Image,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import logo from "../../../assets/logo.png";
 import { useLanguage } from "../language";
 import { styles } from "../styles";
 import type { GrammarSection, Page } from "../types";
@@ -175,12 +183,14 @@ export function Navigation({
       nestedScrollEnabled
     >
       <View style={styles.brandRow}>
-        <View style={styles.logo}>
-          <Text style={styles.logoText}>ed.</Text>
-        </View>
+        <Image
+          source={logo}
+          style={styles.logo}
+          accessibilityIgnoresInvertColors
+        />
         <View>
-          <Text style={styles.brand}>English Desk</Text>
-          <Text style={styles.brandSubtitle}>KİŞİSEL ÇALIŞMA ALANI</Text>
+          <Text style={styles.brand}>Dilhane</Text>
+          <Text style={styles.brandSubtitle}>KİŞİSEL DİL DEFTERİ</Text>
         </View>
       </View>
       <Pressable

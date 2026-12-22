@@ -1,6 +1,6 @@
 {
   "appId": "com.teknolojifilozoflari.englishdesk",
-  "productName": "English Desk",
+  "productName": "Dilhane",
   "copyright": "GPL-3.0-or-later",
   "directories": {
     "output": "release",
@@ -11,7 +11,7 @@
     "scripts/translate_worker.py",
     "scripts/translation-requirements.txt"
   ],
-  "artifactName": "English-Desk-${version}-${os}-${arch}.${ext}",
+  "artifactName": "Dilhane-${version}-${os}-${arch}.${ext}",
   "publish": [
     {
       "provider": "github",
@@ -26,8 +26,8 @@
     "category": "Education",
     "syncDesktopName": true,
     "maintainer": "Teknoloji Filozofları",
-    "synopsis": "Kişisel İngilizce çalışma masası",
-    "description": "Kişisel İngilizce çalışma masası: hikâyeler, kelime defteri, tekrar ve sınav hazırlığı."
+    "synopsis": "Kişisel dil çalışma masası",
+    "description": "Kişisel dil çalışma masası: hikâyeler, kelime defteri, tekrar ve sınav hazırlığı."
   },
   "deb": {
     "packageName": "english-desk",
@@ -51,7 +51,7 @@
     "perMachine": false,
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
-    "shortcutName": "English Desk",
+    "shortcutName": "Dilhane",
     "language": "1055"
   },
   "rpm": {

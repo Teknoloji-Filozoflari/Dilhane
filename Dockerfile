@@ -10,13 +10,14 @@ COPY src/ ./src/
 COPY scripts/ ./scripts/
 COPY resources/ ./resources/
 COPY public/ ./public/
+COPY assets/ ./assets/
 RUN npm run build:web
 
 FROM node:24-bookworm-slim AS runtime
 ARG VERSION=0.2.0
 ARG REVISION=unknown
-LABEL org.opencontainers.image.title="English Desk" \
-      org.opencontainers.image.description="Personal English study notebook" \
+LABEL org.opencontainers.image.title="Dilhane" \
+      org.opencontainers.image.description="Personal language study notebook" \
       org.opencontainers.image.source="https://github.com/Teknoloji-Filozoflari/English-Desk" \
       org.opencontainers.image.version=$VERSION \
       org.opencontainers.image.revision=$REVISION \

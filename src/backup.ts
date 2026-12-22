@@ -22,7 +22,7 @@ export async function exportBackup(
 ): Promise<void> {
   if (!(await Sharing.isAvailableAsync()))
     throw Error("Bu cihazda dosya paylaşımı desteklenmiyor.");
-  const file = new File(Paths.cache, `english-desk-${Date.now()}.json`);
+  const file = new File(Paths.cache, `dilhane-${Date.now()}.json`);
   file.create();
   file.write(
     JSON.stringify(
@@ -34,7 +34,7 @@ export async function exportBackup(
   await Sharing.shareAsync(file.uri, {
     mimeType: "application/json",
     UTI: "public.json",
-    dialogTitle: "English Desk yedeğini kaydet",
+    dialogTitle: "Dilhane yedeğini kaydet",
   });
 }
 export async function chooseBackup(): Promise<BackupImport | null> {

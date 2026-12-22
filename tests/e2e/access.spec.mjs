@@ -55,9 +55,7 @@ test("a protected app shows only a password page until the right password is typ
   context,
 }) => {
   await page.goto(app.origin + "/");
-  await expect(
-    page.getByRole("heading", { name: "English Desk" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dilhane" })).toBeVisible();
   await expect(page.getByText("Bu defter parolayla korunuyor.")).toBeVisible();
   // Nothing of the notebook is in the page before signing in.
   await expect(page.getByText("A quiet morning")).toHaveCount(0);

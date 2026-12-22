@@ -1,8 +1,9 @@
-// English Desk desktop app (Electron). It runs the same local server as the
+// Dilhane desktop app (Electron). It runs the same local server as the
 // web version inside the app and shows it in a window, so the user needs no
 // Node.js, npm or browser. Personal data lives in the user's app-data folder:
 //   Windows: %APPDATA%\English Desk\data
 //   Linux:   ~/.config/English Desk/data
+// (the app's first name; the folder keeps it so nobody loses their notebook)
 // The window can instead show the notebook on the person's own server; then no
 // local server runs, and the notebook on this computer is left as it is.
 import {
@@ -27,6 +28,10 @@ const PREFERRED_PORT = 18181;
 const WINDOW_ICON = fileURLToPath(
   new URL("./icons/256x256.png", import.meta.url),
 );
+
+// Before anything touches the folder, the instance lock included.
+if (!app.commandLine.hasSwitch("user-data-dir"))
+  app.setPath("userData", join(app.getPath("appData"), "English Desk"));
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -137,7 +142,7 @@ async function saveDiagnostics() {
       title: "Sorun raporu paketini kaydet",
       defaultPath: join(
         app.getPath("documents"),
-        `english-desk-diagnostics-${day}.json`,
+        `dilhane-diagnostics-${day}.json`,
       ),
       filters: [{ name: "JSON", extensions: ["json"] }],
     });
@@ -222,7 +227,7 @@ async function createWindow() {
     height: 860,
     minWidth: 420,
     minHeight: 500,
-    title: "English Desk",
+    title: "Dilhane",
     ...(process.platform === "linux" ? { icon: WINDOW_ICON } : {}),
     autoHideMenuBar: true,
     backgroundColor: "#F5F2EC",
@@ -264,7 +269,7 @@ async function openNotebook() {
   await stopServer();
   origin = await startServer();
   window.setTitle(
-    inServerMode() ? `English Desk — ${new URL(origin).host}` : "English Desk",
+    inServerMode() ? `Dilhane — ${new URL(origin).host}` : "Dilhane",
   );
   Menu.setApplicationMenu(buildMenu());
   void loadPage();
@@ -374,7 +379,7 @@ function handleConnection() {
 
 function startFailed(error) {
   dialog.showErrorBox(
-    "English Desk açılamadı",
+    "Dilhane açılamadı",
     `Yerel kayıt sunucusu başlatılamadı: ${error?.message ?? error}`,
   );
   app.quit();

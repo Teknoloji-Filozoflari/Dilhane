@@ -94,7 +94,7 @@ function loginPage(message = "") {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>English Desk · Giriş</title>
+<title>Dilhane · Giriş</title>
 <style>
   :root { color-scheme: light dark; --ink:#252B35; --muted:#686D74; --line:#E2DED6; --bg:#F5F2EC; --surface:#FFFEFA; --accent:#A84427; --danger:#A52A36; }
   @media (prefers-color-scheme: dark) { :root { --ink:#E7E3DB; --muted:#A4A8AE; --line:#3A3F47; --bg:#16191E; --surface:#21252C; --accent:#D2704C; --danger:#F08A93; } }
@@ -112,7 +112,7 @@ function loginPage(message = "") {
 </head>
 <body>
 <main>
-  <h1>English Desk</h1>
+  <h1>Dilhane</h1>
   <p>Bu defter parolayla korunuyor.</p>
   <form method="post" action="/api/access/login">
     <label for="token">Erişim parolası</label>

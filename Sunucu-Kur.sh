@@ -1,5 +1,5 @@
 #!/bin/sh
-# English Desk'i kendi sunucuna kurar: adresi sorar, rastgele bir parola
+# Dilhane'yi kendi sunucuna kurar: adresi sorar, rastgele bir parola
 # üretir, ayarları .env dosyasına yazar ve Docker ile başlatır.
 #   sh Sunucu-Kur.sh                       sorarak
 #   sh Sunucu-Kur.sh 192.168.1.20          evdeki/yerel ağdaki sunucu

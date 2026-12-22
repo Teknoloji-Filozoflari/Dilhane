@@ -209,7 +209,7 @@ export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
     try {
       const count = await downloadAnkiPackage(data);
       setNotice(
-        `${count} kelime “English Desk” destesi olarak Anki paketine yazıldı. Anki'de Dosya > İçe aktar ile aç.`,
+        `${count} kelime “Dilhane” destesi olarak Anki paketine yazıldı. Anki'de Dosya > İçe aktar ile aç.`,
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Anki paketi hazırlanamadı.");
@@ -587,9 +587,9 @@ export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
             </View>
             {ankiPackageSupported && (
               <Text style={styles.hint}>
-                Anki paketi her kelimeyi yeni kart olarak “English Desk”
-                destesine ekler. Aynı paketi yeniden içe aktarınca Anki aynı
-                notları günceller.
+                Anki paketi her kelimeyi yeni kart olarak “Dilhane” destesine
+                ekler. Aynı paketi yeniden içe aktarınca Anki aynı notları
+                günceller.
               </Text>
             )}
             {exportPreview && (

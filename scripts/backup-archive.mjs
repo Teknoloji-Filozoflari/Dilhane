@@ -199,7 +199,7 @@ export async function writeBackupArchive(file, bundle, audioFiles = new Map()) {
   );
   zip.addBuffer(
     Buffer.from(
-      "English Desk yedeği\n\nUygulamada Yedekten geri yükle düğmesiyle bu ZIP dosyasını seç. Bölümleri ve ekleme/değiştirme işlemini önizlemeden seçebilirsin.\nHikâye notları ve ses zamanlamaları hikâyelerle, oturumlar ve sonuçlar sınavlarla birlikte taşınır.\n",
+      "Dilhane yedeği\n\nUygulamada Yedekten geri yükle düğmesiyle bu ZIP dosyasını seç. Bölümleri ve ekleme/değiştirme işlemini önizlemeden seçebilirsin.\nHikâye notları ve ses zamanlamaları hikâyelerle, oturumlar ve sonuçlar sınavlarla birlikte taşınır.\n",
     ),
     "README.txt",
   );

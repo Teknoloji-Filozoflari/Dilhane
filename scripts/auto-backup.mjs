@@ -1,5 +1,5 @@
 // Automatic backups to a folder the person chose (an external disk, a synced
-// folder). Every run writes one complete ZIP named english-desk-auto-<UTC
+// folder). Every run writes one complete ZIP named dilhane-auto-<UTC
 // time>.zip, first under a hidden temporary name so a half-written file can
 // never be mistaken for a backup, and then removes the oldest ones beyond the
 // number to keep. Only files that match that exact name are ever deleted.
@@ -18,8 +18,9 @@ import { randomUUID } from "node:crypto";
 import { writeBackupArchive } from "./backup-archive.mjs";
 import { collectBackup } from "./backup-export.mjs";
 
-export const AUTO_NAME = /^english-desk-auto-(\d{8})-(\d{6})\.zip$/;
-const TEMPORARY = /^\.english-desk-auto-.*\.tmp$/;
+// Backups from before the app was renamed count, and are cleared, like new ones.
+export const AUTO_NAME = /^(?:dilhane|english-desk)-auto-(\d{8})-(\d{6})\.zip$/;
+const TEMPORARY = /^\.(?:dilhane|english-desk)-auto-.*\.tmp$/;
 const ALL_SECTIONS = ["stories", "words", "grammar", "exams"];
 const HOUR = 3_600_000;
 
@@ -27,7 +28,7 @@ const problem = (message, status = 400, cause) =>
   Object.assign(new Error(message), { status, cause });
 
 export const autoBackupName = (date = new Date()) =>
-  "english-desk-auto-" +
+  "dilhane-auto-" +
   date
     .toISOString()
     .replace(/[-:]/g, "")
@@ -106,7 +107,7 @@ export async function checkBackupFolder(folder, { root = "" } = {}) {
     await mkdir(folder, { recursive: true });
     if (!(await stat(folder)).isDirectory())
       throw Object.assign(new Error("not a folder"), { code: "ENOTDIR" });
-    const probe = join(folder, `.english-desk-write-test-${randomUUID()}`);
+    const probe = join(folder, `.dilhane-write-test-${randomUUID()}`);
     await writeFile(probe, "ok", { flag: "wx" });
     await rm(probe, { force: true });
     if (root && !isInside(real, await realpath(folder))) throw outside();
@@ -135,8 +136,7 @@ export async function pruneAutoBackups(folder, keep, now = Date.now()) {
   const backups = [];
   for (const name of names)
     if (AUTO_NAME.test(name) && (await regular(name))) backups.push(name);
-  // Names carry the UTC time, so name order is time order.
-  backups.sort().reverse();
+  backups.sort((a, b) => autoBackupTime(b) - autoBackupTime(a));
   const stale = backups.slice(keep);
   for (const name of stale) await rm(join(folder, name), { force: true });
   for (const name of names)

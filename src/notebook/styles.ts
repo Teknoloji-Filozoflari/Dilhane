@@ -77,15 +77,7 @@ export const styles = StyleSheet.create({
     borderRightWidth: 0,
   },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 11 },
-  logo: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    backgroundColor: "#D87851",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  logoText: { color: "#252D38", fontSize: 27, fontFamily: serif },
+  logo: { width: 46, height: 46 },
   brand: { color: "#FFFEFA", fontSize: 19, fontWeight: "700" },
   brandSubtitle: {
     color: "#B9BEC6",

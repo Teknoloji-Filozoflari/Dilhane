@@ -90,4 +90,4 @@ jobs:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
           VERSION: ${{ steps.version.outputs.value }}
         run: |
-          gh release create "$RELEASE_TAG" english-desk-linux-amd64.tar.gz SHA256SUMS --target "$GITHUB_SHA" --title "English Desk $VERSION · Docker" --notes-file docs/docker-release-notes.md
+          gh release create "$RELEASE_TAG" english-desk-linux-amd64.tar.gz SHA256SUMS --target "$GITHUB_SHA" --title "Dilhane $VERSION · Docker" --notes-file docs/docker-release-notes.md

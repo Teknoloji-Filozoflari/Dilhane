@@ -41,10 +41,7 @@ export async function downloadWordTable(
   const blob = new Blob([result.text], {
     type: `${result.mime};charset=utf-8`,
   });
-  await saveFile(
-    blob,
-    `english-desk-${format}-${Date.now()}.${result.extension}`,
-  );
+  await saveFile(blob, `dilhane-${format}-${Date.now()}.${result.extension}`);
 }
 
 export const ankiPackageSupported = true;
@@ -92,6 +89,6 @@ export async function downloadAnkiPackage(data: Notebook): Promise<number> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ words }),
   });
-  await saveFile(await response.blob(), `english-desk-${Date.now()}.apkg`);
+  await saveFile(await response.blob(), `dilhane-${Date.now()}.apkg`);
   return words.filter((w) => w.word.trim()).length;
 }

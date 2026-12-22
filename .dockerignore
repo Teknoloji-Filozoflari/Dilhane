@@ -16,6 +16,8 @@
 !resources/**
 !public/
 !public/favicon.png
+!assets/
+!assets/logo.png
 !Dockerfile
 !LICENSE
 scripts/import-conversations-65-93.mjs

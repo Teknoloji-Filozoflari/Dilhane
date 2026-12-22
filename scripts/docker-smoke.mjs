@@ -58,7 +58,7 @@ try {
   ]);
   const page = await fetch(base + "/");
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /English Desk/);
+  assert.match(await page.text(), /Dilhane/);
   assert.equal((await json("/api/health")).status, "ok");
   assert.equal(
     (await json("/api/notebook")).data,
@@ -283,10 +283,7 @@ try {
     headers: { Origin: base },
   });
   assert.equal(manual.status, 200, await manual.clone().text());
-  assert.match(
-    (await manual.json()).file,
-    /^english-desk-auto-\d{8}-\d{6}\.zip$/,
-  );
+  assert.match((await manual.json()).file, /^dilhane-auto-\d{8}-\d{6}\.zip$/);
   await docker([
     "compose",
     "-p",
@@ -299,7 +296,7 @@ try {
     "node",
     "--input-type=module",
     "-e",
-    "import {readdir} from 'node:fs/promises';const names=await readdir('/app/data/auto-backups');if(!names.some((name)=>/^english-desk-auto-.*\\.zip$/.test(name)))process.exit(1);",
+    "import {readdir} from 'node:fs/promises';const names=await readdir('/app/data/auto-backups');if(!names.some((name)=>/^dilhane-auto-.*\\.zip$/.test(name)))process.exit(1);",
   ]);
   console.log(
     "Docker checks passed: non-root startup, host/origin guards, ZIP/audio restore, volume persistence, automatic backups, ZIP export and folder backups.",
