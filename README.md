@@ -252,9 +252,9 @@ npm run test:e2e
 npm run check:native
 ```
 
-Derleme ve uçtan uca testleri sırayla çalıştır. Kurulu Chrome için PowerShell'de `$env:PLAYWRIGHT_CHANNEL = 'chrome'` ayarla. `check:native` yalnız deneysel Android/iOS JavaScript çıktılarının bozulmadığını denetler; kurulabilir paket üretmez.
+Derleme ve uçtan uca testleri sırayla çalıştır. Kurulu Chrome için PowerShell'de `$env:PLAYWRIGHT_CHANNEL = 'chrome'` ayarla. `check:native` yalnız Android/iOS JavaScript çıktılarının bozulmadığını denetler; kurulabilir paket üretmez; APK'yı **Android app** iş akışı derler.
 
-22 Aralık 2026 son kalite kontrolünde **446 birim/entegrasyon ve 262 masaüstü/mobil tarayıcı testi geçti** (yalnız masaüstüne özgü 2 test mobilde atlanır). TypeScript, web ve native JavaScript derlemeleri başarılıydı. Fiziksel cihaz testi yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
+22 Aralık 2026 son kalite kontrolünde **467 birim/entegrasyon ve 270 masaüstü/mobil tarayıcı testi geçti** (yalnız masaüstüne özgü 2 test mobilde atlanır). TypeScript, web ve native JavaScript derlemeleri başarılıydı. Android uygulaması yalnız emülatörde denenir; fiziksel telefonda test yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
 
 GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native derleme ve tarayıcı kontrollerini çalıştırır; **Security** workflow'u çalışma zamanı bağımlılıklarını haftalık denetler. **Docker** workflow'u imajı derler; yerel API, veri volume'ü, yeniden oluşturma ve yedekleme testlerinden sonra yeni sürümün amd64 arşivini yayımlar. Yayımlanan sürüm tekrar yazılmaz; yeni yayın için uygulama sürümü artırılır.
 
