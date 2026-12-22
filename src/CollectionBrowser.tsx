@@ -49,20 +49,6 @@ type Props = {
   renderAction?: (id: string) => React.ReactNode;
 };
 
-function mixLevels(rows: Item[]): Item[] {
-  const knownLevels = new Set<string>(LEVELS);
-  const buckets = [
-    ...LEVELS.map((level) => rows.filter((item) => item.level === level)),
-    rows.filter((item) => !knownLevels.has(item.level)),
-  ];
-  const mixed: Item[] = [];
-  for (let index = 0; mixed.length < rows.length; index++) {
-    for (const bucket of buckets)
-      if (index < bucket.length) mixed.push(bucket[index]);
-  }
-  return mixed;
-}
-
 export function CollectionBrowser({
   items,
   kind,
@@ -140,10 +126,7 @@ export function CollectionBrowser({
           (!needle || item.search.toLocaleLowerCase("tr").includes(needle)),
       ),
     );
-    if (sort === "new") {
-      const newest = rows.reverse();
-      return kind === "stories" && level === "all" ? mixLevels(newest) : newest;
-    }
+    if (sort === "new") return rows.reverse();
     return rows.sort(
       (a, b) =>
         a.title.localeCompare(b.title, "en", {
@@ -402,14 +385,7 @@ export function CollectionBrowser({
         )}
         <View style={[s.row, { justifyContent: "space-between" }]}>
           <View style={s.row}>
-            {chip(
-              "new",
-              kind === "stories" && level === "all"
-                ? "Seviyeler karışık"
-                : "Son eklenen",
-              sort,
-              "sort",
-            )}
+            {chip("new", "Son eklenen", sort, "sort")}
             {chip("az", "A–Z", sort, "sort")}
             {chip("za", "Z–A", sort, "sort")}
           </View>
@@ -441,8 +417,6 @@ export function CollectionBrowser({
             Aramanı veya filtrelerini değiştirebilirsin.
           </Text>
         </View>
-      ) : kind === "stories" && level === "all" ? (
-        grid(result.rows)
       ) : (
         [...LEVELS, ""].map((group) => {
           const rows = result.rows.filter((item) => item.level === group);

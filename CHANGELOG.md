@@ -117,6 +117,9 @@ içinde ayrıca tutulur.
 
 ### Değişti
 
+- Hikâyeler sayfasında **Tümü** seçiliyken hikâyeler, Kelimelerim'deki gibi
+  seviye başlıkları altında (A1, A2, B1…) gruplanır; önceden seviyeler
+  karışık sıralanıyordu.
 - Hikâyedeki **Tahmini seviye** kutusu × ile kapatılabilir. Tercih bu
   bilgisayarda hatırlanır; menüdeki **Tahmini seviyeyi göster** geri açar.
 - Hikâyede kayıtlı kelimenin çekimli hâlleri de (calls, called, calling,
