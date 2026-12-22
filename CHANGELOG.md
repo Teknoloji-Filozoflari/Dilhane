@@ -9,6 +9,9 @@ içinde ayrıca tutulur.
 
 ### Eklendi
 
+- Örnek cümlelerde kartın kendi kelimesi renkli gösterilir: kelime kartında,
+  tekrar ve testlerde kartın arkasında, bağlam cümlelerinde ve ekleme formunda.
+  Çekimli hâli ve uzun kelimelerde küçük yazım hatası da bulunur.
 - Hikâye notunda asıl konunun işaretlenmesi: **Seçilen metin** içindeki
   kelimelere dokununca o kısım ("Tomiko likes London" içinde "likes") hikâyede
   ve notta mavi, cümlenin geri kalanı kırmızı görünür. İsteğe bağlıdır

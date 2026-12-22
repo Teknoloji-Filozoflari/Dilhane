@@ -17,6 +17,7 @@ import { WordTypePicker } from "../../WordTypePicker";
 import { styles } from "../styles";
 import { storyNoteLabels, type Editor } from "../types";
 import { formatFocus, parseFocus } from "../../note-focus";
+import { ExampleText } from "./ExampleText";
 import { NoteFocusPicker } from "./NoteSelection";
 import { Button, Field } from "./ui";
 type Props = {
@@ -55,9 +56,12 @@ export function EditorModal({
         !!editor.values.example && (
           <View style={styles.quote}>
             <Text style={styles.label}>Hikâyedeki cümle</Text>
-            <Text selectable style={styles.quoteText}>
-              {editor.values.example}
-            </Text>
+            <ExampleText
+              word={{ word: editor.values.word, type: editor.values.type }}
+              sentence={editor.values.example}
+              selection={editor.values.sourceSelection}
+              style={styles.quoteText}
+            />
           </View>
         )}
       <Field
@@ -338,9 +342,15 @@ export function EditorModal({
                 {!!editor.values.sourceSentence && (
                   <View style={styles.quote}>
                     <Text style={styles.label}>Kaydedilecek özgün cümle</Text>
-                    <Text selectable style={styles.quoteText}>
-                      {editor.values.sourceSentence}
-                    </Text>
+                    <ExampleText
+                      word={{
+                        word: editor.values.word,
+                        type: editor.values.type,
+                      }}
+                      sentence={editor.values.sourceSentence}
+                      selection={editor.values.sourceSelection}
+                      style={styles.quoteText}
+                    />
                     {field(
                       "sourceMeaning",
                       "Bu bağlamdaki anlam (isteğe bağlı)",

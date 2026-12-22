@@ -1,3 +1,4 @@
+import { ExampleText } from "./ExampleText";
 import { useRef, useState } from "react";
 import { Text, View } from "react-native";
 import type { Notebook, Word } from "../../model";
@@ -84,9 +85,12 @@ export function WordContextsPanel({
               ? `Kaynak: ${context.storyTitle || "Hikâye"}${!context.storyId ? " · Hikâye bağlı değil" : ""}`
               : "Kendi örneğim"}
           </Text>
-          <Text selectable style={styles.quoteText}>
-            {context.sentence}
-          </Text>
+          <ExampleText
+            word={word}
+            sentence={context.sentence}
+            selection={context.selection}
+            style={styles.quoteText}
+          />
           {!!context.meaning && (
             <Text selectable style={styles.muted}>
               Bu bağlamdaki anlam: {context.meaning}

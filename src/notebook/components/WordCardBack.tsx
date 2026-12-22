@@ -1,3 +1,4 @@
+import { ExampleText } from "./ExampleText";
 import { SpeakButton } from "./SpeakButton";
 import { Text, View } from "react-native";
 import type { Word } from "../../model";
@@ -29,9 +30,7 @@ export function WordCardBack({
         </Text>
       )}
       {!!word.example && (
-        <Text selectable style={styles.hint}>
-          {word.example}
-        </Text>
+        <ExampleText word={word} sentence={word.example} style={styles.hint} />
       )}
       {!!word.translation && (
         <Text selectable style={styles.hint}>
@@ -48,9 +47,11 @@ export function WordCardBack({
                 {sense.definition ? ` · ${sense.definition}` : ""}
               </Text>
               {!!sense.example && (
-                <Text selectable style={styles.hint}>
-                  {sense.example}
-                </Text>
+                <ExampleText
+                  word={word}
+                  sentence={sense.example}
+                  style={styles.hint}
+                />
               )}
               {!!sense.translation && (
                 <Text selectable style={styles.hint}>
@@ -90,9 +91,12 @@ export function WordCardBack({
               ? "Kendi örneğim"
               : `Kaynak cümle · ${context.storyTitle}`}
           </Text>
-          <Text selectable style={styles.hint}>
-            {context.sentence}
-          </Text>
+          <ExampleText
+            word={word}
+            sentence={context.sentence}
+            selection={context.selection}
+            style={styles.hint}
+          />
           {!!context.meaning && (
             <Text style={styles.hint}>{context.meaning}</Text>
           )}

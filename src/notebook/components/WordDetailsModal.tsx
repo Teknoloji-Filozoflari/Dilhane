@@ -14,6 +14,7 @@ import { addFamilyCard } from "../../word-family";
 import { WORD_TYPES, isVerbType, wordTypeKey } from "../../word-types";
 import { styles } from "../styles";
 import { makeId as id, type Editor, type Persist } from "../types";
+import { ExampleText } from "./ExampleText";
 import { Button } from "./ui";
 import { WordContextsPanel } from "./WordContextsPanel";
 import { wordContexts } from "../../word-context";
@@ -158,9 +159,11 @@ export function WordDetailsModal({
                     context.translation === selectedWord.translation,
                 ) && (
                   <View style={styles.quote}>
-                    <Text selectable style={styles.quoteText}>
-                      {selectedWord.example}
-                    </Text>
+                    <ExampleText
+                      word={selectedWord}
+                      sentence={selectedWord.example}
+                      style={styles.quoteText}
+                    />
                     {!!selectedWord.translation && (
                       <Text
                         selectable
@@ -176,9 +179,11 @@ export function WordDetailsModal({
                   <Text style={styles.label}>PDF örnekleri</Text>
                   {selectedWord.examples.map((item, index) => (
                     <View key={index} style={[styles.quote, { marginTop: 10 }]}>
-                      <Text selectable style={styles.quoteText}>
-                        {item.example}
-                      </Text>
+                      <ExampleText
+                        word={selectedWord}
+                        sentence={item.example}
+                        style={styles.quoteText}
+                      />
                       <Text selectable style={styles.muted}>
                         {item.translation}
                       </Text>
@@ -203,9 +208,11 @@ export function WordDetailsModal({
                         </Text>
                       )}
                       {!!sense.example && (
-                        <Text selectable style={styles.quoteText}>
-                          {sense.example}
-                        </Text>
+                        <ExampleText
+                          word={selectedWord}
+                          sentence={sense.example}
+                          style={styles.quoteText}
+                        />
                       )}
                       {!!sense.translation && (
                         <Text selectable style={styles.muted}>
