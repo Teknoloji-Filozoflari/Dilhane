@@ -8,6 +8,10 @@ import {
 import { reviewQueue } from "./review-queue.ts";
 import { learningWrongGroups, grammarCards, grammarDue } from "./learning.ts";
 import { checkRetention, checkWeights } from "./fsrs.ts";
+import {
+  validateVocabularyTests,
+  type VocabularyResult,
+} from "./vocabulary-test.ts";
 
 export const DEFAULT_NEW_WORD_GOAL = 5;
 export const MAX_DAILY_REVIEW_LIMIT = 1000;
@@ -30,6 +34,8 @@ export type StudyPreferences = {
   // A personal FSRS weight set, when one was fitted and accepted.
   fsrsWeights?: number[];
   fsrsFit?: FsrsFit;
+  // The last results of the vocabulary-size test, oldest first.
+  vocabularyTests?: VocabularyResult[];
 };
 export type StudyActivity = {
   startedOn?: string;
@@ -69,6 +75,10 @@ export function validateStudyPreferences(value: unknown): StudyPreferences {
   const weights =
     row.fsrsWeights !== undefined ? checkWeights(row.fsrsWeights) : undefined;
   const fit = row.fsrsFit !== undefined ? checkFit(row.fsrsFit) : undefined;
+  const tests =
+    row.vocabularyTests !== undefined
+      ? validateVocabularyTests(row.vocabularyTests)
+      : undefined;
   return {
     dailyNewWordGoal: row.dailyNewWordGoal,
     ...(row.weeklyReviewGoal !== undefined
@@ -82,6 +92,7 @@ export function validateStudyPreferences(value: unknown): StudyPreferences {
       : {}),
     ...(weights ? { fsrsWeights: weights } : {}),
     ...(fit ? { fsrsFit: fit } : {}),
+    ...(tests?.length ? { vocabularyTests: tests } : {}),
   };
 }
 // Changes some preferences and drops the ones set to null; the rest stay as

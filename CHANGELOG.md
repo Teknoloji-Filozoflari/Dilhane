@@ -107,6 +107,13 @@ içinde ayrıca tutulur.
   sözcüklerin ne kadarını bildiğine (öğrenme kaydı olan kartlar, çekimleri ve
   temel sözcükler; özel adlar hariç) göre %96,5 hedefine yakınlıkla sıralanır;
   yeni sözcükler listelenir. Öğrenilmiş kart yoksa sıralama yapılmaz.
+- **Kelime dağarcığı tahmini** (İlerlemem): kartlarının kanıtladığı tek kelime
+  sayısı (alt sınır) ve 64 kelimelik evet/hayır testi. Test her CEFR
+  seviyesinden sekiz gerçek ve toplam on altı uydurma kelime sorar; uydurmalara
+  verilen “Biliyorum” cevapları tahmini düzeltir, oranları %40'ı aşarsa sayı
+  üretilmez. Sonuç, uygulamanın ~8.500 kelimelik CEFR listesinden yaklaşık %80
+  aralıkla verilir ve yalnızca **Sonucu kaydet** denirse
+  `studyPreferences.vocabularyTests` içinde (en çok 12) saklanır.
 
 ### Değişti
 
@@ -117,7 +124,8 @@ içinde ayrıca tutulur.
   davranış ve aralıklar aynıdır.
 - Çekimli sözcükleri köke indiren kod `src/lemma.ts` içine taşındı; metin
   seviyesi analizi ve hikâye önerileri aynı kuralları kullanır (davranış
-  değişmedi).
+  değişmedi). Öğrenilmiş kartlardan bilinen sözcük kümesi `src/known-words.ts`
+  içine taşındı; hikâye önerisi ve kelime tahmini ortak kullanır.
 
 ### Düzeltildi
 

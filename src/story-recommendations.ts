@@ -1,7 +1,6 @@
-import type { Notebook, Story, Word } from "./model.ts";
-import { firstLearnedDay } from "./daily-study.ts";
+import type { Notebook, Story } from "./model.ts";
+import { knownWordSet } from "./known-words.ts";
 import { lemmaCandidates } from "./lemma.ts";
-import { normalizeWord } from "./word-enrichment.ts";
 
 // A reader follows a text comfortably when about 95% of its running words are
 // familiar (the same threshold the level estimate uses); at 98% reading is
@@ -39,26 +38,6 @@ const BASIC = new Set(
 
 // The same word pattern the server's level analysis reads.
 const WORD = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g;
-
-// A card counts once its first learning was recorded, or when it is an old
-// card that was already scheduled before first-learning days were stored.
-export function isLearnedCard(word: Word, today: string): boolean {
-  const learned = firstLearnedDay(word);
-  if (learned) return learned <= today;
-  return !!word.review && !word.studyActivity?.startedOn;
-}
-
-// Single words the reader has learned. A phrase card says nothing certain
-// about the separate words in it, so only one-word cards count.
-export function knownWordSet(words: Word[], today: string): Set<string> {
-  const known = new Set<string>();
-  for (const word of words) {
-    if (!isLearnedCard(word, today)) continue;
-    const key = normalizeWord(word.word);
-    if (key && !/\s/.test(key)) known.add(key);
-  }
-  return known;
-}
 
 // Judges a lower-case running word against the learner's words. Inflected
 // forms count ("reads" for a learned "read"); the cache keeps long libraries

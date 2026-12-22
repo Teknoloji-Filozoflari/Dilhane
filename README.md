@@ -112,7 +112,7 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 | **Kelime testleri** | Klasik kart, İngilizce→Türkçe, Türkçe→İngilizce, yazılı cevap, cümleden boşluk doldurma ve dikte (dinle ve yaz) modlarıyla çalış.                  |
 | **Gramer**          | Tense, Modality ve kişisel başlıklarda not tut; koşul cümleleri, edilgen çatı, dolaylı anlatım, edatlar ve tanımlıklar için hazır Türkçe konu anlatımlarını oku ve özetini notuna kopyala; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap. |
 | **Sınavlar**        | Test hazırla, çalışma/deneme modunu kullan, yarım oturuma devam et; yanlışlarını yeniden çöz ve haftalık karma mini sınav yap.                     |
-| **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; haftalık özeti (geçen haftanın aynı günleriyle) ve son 16 haftanın çalışma yoğunluğu haritasını, son 14 günün doğru/yanlış grafiğini, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör; sık unuttuğun kelimelerle tekrar tarihlerini değiştirmeyen mini sınav çöz. |
+| **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; haftalık özeti (geçen haftanın aynı günleriyle) ve son 16 haftanın çalışma yoğunluğu haritasını, son 14 günün doğru/yanlış grafiğini, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör; sık unuttuğun kelimelerle tekrar tarihlerini değiştirmeyen mini sınav çöz; kartlarının kanıtladığı kelime sayısını ve 64 kelimelik evet/hayır testiyle (uydurma kelimelerle düzeltilmiş, aralıklı) kelime dağarcığı tahminini gör. |
 | **Hazır paketler**  | Altı hazır kelime paketinden (günlük hayat, seyahat, iş hayatı, öbek fiiller, fikir ve tartışma, deyimler) birini önizle, tek tıkla ekle; defterinde olan kelimeler atlanır. |
 | **Aktarım**         | CSV/TSV ya da Anki .apkg dosyasını önizle ve sütunları eşleştir; onayla içe aktar; CSV, TSV, Anki metni veya Anki paketi olarak dışa aktar.                                      |
 
@@ -251,7 +251,7 @@ GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native de
 | [Gramer ve sınav tekrarları](docs/GRAMMAR-EXAM-LEARNING.md) | Yanlışlar, gramer alıştırmaları ve haftalık karma          |
 | [Gramer konu anlatımları](docs/GRAMMAR-LESSONS.md)          | Hazır anlatımlar, kalite kuralları ve notuma ekleme        |
 | [İstatistikler](docs/LEARNING-PROGRESS.md)                  | Gerçek geçmiş, tekilleştirme ve ölçüm sınırları            |
-| [İlerleme içgörüleri](docs/STUDY-INSIGHTS.md)               | Haftalık özet, çalışma yoğunluğu ve hikâye önerisi         |
+| [İlerleme içgörüleri](docs/STUDY-INSIGHTS.md)               | Haftalık özet, yoğunluk, hikâye önerisi, kelime tahmini    |
 | [Kelime aktarımı](docs/WORD-TRANSFER.md)                    | CSV/TSV, eşleştirme, yinelenenler ve Anki metni            |
 | [Hazır kelime paketleri](docs/WORD-PACKS.md)                | Paket içeriği, ekleme kuralları ve yeni paket hazırlama    |
 | [Arayüz](docs/UI-POLISH.md)                                 | Mevcut tema korunarak yapılan iyileştirmeler               |

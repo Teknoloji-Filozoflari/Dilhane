@@ -13,6 +13,7 @@ import { styles } from "../styles";
 import { TrendChart } from "./TrendChart";
 import { StudyHeatmap } from "./StudyHeatmap";
 import { WeeklySummaryCard } from "./WeeklySummaryCard";
+import { VocabularyEstimateCard } from "./VocabularyEstimateCard";
 import { metric } from "./metric";
 import { WeakWordQuiz } from "./WeakWordQuiz";
 export function ProgressPanel({
@@ -221,6 +222,13 @@ export function ProgressPanel({
         geçmişi bu sürümden sonraki cevaplarda oluşur; bilinmeyen geçmiş
         tamamlanmaz.
       </Text>
+      <Text style={styles.h2}>Kelime dağarcığı tahmini</Text>
+      <VocabularyEstimateCard
+        data={data}
+        today={report.today}
+        disabled={disabled}
+        persist={persist}
+      />
       <Text style={styles.h2}>Sık unutulan kelimeler</Text>
       <Text style={styles.hint}>
         En az iki kayıtlı “tekrar/hatırlamadım” cevabı olan öğeler. Yanlış

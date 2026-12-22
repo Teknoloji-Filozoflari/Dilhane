@@ -2,10 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { emptyNotebook } from "../src/backup-core.ts";
 import { lemmaCandidates } from "../src/lemma.ts";
+import { isLearnedCard, knownWordSet } from "../src/known-words.ts";
 import {
   bandOf,
-  isLearnedCard,
-  knownWordSet,
   recommendStories,
   textCoverage,
   wordTest,

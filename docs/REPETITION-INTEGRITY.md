@@ -52,6 +52,9 @@ anahtarlar atılır, geçersiz değer yedekten geri yüklemede reddedilir:
   olduğundan hiç değişmez). Kümenin ne zaman ve kaç tekrardan ayarlandığı, ayrı
   tutulan kelimelerdeki hata (`before` / `after`, log kaybı) ile birlikte tutulur.
   **Varsayılana dön** ikisini birden siler.
+- `vocabularyTests` (en çok 12 kayıt): kaydedilmiş kelime dağarcığı testi
+  sonuçları. Tekrar zamanlamasını etkilemez; **Varsayılana dön** onlara
+  dokunmaz. Ayrıntı için [İlerleme içgörüleri](STUDY-INSIGHTS.md).
 
 **Geride kaldım** (`src/catch-up.ts`): bir günden fazla gecikmiş kart sayısı 10'a
 ulaşınca **Bugün** sayfasında önerilir. `spreadBacklog`, en çok unutulan kartları
