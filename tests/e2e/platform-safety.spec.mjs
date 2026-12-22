@@ -139,6 +139,9 @@ test("two real windows never overwrite each other's change to the same record", 
   request,
 }) => {
   const second = await context.newPage();
+  // Otherwise it would fetch the other window's change by itself within 15
+  // seconds, and there would be nothing left to refuse.
+  await second.route("**/api/notebook/revision", (route) => route.abort());
   await Promise.all([page.goto("/"), second.goto("/")]);
   await openPlan(page);
   await openPlan(second);

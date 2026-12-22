@@ -3,6 +3,7 @@ import {
   notebookFixture,
   openPage,
   openWordForm,
+  resize,
   savedNotebook,
   storyAction,
 } from "./fixture.mjs";
@@ -120,7 +121,7 @@ test("the meaning balloon is readable: whole, on screen and off its word", async
   const balloon = page.getByRole("tooltip");
   const calls = page.getByRole("button", { name: `Call: ${meaning}` });
   for (const width of [1280, 360]) {
-    await page.setViewportSize({ width, height: 720 });
+    await resize(page, { width, height: 720 });
     for (let i = 0; i < 24; i++) {
       const word = calls.nth(i);
       await word.scrollIntoViewIfNeeded();
