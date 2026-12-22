@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { makeBackup } from "../src/backup-core.ts";
+import { englishLibrary } from "../src/library.ts";
+import { makeLibraryBackup } from "../src/library-backup.ts";
 import { writeBackupArchive, readBackupArchive } from "./backup-archive.mjs";
 import { notebookFixture } from "../tests/e2e/fixture.mjs";
 const image = process.argv[process.argv.indexOf("--image") + 1];
@@ -151,7 +152,7 @@ try {
   const archive = join(directory, "source.zip");
   await writeBackupArchive(
     archive,
-    makeBackup(data, {
+    makeLibraryBackup(englishLibrary(data), {
       sections: ["stories", "words", "grammar", "exams"],
       includeAudio: true,
     }),
@@ -176,12 +177,13 @@ try {
   const restored = await json("/api/backups/restore", {
     token: source.token,
     sections: source.sections,
+    languages: ["en"],
     mode: "replace",
     revision: null,
   });
-  assert.equal(restored.data.grammar[0].body, data.grammar[0].body);
+  assert.equal(restored.data.desks.en.grammar[0].body, data.grammar[0].body);
   const range = await fetch(
-    base + "/api/story-audio/" + restored.data.stories[0].audioId,
+    base + "/api/story-audio/" + restored.data.desks.en.stories[0].audioId,
     { headers: { Range: "bytes=0-7" } },
   );
   assert.equal(range.status, 206);
@@ -209,13 +211,14 @@ try {
       : restored,
   );
   const fullAudio = await fetch(
-    base + "/api/story-audio/" + persisted.data.stories[0].audioId,
+    base + "/api/story-audio/" + persisted.data.desks.en.stories[0].audioId,
   );
   assert.deepEqual(Buffer.from(await fullAudio.arrayBuffer()), bytes);
-  const changed = {
-    ...persisted.data,
-    grammar: [{ ...persisted.data.grammar[0], body: "İkinci kayıt" }],
-  };
+  const desk = persisted.data.desks.en;
+  const changed = englishLibrary({
+    ...desk,
+    grammar: [{ ...desk.grammar[0], body: "İkinci kayıt" }],
+  });
   const update = await fetch(base + "/api/notebook", {
     method: "PUT",
     headers: { "Content-Type": "application/json", Origin: base },
@@ -247,16 +250,12 @@ try {
   const output = join(directory, "download.zip");
   await writeFile(output, Buffer.from(await download.arrayBuffer()));
   const checked = await readBackupArchive(output, join(directory, "stage"));
-  assert.equal(checked.bundle.data.grammar[0].body, "İkinci kayıt");
-  assert.deepEqual(checked.bundle.data.words, current.data.words);
-  assert.deepEqual(
-    checked.bundle.data.studyPreferences,
-    current.data.studyPreferences,
-  );
-  assert.deepEqual(
-    checked.bundle.data.grammar[0].exercises,
-    data.grammar[0].exercises,
-  );
+  const packed = checked.bundle.desks.en.data;
+  const stored = current.data.desks.en;
+  assert.equal(packed.grammar[0].body, "İkinci kayıt");
+  assert.deepEqual(packed.words, stored.words);
+  assert.deepEqual(packed.studyPreferences, stored.studyPreferences);
+  assert.deepEqual(packed.grammar[0].exercises, data.grammar[0].exercises);
   assert.equal(checked.audioFiles.size, 1);
 
   // Backups to a folder are confined to the image's backup root and are

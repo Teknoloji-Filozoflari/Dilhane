@@ -147,7 +147,7 @@ const server = createNotebookServer({
   accessToken: PASSWORD,
 });
 await new Promise((resolve) => server.listen(PORT, "127.0.0.1", resolve));
-// Another device of the same person, changing the notebook on the server.
+// Another device of the same person, changing the English desk on the server.
 async function notebook(change) {
   const { request } = await import("node:http");
   const call = (method, body) =>
@@ -174,13 +174,12 @@ async function notebook(change) {
       req.end(body && JSON.stringify(body));
     });
   const current = await call("GET");
-  if (!change) return current.data;
+  if (!change) return current.data?.desks.en;
   const saved = await call("PUT", {
-    data: change(current.data),
+    data: { version: 2, desks: { en: change(current.data.desks.en) } },
     revision: current.revision,
   });
   assert.ok(saved.revision, JSON.stringify(saved));
-  return saved.data;
 }
 const words = (data) => (data?.words ?? []).map((item) => item.word);
 

@@ -1,6 +1,8 @@
 <div align="center">
 
-# English Desk
+<img src="assets/logo.png" alt="" width="96" />
+
+# Dilhane
 
 **Her gün biraz. Her kelimede ileri.**
 
@@ -12,13 +14,13 @@ Hikâyelerden kelime topla, aktif hatırlamayla çalış, gramerini pekiştir ve
 ![React Native](https://img.shields.io/badge/React%20Native-0.86-61DAFB?logo=react&logoColor=white)
 ![License](https://img.shields.io/badge/License-GPL%203.0%2B-blue)
 
-[Hızlı kurulum](#docker-ile-hızlı-kurulum) · [Özellikler](#çalışma-alanların) · [Yedekleme](#verilerin-ve-yedeklerin) · [Belgeler](#belgeler) · [Geliştirme](#geliştirme-ve-doğrulama)
+[Hızlı kurulum](#docker-ile-hızlı-kurulum) · [Diller](#birden-çok-dil) · [Özellikler](#çalışma-alanların) · [Yedekleme](#verilerin-ve-yedeklerin) · [Belgeler](#belgeler) · [Geliştirme](#geliştirme-ve-doğrulama)
 
 </div>
 
-![English Desk günlük çalışma paneli](docs/images/dashboard.png)
+![Dilhane günlük çalışma paneli](docs/images/dashboard.png)
 
-English Desk, React Native ve Expo ile geliştirilen kişisel İngilizce çalışma defteridir. Bilgisayarda yerel web uygulaması olarak çalışır; Docker ile kurulduğunda bilgisayarına ayrıca Node.js veya Python yüklemen gerekmez.
+Dilhane, React Native ve Expo ile geliştirilen kişisel dil çalışma defteridir (önceki adı: English Desk). Öğrendiğin her dilin kendi masası olur: İngilizce ve Almanca hazır sözlükle gelir, başka diller elle kayıtla çalışılır. Bilgisayarda yerel web uygulaması olarak çalışır; Docker ile kurulduğunda bilgisayarına ayrıca Node.js veya Python yüklemen gerekmez.
 
 **Yeni kurulum boş bir defterle başlar.** Görseller ve testler örnek kayıtlar kullanır. Depo ve Docker imajı kişisel hikâyelerini, kelimelerini, seslerini veya yedeklerini içermez.
 
@@ -28,24 +30,24 @@ English Desk, React Native ve Expo ile geliştirilen kişisel İngilizce çalı�
 
 | Sistem  | Dosya                                   | Kurulum                                                                                   |
 | ------- | --------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Windows | `English-Desk-…-win-x64.exe`            | Çift tıkla, kurulum sihirbazını izle. İmzasız olduğu için SmartScreen'de **Ek bilgi → Yine de çalıştır** gerekebilir. |
-| Arch, Manjaro, EndeavourOS | `English-Desk-…-linux-x64.pacman` | `sudo pacman -U ./English-Desk-*.pacman` |
-| Fedora | `English-Desk-…-linux-x86_64.rpm` | `sudo dnf install ./English-Desk-*.rpm` |
-| Debian/Ubuntu | `English-Desk-…-linux-amd64.deb` | `sudo apt install ./English-Desk-*.deb` |
-| NixOS | `English-Desk-…-linux-x86_64.AppImage` | Aşağıdaki NixOS bölümüne bak. |
-| Diğer Linux | `English-Desk-…-linux-x86_64.AppImage` | `chmod +x English-Desk-*.AppImage` ve çalıştır. Arch tabanlılarda AppImage için `fuse2` paketi gerekir. |
+| Windows | `Dilhane-…-win-x64.exe`            | Çift tıkla, kurulum sihirbazını izle. İmzasız olduğu için SmartScreen'de **Ek bilgi → Yine de çalıştır** gerekebilir. |
+| Arch, Manjaro, EndeavourOS | `Dilhane-…-linux-x64.pacman` | `sudo pacman -U ./Dilhane-*.pacman` |
+| Fedora | `Dilhane-…-linux-x86_64.rpm` | `sudo dnf install ./Dilhane-*.rpm` |
+| Debian/Ubuntu | `Dilhane-…-linux-amd64.deb` | `sudo apt install ./Dilhane-*.deb` |
+| NixOS | `Dilhane-…-linux-x86_64.AppImage` | Aşağıdaki NixOS bölümüne bak. |
+| Diğer Linux | `Dilhane-…-linux-x86_64.AppImage` | `chmod +x Dilhane-*.AppImage` ve çalıştır. Arch tabanlılarda AppImage için `fuse2` paketi gerekir. |
 
-Paketle kurduğunda uygulama menüde **English Desk** adıyla görünür; terminalden `english-desk` ile de açılır.
+Paketle kurduğunda uygulama menüde **Dilhane** adıyla görünür; terminalden `english-desk` ile de açılır.
 
 **İkon.** `.deb`, `.rpm` ve `.pacman` paketleri uygulamayı ikonuyla menüye ekler. AppImage kurulum yapmadığı için menüye kendiliğinden girmez, ama açılan pencere ve görev çubuğu ikonu gösterir.
 
-**Ses.** Kelimeleri okuyan 🔊 düğmesi bilgisayarındaki İngilizce sesi kullanır; ses yoksa düğme gösterilmez. Linux'ta bunun için `speech-dispatcher` ve `espeak-ng` gerekir: Debian/Ubuntu paketi bunları birlikte önerir (`sudo apt install speech-dispatcher speech-dispatcher-espeak-ng`), Fedora'da `sudo dnf install speech-dispatcher speech-dispatcher-espeak-ng`, Arch'ta `sudo pacman -S speech-dispatcher espeak-ng`, NixOS'ta `services.speechd.enable = true;`. Kurduktan sonra uygulamayı yeniden aç.
+**Ses.** Kelimeleri okuyan 🔊 düğmesi bilgisayarındaki, çalıştığın dile ait sesi kullanır; o dilin sesi yoksa düğme gösterilmez. Linux'ta bunun için `speech-dispatcher` ve `espeak-ng` gerekir: Debian/Ubuntu paketi bunları birlikte önerir (`sudo apt install speech-dispatcher speech-dispatcher-espeak-ng`), Fedora'da `sudo dnf install speech-dispatcher speech-dispatcher-espeak-ng`, Arch'ta `sudo pacman -S speech-dispatcher espeak-ng`, NixOS'ta `services.speechd.enable = true;`. Kurduktan sonra uygulamayı yeniden aç.
 
 **Güncellemeler.** Paketle kurulan masaüstü uygulaması açıldıktan kısa süre sonra GitHub Releases'ta yeni sürüm olup olmadığına bakar; bunun için yalnızca sürüm bilgisi istenir. Yeni sürüm varsa sorar, sen onaylamadan hiçbir şey indirmez; defterin, yedeklerin ve seslerin güncellemeden etkilenmez. Windows kurulumu, AppImage, `.deb`, `.rpm` ve `.pacman` bu yolla güncellenebilir; NixOS paketi güncellemeyi Nix'e bırakır. **Alt** tuşuyla açılan menüde **Yardım → Güncellemeleri denetle** elle denetler, **Açılışta güncellemeleri denetle** seçeneği bunu kapatır (`ENGLISH_DESK_DISABLE_UPDATES=1` ortam değişkeni de kapatır). **Sistem ve gizlilik → Çevrimdışı mod** açıkken güncelleme denetimi de yapılmaz.
 
 **Sorun raporu.** **Yardım → Sorun raporu paketini kaydet** sürüm, sistem, dosya boyutları ve kayıt sayılarını içeren bir JSON dosyası oluşturur. Kelime, hikâye ve not metni ile klasör yolları rapora girmez; bir sorun bildirirken ekleyebilirsin.
 
-Defter ve yedekler uygulama veri klasöründe tutulur: Windows'ta `%APPDATA%\English Desk\data`, Linux'ta `~/.config/English Desk/data`. Daha önce web sürümünü veya Docker'ı kullandıysan eski uygulamadan **Yedeği indir → Tam yedek** ile ZIP al, masaüstü uygulamasında **Yedekten geri yükle** ile aktar.
+Defter ve yedekler uygulama veri klasöründe tutulur: Windows'ta `%APPDATA%\English Desk\data`, Linux'ta `~/.config/English Desk/data`. Klasör eski adını korur; böylece ad değişikliğinden önceki defterin yerinde kalır. Daha önce web sürümünü veya Docker'ı kullandıysan eski uygulamadan **Yedeği indir → Tam yedek** ile ZIP al, masaüstü uygulamasında **Yedekten geri yükle** ile aktar.
 
 Kaynak koddan paket üretmek için: `npm ci` ve ardından `npm run desktop:build` (Linux'ta AppImage, .deb, .rpm ve .pacman, Windows'ta .exe; .rpm için `rpm`, .pacman için `bsdtar` ve `zstd` kurulu olmalı; çıktı `release/` klasöründe). Geliştirme sırasında `npm run desktop` uygulamayı derleyip açar.
 
@@ -54,11 +56,11 @@ Kaynak koddan paket üretmek için: `npm ci` ve ardından `npm run desktop:build
 AppImage'ı indir ve repodaki Nix paketiyle sar:
 
 ```sh
-nix-build packaging/nix --arg appimage "\"$PWD/English-Desk-0.2.0-linux-x86_64.AppImage\""
+nix-build packaging/nix --arg appimage "\"$PWD/Dilhane-0.2.0-linux-x86_64.AppImage\""
 ./result/bin/english-desk
 ```
 
-Kalıcı kurmak için `nix-env -i ./result` kullan ya da `configuration.nix` içinde `environment.systemPackages` listesine `(pkgs.callPackage ./English-Desk/packaging/nix/package.nix { appimage = ./English-Desk-0.2.0-linux-x86_64.AppImage; })` ekle. Hızlıca denemek için `nix-shell -p appimage-run --run "appimage-run English-Desk-*.AppImage"` de yeterli.
+Kalıcı kurmak için `nix-env -i ./result` kullan ya da `configuration.nix` içinde `environment.systemPackages` listesine `(pkgs.callPackage ./English-Desk/packaging/nix/package.nix { appimage = ./Dilhane-0.2.0-linux-x86_64.AppImage; })` ekle. Hızlıca denemek için `nix-shell -p appimage-run --run "appimage-run Dilhane-*.AppImage"` de yeterli.
 
 ## Başka bilgisayardan ve telefondan
 
@@ -68,7 +70,7 @@ Defterini kendi sunucuna kurup aynı deftere başka bir bilgisayardan (tarayıc�
 sh Sunucu-Kur.sh
 ```
 
-Betik parolayı üretir ve bağlanacağın adresi yazar. Uygulamalarda **⇄ Sunucu bağlantısı** ile bu adresi seçersin. Sunucu **zorunlu değildir**: masaüstü uygulaması bilgisayardaki, Android uygulaması telefondaki defterle açılır.
+Betik parolayı üretir ve bağlanacağın adresi yazar. Masaüstünde **⇄ Sunucu bağlantısı**, telefonda **Menü → Sunucu bağlantısı** ile bu adresi seçersin. Sunucu **zorunlu değildir**: masaüstü uygulaması bilgisayardaki, Android uygulaması telefondaki defterle açılır.
 
 [Kurulum, defteri taşıma, Android ve internetten güvenli erişim →](docs/SERVER.md)
 
@@ -117,6 +119,33 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 
 [Docker kurulumu, doğrulama, taşıma ve sorun giderme →](docs/DOCKER.md)
 
+## Birden çok dil
+
+Her dilin hikâyeleri, kelimeleri, gramer notları, sınavları, tekrarları ve hedefleri ayrıdır. Dili değiştirince yalnız o dilin kayıtları görünür; öbür dilinki olduğu gibi bekler. Dil seçici bilgisayarda sol menünün, telefonda ekranın üstündedir; **+ Dil ekle** ile yeni masa açılır. Son açık dil o cihazda hatırlanır.
+
+| Dil | Hazır gelenler |
+| --- | --- |
+| **İngilizce** | Otomatik sözlük, cümle çevirisi, çekimli hâlleri tanıma, seviye tahmini, kelime ailesi, hazır kelime paketleri, zamanlar, modal fiiller ve konu anlatımları |
+| **Almanca** | Otomatik sözlük (artikel, çoğul ve fiil hâlleriyle), cümle çevirisi, çekimli hâlleri tanıma |
+| İspanyolca, Fransızca, İtalyanca, Portekizce, Felemenkçe, İsveççe, Lehçe, Rusça | Hikâye, kelime, ezber, test, gramer notu, sınav ve cihazda sesi varsa okuma; anlamları kendin yazarsın |
+
+Almanca isimler artikeliyle görünür (**der Bahnhof, Bahnhöfe**). Yazılı cevapta artikel yazmazsan cevap doğru sayılır, yanlış yazarsan belirtilir. `ß` yerine `ss` de kabul edilir.
+
+**Yedeği indir → Tam yedek** bütün dilleri tek dosyaya koyar. Eski yedekler ve eski defter İngilizce masası olarak açılır. Bir dili kaldırmadan önce kaç kayıt silineceği gösterilir ve onayın istenir; bilgisayarda ve sunucuda defterin önceki hâli **Otomatik kopyalar**da kalır.
+
+## Telefon görünümü
+
+![Telefonda Bugün, dil seçimi, okuma ve kelimeler](docs/images/phone.png)
+
+Dar ekranda (900 pikselin altında) sayfalar alttaki beş sekmededir: **Bugün, Hikâyeler, Kelimeler, Gramer, Sınavlar**. Android uygulaması ve telefon tarayıcısı aynı görünümü kullanır.
+
+- **Bugün** kartındaki tek düğme sıradaki çalışmayı açar; iş bittikçe evin pencereleri yanar.
+- Ekleme işleri sağ alttaki **+** düğmesinde, yedek, tema, sunucu bağlantısı ve gizlilik **Menü**dedir.
+- Hikâyede bir kelimeye dokununca anlamı altta açılır; **Kelimelerime ekle** ile kaydedersin. Okurken sekmeler gizlenir.
+- Okurken üstteki hoparlör düğmesi metni, o dilin sesi varsa cihazın sesiyle okur.
+
+Bu belgede bilgisayar düzenindeki adlar kullanılır; telefonda karşılıkları farklıysa ayrıca yazılır.
+
 ## Çalışma alanların
 
 | Alan                | Neler yapabilirsin?                                                                                                                                |
@@ -127,35 +156,35 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 | **Bağlantı grafiği** | **Kelimelerim** içinde: eş/zıt anlamlı kelimeleri, kelime ailelerini ve kelimelerin geçtiği hikâyeleri tek haritada gör; bir noktaya dokunup bağlantılarını, kartını veya hikâyesini aç. |
 | **Kelime ailesi**   | place → replace → replacement gibi aynı kökten kelimeleri kartta aile ağacı olarak gör; önerilen bağı onayla ya da reddet, eksik üyeleri tek tıkla ekle. |
 | **Ezber**           | Seçtiğin kelimeleri ilk öğrenme tarihine bağlı **1, 3, 7, 14, 30 ve 60. günlerde** tekrar et.                                                      |
-| **Kelime testleri** | Klasik kart, İngilizce→Türkçe, Türkçe→İngilizce, yazılı cevap, cümleden boşluk doldurma ve dikte (dinle ve yaz) modlarıyla çalış.                  |
-| **Gramer**          | Tense, Modality ve kişisel başlıklarda not tut; koşul cümleleri, edilgen çatı, dolaylı anlatım, edatlar ve tanımlıklar için hazır Türkçe konu anlatımlarını oku ve özetini notuna kopyala; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap. |
+| **Kelime testleri** | Klasik kart, öğrendiğin dilden Türkçeye, Türkçeden o dile, yazılı cevap, cümleden boşluk doldurma ve dikte (dinle ve yaz) modlarıyla çalış.                  |
+| **Gramer**          | Kişisel başlıklarda not tut; İngilizcede zamanlar, modal fiiller ve koşul cümleleri, edilgen çatı, dolaylı anlatım, edatlar ve tanımlıklar için hazır Türkçe konu anlatımlarından yararlan ve özetini notuna kopyala; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap. |
 | **Sınavlar**        | Test hazırla, çalışma/deneme modunu kullan, yarım oturuma devam et; yanlışlarını yeniden çöz ve haftalık karma mini sınav yap.                     |
 | **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; haftalık özeti (geçen haftanın aynı günleriyle) ve son 16 haftanın çalışma yoğunluğu haritasını, son 14 günün doğru/yanlış grafiğini, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör; sık unuttuğun kelimelerle tekrar tarihlerini değiştirmeyen mini sınav çöz; kartlarının kanıtladığı kelime sayısını ve 64 kelimelik evet/hayır testiyle (uydurma kelimelerle düzeltilmiş, aralıklı) kelime dağarcığı tahminini gör. |
-| **Hazır paketler**  | Altı hazır kelime paketinden (günlük hayat, seyahat, iş hayatı, öbek fiiller, fikir ve tartışma, deyimler) birini önizle, tek tıkla ekle; defterinde olan kelimeler atlanır. |
+| **Hazır paketler**  | İngilizcede altı hazır kelime paketinden (günlük hayat, seyahat, iş hayatı, öbek fiiller, fikir ve tartışma, deyimler) birini önizle, tek tıkla ekle; defterinde olan kelimeler atlanır. |
 | **Aktarım**         | CSV/TSV ya da Anki .apkg dosyasını önizle ve sütunları eşleştir; onayla içe aktar; CSV, TSV, Anki metni veya Anki paketi olarak dışa aktar.                                      |
 
 ### Tek tıkla kelime ve telaffuz
 
-Okuma işlemleri hikâye kartının sağ üstündeki **Menü** düğmesinde toplanır: kelime/ifade kaydetme, ifade veya cümleye not, okundu işareti, okuma görünümü, düzenleme ve silme. Menüden **⚡ Tek tıkla kaydet** açıkken bir kelimeye dokunmak onu cümlesiyle birlikte hemen kartlarına ekler; bilgisayardaki sürümde anlamı sözlükten doldurulur. Kartlardaki 🔊 düğmesi kelimeyi cihazın kendi İngilizce sesiyle okur (tarayıcıda Web Speech, telefonda expo-speech).
+Okuma işlemleri hikâye kartının sağ üstündeki **Menü** düğmesinde toplanır: kelime/ifade kaydetme, ifade veya cümleye not, okundu işareti, okuma görünümü, düzenleme ve silme. Menüden **⚡ Tek tıkla kaydet** açıkken bir kelimeye dokunmak onu cümlesiyle birlikte hemen kartlarına ekler; bilgisayardaki sürümde anlamı sözlükten doldurulur. Kartlardaki 🔊 düğmesi kelimeyi cihazın o dildeki kendi sesiyle okur (tarayıcıda Web Speech, telefonda expo-speech).
 
 Bu hikâyeden kaydettiğin kelimeler metinde, çekimli hâlleriyle birlikte işaretlenir: "call" kartı "called" içinde **call** kısmını renklendirir, ek normal kalır. "look at" gibi ifadeler tek parça işaretlenir. İşaretli yere dokunmak kartı açar; çekimli hâli ayrı kart yapmak için **Menü → Kelime/ifade kaydet** ile aynı kelimeye iki kez dokun.
 
-Hikâye açıldığında metnin **tahmini CEFR seviyesi** gösterilir: kelimeler CEFR-J, Octanove ve Words-CEFR-Dataset listelerinden (çekimli hâlleri kök kelimeye indirilerek) eşleştirilir; metnin en az %95'ini kapsayan en düşük seviye tahmin olarak seçilir. Özel isimler ve listede olmayan kelimeler hesaba katılmaz. **Zor kelimeleri göster** seçilen seviyenin üstünde olup defterinde bulunmayan kelimelerin altını noktalı çizgiyle çizer; seviyen bu bilgisayarda hatırlanır. Kutu **×** ile kapatılır ve bütün hikâyelerde kapalı kalır; **Menü → Tahmini seviyeyi göster** geri getirir.
+İngilizce hikâye açıldığında metnin **tahmini CEFR seviyesi** gösterilir: kelimeler CEFR-J, Octanove ve Words-CEFR-Dataset listelerinden (çekimli hâlleri kök kelimeye indirilerek) eşleştirilir; metnin en az %95'ini kapsayan en düşük seviye tahmin olarak seçilir. Özel isimler ve listede olmayan kelimeler hesaba katılmaz. **Zor kelimeleri göster** seçilen seviyenin üstünde olup defterinde bulunmayan kelimelerin altını noktalı çizgiyle çizer; seviyen bu bilgisayarda hatırlanır. Kutu **×** ile kapatılır ve bütün hikâyelerde kapalı kalır; **Menü → Tahmini seviyeyi göster** geri getirir.
 
 ### Tema ve kısayollar
 
-Sol menüdeki **Tema** bağlantısı Sistem, Açık ve Koyu arasında geçiş yapar; Sistem seçiliyken bilgisayarının ayarı izlenir. Kelime testlerinde ve **Tekrar et** alanında kartı **Boşluk** veya **Enter** ile çevirir, cevabı **1** (hatırlamadım), **2** (zorlandım) veya **3** (hatırladım) ile kaydedersin.
+Sol menüdeki **Tema** bağlantısı Sistem, Açık ve Koyu arasında geçiş yapar; Sistem seçiliyken bilgisayarının ayarı izlenir. Telefonda tema **Menü** içindedir. Kelime testlerinde ve **Tekrar et** alanında kartı **Boşluk** veya **Enter** ile çevirir, cevabı **1** (hatırlamadım), **2** (zorlandım) veya **3** (hatırladım) ile kaydedersin.
 
 ### İlk çalışma günün
 
-1. **Hikâyeler** bölümünden bir metin ekle veya **Kelimelerim → + Kelime ekle** ile kart oluştur.
+1. **Hikâyeler** bölümünden bir metin ekle veya **Kelimelerim → + Kelime ekle** ile kart oluştur (telefonda **Kelimeler → Kelime ekle → Elle yaz**).
 2. Karttaki **Ezbere ekle** düğmesini kullan. **Ezber → Ezberlenecekler** içinde çalışıp **Ezberledim** ile başlangıç gününü kaydet.
-3. **Bugün** panelindeki tekrar kısayollarını kullan. Kartı açmak veya cevabı görmek yeterli değildir; cevabını kaydettiğinde sayaçlar güncellenir.
-4. **Bugün → İlerlemem · İstatistikleri aç** ile kaydedilmiş çalışma geçmişini incele.
+3. **Bugün** panelindeki tekrar kısayollarını kullan; telefonda **Çalışmaya başla** sıradaki işi açar. Kartı açmak veya cevabı görmek yeterli değildir; cevabını kaydettiğinde sayaçlar güncellenir.
+4. **Bugün → İlerlemem · İstatistikleri aç** (telefonda **Bugün → İlerlemem**) ile kaydedilmiş çalışma geçmişini incele.
 
 Gecikmiş ezber tekrarlarında gerçek cevap günü saklanır; ilk öğrenme gününe bağlı takvim kaymaz ve günde bir adım tamamlanır. Ezber dışındaki **Tekrar et** alanı FSRS aralıklı tekrar algoritmasını kullanır: her kelimenin ne kadar zor olduğunu ve ne kadar sağlam hatırlandığını cevaplarından öğrenir, kartı unutmak üzereyken tekrar sorar. FSRS öncesinden kalan kartlar bir kez sıfırdan başlar: hepsi tekrar sırasına girer ve ilk cevaptan itibaren yeniden planlanır. **Bugün** sayfasındaki **Çalışma serisi** art arda kelime çalıştığın günleri sayar.
 
-**Bugün → Tekrar ayarların** ile tekrarı kendine göre ayarlarsın:
+**Bugün → Tekrar ayarların** (telefonda **Bugün → Hedef ve tekrar ayarları**) ile tekrarı kendine göre ayarlarsın:
 
 - **Hedef hatırlama oranı** (%80–%95, önerilen %90): yüksek oran daha sık, düşük oran daha seyrek tekrar demektir.
 - **Günlük tekrar sınırı**: zamanı gelen kelime çoksa en çok unutulanlar önce gelir, kalanlar sonraki günleri bekler; yeni kelime hedefinden ayrıdır.
@@ -166,7 +195,7 @@ Hikâyeden kaydedilen ifadenin özgün cümlesi korunur. Aynı ifade farklı hik
 
 ![Gramer başlıkları ve kişisel notlar](docs/images/grammar.png)
 
-**Alt başlıkları yönet** ile gramer ve sınav başlıklarını düzenleyebilirsin. Başlığı silmek içerikleri silmez: notlar **Genel konular**, testler **Genel testler** altında kalır. Gramer/yanlış soru tekrarları ayrı geçmişe yazılır; eski sınav sonuçları değiştirilmez.
+**Alt başlıkları yönet** (telefonda **Başlık ekle veya düzenle**) ile gramer ve sınav başlıklarını düzenleyebilirsin. Başlığı silmek içerikleri silmez: notlar **Genel konular**, testler **Genel testler** altında kalır. Gramer/yanlış soru tekrarları ayrı geçmişe yazılır; eski sınav sonuçları değiştirilmez.
 
 ## Verilerin ve yedeklerin
 
@@ -216,7 +245,7 @@ ZIP ile kurduysan yeni kaynak arşivini ayrı klasöre açıp Docker rehberindek
 - Yerel sunucu açıkken kayıtlı içerik ve çalışma akışları internet gerektirmez. Bulut hesabı ve çevrimdışı yazma kuyruğu yoktur; birden çok cihaz, kendi sunucundaki tek deftere bağlanarak kullanılır ([ayrıntı](docs/SERVER.md)).
 - Docker imajında temel yerel kaynaklar vardır. Argos Türkçe çeviri modeli ayrıca kurulur; bazı sözlük sorguları kelimeyi internet servislerine gönderir. PDF metin çıkarma cihazda yapılır. **Sistem ve gizlilik → Çevrimdışı mod** internet sözlüklerini, çeviri kurulumunu ve güncelleme denetimini tamamen kapatır; uygulamanın hangi durumda hangi adrese bağlandığı [Güvenlik ve veri](docs/SECURITY-AND-DATA.md#internete-ne-zaman-bağlanır) belgesinde tablo olarak yer alır.
 - **Linux ve Windows** masaüstü uygulaması ile yerel web sürümü bütün özellikleri içerir. **Android** uygulaması telefondaki defterle sunucusuz çalışır; PDF, ZIP yedeği, hikâye sesi ve otomatik sözlük için sunucuna bağlanır. APK'yı GitHub'daki **Android app** iş akışı derler ve emülatörde dener. iOS için paket yoktur. [Platform ayrıntıları](docs/PLATFORMS-AND-SYNC.md)
-- Anki `.apkg` paketlerinden not alanları ve etiketler alınır; ses, resim, cloze ve Anki tekrar takvimi aktarılmaz. Dışa aktarılan paket kelimeleri yeni kart olarak “English Desk” destesine ekler.
+- Anki `.apkg` paketlerinden not alanları ve etiketler alınır; ses, resim, cloze ve Anki tekrar takvimi aktarılmaz. Dışa aktarılan paket kelimeleri yeni kart olarak “Dilhane” destesine ekler.
 - Hesap sistemi yoktur. Varsayılan kurulum yalnız bu bilgisayardan (`127.0.0.1`) erişilir ve parola istemez. Uygulamayı yerel ağa açacaksan `ENGLISH_DESK_ACCESS_TOKEN` ile erişim parolası belirle; Docker için [ağdan erişim adımları](docs/DOCKER.md#yerel-ağdan-erişim-isteğe-bağlı) ve güvenlik notları belgededir. Masaüstü uygulaması her açılışta rastgele bir anahtar kullanır.
 
 İki pencere aynı defteri değiştirirse eski revizyonla yazma reddedilir; sayfayı yenileyip güncel kayıttan devam et. Dosya okunamayacak kadar bozulduysa uygulama içi geri yükleme de revizyonu okuyamaz: bozuk dosyayı ve yedekleri koruyarak ayrı dosya kurtarma gerekir.
@@ -254,7 +283,7 @@ npm run check:native
 
 Derleme ve uçtan uca testleri sırayla çalıştır. Kurulu Chrome için PowerShell'de `$env:PLAYWRIGHT_CHANNEL = 'chrome'` ayarla. `check:native` yalnız Android/iOS JavaScript çıktılarının bozulmadığını denetler; kurulabilir paket üretmez; APK'yı **Android app** iş akışı derler.
 
-22 Aralık 2026 son kalite kontrolünde **467 birim/entegrasyon ve 270 masaüstü/mobil tarayıcı testi geçti** (yalnız masaüstüne özgü 2 test mobilde atlanır). TypeScript, web ve native JavaScript derlemeleri başarılıydı. Android uygulaması yalnız emülatörde denenir; fiziksel telefonda test yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
+22 Aralık 2026 son kalite kontrolünde **519 birim/entegrasyon ve 296 masaüstü/mobil tarayıcı testi geçti** (yalnız bir düzene özgü 10 test öbüründe atlanır). TypeScript, web ve native JavaScript derlemeleri başarılıydı. Android uygulaması yalnız emülatörde denenir; fiziksel telefonda test yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
 
 GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native derleme ve tarayıcı kontrollerini çalıştırır; **Security** workflow'u çalışma zamanı bağımlılıklarını haftalık denetler. **Docker** workflow'u imajı derler; yerel API, veri volume'ü, yeniden oluşturma ve yedekleme testlerinden sonra yeni sürümün amd64 arşivini yayımlar. Yayımlanan sürüm tekrar yazılmaz; yeni yayın için uygulama sürümü artırılır.
 
@@ -275,11 +304,11 @@ GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native de
 | [İlerleme içgörüleri](docs/STUDY-INSIGHTS.md)               | Haftalık özet, yoğunluk, hikâye önerisi, kelime tahmini    |
 | [Kelime aktarımı](docs/WORD-TRANSFER.md)                    | CSV/TSV, eşleştirme, yinelenenler ve Anki metni            |
 | [Hazır kelime paketleri](docs/WORD-PACKS.md)                | Paket içeriği, ekleme kuralları ve yeni paket hazırlama    |
-| [Arayüz](docs/UI-POLISH.md)                                 | Mevcut tema korunarak yapılan iyileştirmeler               |
+| [Arayüz](docs/UI-POLISH.md)                                 | Bilgisayar ve telefon düzeni, korunan tema               |
 
 ## Lisans ve katkı
 
-Copyright © 2026 English Desk contributors. Kaynak kodu [GNU GPL 3.0 veya sonraki sürümleri](LICENSE) altında sunulur (`GPL-3.0-or-later`). Yerel dil kaynakları kendi lisanslarını korur: [WordNet](resources/WORDNET-LICENSE.txt), [CEFR-J / Octanove](resources/cefr/README.md), [Words-CEFR-Dataset](resources/cefr/Words-CEFR-Dataset-LICENSE.txt).
+Copyright © 2026 Dilhane contributors. Kaynak kodu [GNU GPL 3.0 veya sonraki sürümleri](LICENSE) altında sunulur (`GPL-3.0-or-later`). Yerel dil kaynakları kendi lisanslarını korur: [WordNet](resources/WORDNET-LICENSE.txt), [CEFR-J / Octanove](resources/cefr/README.md), [Words-CEFR-Dataset](resources/cefr/Words-CEFR-Dataset-LICENSE.txt).
 
 Katkı vermek için [CONTRIBUTING.md](CONTRIBUTING.md), değişiklikler için [CHANGELOG.md](CHANGELOG.md), güvenlik bildirimleri için [SECURITY.md](SECURITY.md) dosyasına bak.
 

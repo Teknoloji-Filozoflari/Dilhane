@@ -1,4 +1,4 @@
-# English Desk · Güvenlik ve veri
+# Dilhane · Güvenlik ve veri
 
 Bu belge verinin nerede durduğunu, uygulamanın internete ne zaman bağlandığını ve defterini ağda, yedeklerde ve paylaştığın dosyalarda nasıl koruyacağını anlatır. Güvenlik açığı bildirmek için [SECURITY.md](../SECURITY.md) dosyasına bak.
 
@@ -11,9 +11,11 @@ Bu belge verinin nerede durduğunu, uygulamanın internete ne zaman bağlandığ
 - Yedekler isteğe bağlı olarak **parola ile şifrelenir**. Klasöre alınan otomatik yedekler şifresizdir.
 - Veriler diskte şifrelenmez; bilgisayarının diskini işletim sistemi ile şifrelemen önerilir.
 
-Yerel kullanımdaki ayarların hepsi uygulamada **Sistem ve gizlilik** (kenar çubuğunun altı) penceresindedir.
+Yerel kullanımdaki ayarların hepsi uygulamada **Sistem ve gizlilik** penceresindedir (bilgisayarda kenar çubuğunun altı, telefonda **Menü**).
 
 ## Veriler nerede?
+
+Klasör ve ayar adları uygulamanın eski adını (English Desk) korur; böylece ad değişikliği mevcut defterini yerinden oynatmaz.
 
 | Kurulum                       | Veri klasörü                                                        |
 | ----------------------------- | ------------------------------------------------------------------- |
@@ -45,9 +47,12 @@ Uygulama kendiliğinden hiçbir şey göndermez. İnternete yalnızca aşağıda
 | Kelime tanımı ve türleri         | `api.dictionaryapi.dev`                                                         | Aranan İngilizce kelime                   | Kelime yerleşik sözlükte ve kayıtlı sonuçlarda yoksa.                                |
 | Eş/zıt anlamlı, kısa açıklama    | `api.datamuse.com`                                                              | Aranan İngilizce kelime                   | Aynı durumda.                                                                        |
 | Türkçe karşılık                  | `en.wiktionary.org`                                                             | Aranan İngilizce kelime                   | Aynı durumda.                                                                        |
+| Almanca kelime                   | `de.wiktionary.org`                                                             | Aranan Almanca kelime                     | Almanca masasında, kelime kayıtlı sonuçlarda yoksa. |
 | Örnek cümle                      | `api.dictionaryapi.dev`                                                         | Aranan İngilizce kelime                   | Kelimenin örneği yerleşik kaynaklarda ve kayıtlı sonuçlarda yoksa.                   |
 | Türkçe çeviriyi kur (isteğe bağlı) | `github.com` (uv), `pypi.org` ve `files.pythonhosted.org` (Python paketleri), `argos-net.com` (model) | Hiçbir kişisel veri; yalnızca indirme     | Yalnızca **Türkçe çeviriyi kur** dediğinde. Dosyalar sağlama toplamıyla doğrulanır. |
 | Güncelleme denetimi (masaüstü) | GitHub Releases (`github.com`, `objects.githubusercontent.com`) | Defter verisi yok; yalnızca sürüm bilgisi dosyası istenir | Açılışta ve **Yardım → Güncellemeleri denetle** ile. Sen onaylamadan indirmez. |
+
+Kelime şu durumlarda aranır: kart eklerken veya **Sözlükten tamamla** dediğinde ve telefon düzeninde hikâyedeki, kartı olmayan bir kelimeye dokunduğunda (anlamı göstermek için). Öbür dillerde internet sözlüğü kullanılmaz.
 
 Bunların dışında defter içeriğin, hikâyelerin, notların ve seslerin hiçbir yere gönderilmez. PDF metin çıkarma ve çeviri (kurulduktan sonra) cihazda çalışır. Sözlük sorgularında giden adrese yalnızca kelime eklenir; seni veya defterini tanıtan bir bilgi eklenmez. Her internet bağlantısında olduğu gibi karşı taraf istek yapan bağlantının IP adresini görür.
 
@@ -120,7 +125,7 @@ Parola koruması **ağ trafiğini şifrelemez**. Düz `http://` adresinde parola
 **Sistem ve gizlilik → Klasöre otomatik yedek** defterin (isteğe bağlı sesleriyle) tam yedeğini seçtiğin klasöre düzenli olarak yazar: harici disk, senkronize edilen bir klasör vb.
 
 - Sıklığı (6 saat – haftada bir) ve kaç yedek saklanacağını (3–30) seçersin. Defter son yedekten beri değişmediyse yeni dosya yazılmaz.
-- Her yedek `english-desk-auto-YYYYMMDD-HHMMSS.zip` adını (UTC saati) taşır. Dosya önce gizli bir geçici adla yazılır, tamamlanınca adlandırılır; yarım dosya yedek gibi görünmez.
+- Her yedek `dilhane-auto-YYYYMMDD-HHMMSS.zip` adını (UTC saati) taşır; ad değişikliğinden önceki `english-desk-auto-…` yedekleri de sayılır ve aynı kuralla silinir. Dosya önce gizli bir geçici adla yazılır, tamamlanınca adlandırılır; yarım dosya yedek gibi görünmez.
 - Eskiler silinirken **yalnızca bu adla eşleşen düzenli dosyalara** dokunulur. Klasörde başka dosyaların varsa silinmez.
 - Klasör seçilirken oluşturulur ve yazılabilirliği denenir. Zamanlanmış çalışma kayıp bir klasörü **yeniden oluşturmaz**; harici disk takılı değilse hata olarak gösterilir ve disk takılınca devam eder.
 - Bu yedekler **şifresizdir**. Klasör bir bulut hizmetiyle eşitleniyorsa defterinin kopyası o hizmete de gider. Önemli yedekleri ayrıca parola ile şifreleyerek al.

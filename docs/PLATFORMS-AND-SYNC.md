@@ -136,7 +136,7 @@ Bu tablo gelecek uygulama için öneridir; yukarıdaki özellikler mevcut değil
 Android paketi `com.teknolojifilozoflari.englishdesk` adıyla **Android app** iş
 akışında derlenir. `tests/android/smoke.mjs` APK'yı Android 14 emülatöründe
 kullanır: telefondaki defter, sunucuya bağlanma ve giriş, kayıt, başka cihazdan
-gelen değişiklik, yedek indirme, geri tuşu ve telefondaki deftere dönüş. Fiziksel
+gelen değişiklik, menü, yedek indirme, geri tuşu ve telefondaki deftere dönüş. Fiziksel
 telefonda test yapılmadı. iOS paketi üretilmedi.
 
 APK, GitHub'daki `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` ve

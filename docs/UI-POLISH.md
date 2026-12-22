@@ -1,5 +1,7 @@
 # FAZ 8 — Mevcut arayüzün iyileştirilmesi
 
+> **Güncel durum (Aralık 2026):** 900 pikselin altındaki telefon düzeni baştan tasarlandı (`src/notebook/mobile/`): altta beş sekme, tek menü, alttan açılan paneller. Tasarım ve gerekçesi: [Dilhane tasarımı](superpowers/specs/2026-12-22-dilhane-design.md). Aşağıdaki bölümler Faz 8 kaydıdır; bilgisayar düzeni için geçerlidir, mobil gezinmeyle ilgili satırlar eski düzeni anlatır.
+
 ## İnceleme ve korunan tasarım
 
 Uygulamanın mevcut tasarım sistemi incelendikten sonra hedefli düzeltmeler yapıldı.

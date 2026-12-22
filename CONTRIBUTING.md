@@ -1,6 +1,6 @@
 # Katkı rehberi
 
-English Desk kişisel bir çalışma defteridir; yine de düzeltme ve öneriler
+Dilhane kişisel bir çalışma defteridir; yine de düzeltme ve öneriler
 memnuniyetle karşılanır. Başlamadan önce kısa bir sorun (issue) açıp ne yapmak
 istediğini yazman, çakışan işi önler.
 

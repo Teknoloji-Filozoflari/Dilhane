@@ -1,4 +1,4 @@
-# English Desk · Docker kurulumu
+# Dilhane · Docker kurulumu
 
 Docker kurulumu bilgisayarda Node.js, npm veya Python yüklemeni gerektirmez. Windows/macOS için Docker Desktop; Linux için Docker Engine ve Compose eklentisi gerekir. Docker servisi çalışıyor olmalıdır.
 

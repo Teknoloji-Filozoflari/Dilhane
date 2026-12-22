@@ -43,7 +43,7 @@ Eski defterin yerinde durur; sonra ona eklediklerin sunucuya gitmez.
 
 ## 3. Bağlan
 
-Masaüstünde ve telefonda adres kaydedilmeden önce denenir; ulaşılamıyorsa nedeni yazılır. Parolayı sunucunun kendi giriş sayfası sorar, uygulama parolayı saklamaz. Oturum 30 gün sürer.
+Masaüstünde **⇄ Sunucu bağlantısı**, Android uygulamasında **Menü → Sunucu bağlantısı** kullanılır. Adres kaydedilmeden önce denenir; ulaşılamıyorsa nedeni yazılır. Parolayı sunucunun kendi giriş sayfası sorar, uygulama parolayı saklamaz. Oturum 30 gün sürer.
 
 Şifresiz `http://` yalnız özel adreslere (yerel ağ, VPN) kabul edilir; internetteki bir adres `https://` ile başlamalıdır.
 

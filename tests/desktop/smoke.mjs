@@ -41,10 +41,8 @@ try {
   const saved = await page.evaluate(async () => {
     const current = await (await fetch("/api/notebook")).json();
     const data = current.data ?? {
-      version: 1,
-      stories: [],
-      words: [],
-      grammar: [],
+      version: 2,
+      desks: { en: { version: 1, stories: [], words: [], grammar: [] } },
     };
     const response = await fetch("/api/notebook", {
       method: "PUT",
@@ -168,7 +166,9 @@ try {
       headers: { Authorization: `Bearer ${PASSWORD}` },
     });
     assert.ok(
-      (await stored.json()).data.words.some((w) => w.word === "harbour"),
+      (await stored.json()).data.desks.en.words.some(
+        (w) => w.word === "harbour",
+      ),
     );
 
     dialog = await chooseConnection();

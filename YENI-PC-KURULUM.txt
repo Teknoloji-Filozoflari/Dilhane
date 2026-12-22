@@ -1,6 +1,6 @@
 # Klasörü başka bilgisayarda açma
 
-1. English Notebook proje klasörünün tamamını yazma iznin olan bir konuma kopyala. Uygulamayı kapattıktan sonra kopyala; özellikle `data/notebook.sqlite`
+1. Dilhane proje klasörünün tamamını yazma iznin olan bir konuma kopyala. Uygulamayı kapattıktan sonra kopyala; özellikle `data/notebook.sqlite`
    kişisel hikâye, kelime ve notlarını; `data/story-audio/` seslerini içerir.
    GitHub'dan yalnız kodu çekmek bu kişisel dosyaları getirmez.
 2. Windows'ta `Baslat.cmd` dosyasına çift tıkla. Linux x64'te proje klasöründe
@@ -24,6 +24,6 @@ Linux başlatıcısı x64/glibc içindir; `curl`, `tar` ve `sha256sum` gerekir.
 Başlatıcı Linux üzerinde gerçek cihazda henüz doğrulanmadı. Çeviri kurulumu
 başarısız olsa da uygulama açılır; daha sonra yeniden denenir.
 
-8081 portunda başka bir English Notebook kopyası çalışıyorsa başlatıcı onu
+8081 portunda başka bir Dilhane kopyası çalışıyorsa başlatıcı onu
 senin klasörün sanmaz; önce o sunucuyu kapatmanı ister. İşin bitince
 terminalde Ctrl+C ile yerel sunucuyu durdur.
