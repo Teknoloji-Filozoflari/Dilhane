@@ -167,6 +167,10 @@ içinde ayrıca tutulur.
 
 ### Düzeltildi
 
+- Çalışma zamanı bağımlılık denetimindeki yüksek önemli uyarılar: Expo'nun iOS
+  proje aracındaki `plist`, `package.json` içindeki `overrides` ile 5.x
+  sürümüne alındı (GHSA-rwwr-mcmf-whxp); `semver` güncellendi. `simple-plist`
+  yeni `plist` sürümünü kendisi isteyince `overrides` kaydı kaldırılabilir.
 - Kelime formundaki **Fiilin halleri** etiketlerinde bozuk Türkçe karakterler
   ("D?zenli") düzeltildi.
 - Linux uygulamasında 🔊 düğmesi ve dikte ses çıkarmıyordu: uygulama sistemin

@@ -112,6 +112,8 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 | **Bugün**           | Bekleyen ve tamamlanan tekrarları gör; günlük yeni kelime hedefini değiştir; çalışma ekranlarına doğrudan geç.                                     |
 | **Hikâyeler**       | PDF, TXT veya Markdown ekle; seviyeye göre ara/filtrele; okundu işaretle; bildiğin kelime oranına göre sıradaki uygun hikâyeyi öğren; kayıtlı ses ve cümle zamanlamalarıyla çalış. |
 | **Kelimelerim**     | Hikâyeden kelime ve ifade kaydet; çoklu anlam, özgün kaynak cümle, kendi örneklerin, etiket ve fiil çekimlerini aynı kartta tut.                   |
+| **Bağlantı grafiği** | **Kelimelerim** içinde: eş/zıt anlamlı kelimeleri, kelime ailelerini ve kelimelerin geçtiği hikâyeleri tek haritada gör; bir noktaya dokunup bağlantılarını, kartını veya hikâyesini aç. |
+| **Kelime ailesi**   | place → replace → replacement gibi aynı kökten kelimeleri kartta aile ağacı olarak gör; önerilen bağı onayla ya da reddet, eksik üyeleri tek tıkla ekle. |
 | **Ezber**           | Seçtiğin kelimeleri ilk öğrenme tarihine bağlı **1, 3, 7, 14, 30 ve 60. günlerde** tekrar et.                                                      |
 | **Kelime testleri** | Klasik kart, İngilizce→Türkçe, Türkçe→İngilizce, yazılı cevap, cümleden boşluk doldurma ve dikte (dinle ve yaz) modlarıyla çalış.                  |
 | **Gramer**          | Tense, Modality ve kişisel başlıklarda not tut; koşul cümleleri, edilgen çatı, dolaylı anlatım, edatlar ve tanımlıklar için hazır Türkçe konu anlatımlarını oku ve özetini notuna kopyala; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap. |
@@ -240,7 +242,7 @@ npm run check:native
 
 Derleme ve uçtan uca testleri sırayla çalıştır. Kurulu Chrome için PowerShell'de `$env:PLAYWRIGHT_CHANNEL = 'chrome'` ayarla. `check:native` yalnız deneysel Android/iOS JavaScript çıktılarının bozulmadığını denetler; kurulabilir paket üretmez.
 
-8 Aralık 2026 son kalite kontrolünde **228 birim/entegrasyon ve 169 masaüstü/mobil tarayıcı testi geçti** (yalnız masaüstüne özgü 1 klavye testi mobilde atlanır). TypeScript, web ve native JavaScript derlemeleri başarılıydı. Fiziksel cihaz testi yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
+22 Aralık 2026 son kalite kontrolünde **446 birim/entegrasyon ve 262 masaüstü/mobil tarayıcı testi geçti** (yalnız masaüstüne özgü 2 test mobilde atlanır). TypeScript, web ve native JavaScript derlemeleri başarılıydı. Fiziksel cihaz testi yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
 
 GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native derleme ve tarayıcı kontrollerini çalıştırır; **Security** workflow'u çalışma zamanı bağımlılıklarını haftalık denetler. **Docker** workflow'u imajı derler; yerel API, veri volume'ü, yeniden oluşturma ve yedekleme testlerinden sonra yeni sürümün amd64 arşivini yayımlar. Yayımlanan sürüm tekrar yazılmaz; yeni yayın için uygulama sürümü artırılır.
 
@@ -253,7 +255,7 @@ GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native de
 | [Günlük panel](docs/DAILY-STUDY.md)                         | Hedefler, sayaçlar ve süre tahmini                         |
 | [Tekrar sistemi](docs/REPETITION-INTEGRITY.md)              | Sabit takvim, kalıcılık ve veri bütünlüğü                  |
 | [Kelime testleri](docs/WORD-PRACTICE.md)                    | Modlar, cevap değerlendirme ve tekrar kaydı                |
-| [Bağlam ve ifadeler](docs/CONTEXT-LEARNING.md)              | Kaynak cümleleri, çoklu anlam ve kişisel örnekler          |
+| [Bağlam ve ifadeler](docs/CONTEXT-LEARNING.md)              | Kaynak cümleleri, çoklu anlam, kelime ailesi ve bağlantı grafiği |
 | [Gramer ve sınav tekrarları](docs/GRAMMAR-EXAM-LEARNING.md) | Yanlışlar, gramer alıştırmaları ve haftalık karma          |
 | [Gramer konu anlatımları](docs/GRAMMAR-LESSONS.md)          | Hazır anlatımlar, kalite kuralları ve notuma ekleme        |
 | [İstatistikler](docs/LEARNING-PROGRESS.md)                  | Gerçek geçmiş, tekilleştirme ve ölçüm sınırları            |
