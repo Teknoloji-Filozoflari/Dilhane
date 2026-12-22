@@ -9,6 +9,19 @@ içinde ayrıca tutulur.
 
 ### Eklendi
 
+- Kendi sunucundaki deftere başka bilgisayardan ve telefondan erişim
+  ([docs/SERVER.md](docs/SERVER.md)): `Sunucu-Kur.sh` parola üretip sunucuyu
+  yerel ağda ya da alan adıyla HTTPS üzerinden (Caddy) kurar.
+- **Android uygulaması (APK)**: telefondaki defterle sunucusuz çalışır; istersen
+  **⇄ Sunucu bağlantısı** ile kendi sunucundaki deftere bağlanır. GitHub'da
+  derlenir ve emülatörde denenir.
+- Masaüstü uygulamasında **⇄ Sunucu bağlantısı**: bu bilgisayardaki defter
+  (varsayılan) ya da kendi sunucun. İki defter ayrı kalır.
+- Birden çok cihaz aynı anda açıkken değişiklikler kayıt kayıt birleştirilir ve
+  açık sayfalar kendiliğinden güncellenir. Aynı kayıt iki yerde değiştiyse
+  uyarı gösterilir; önceden ikinci cihazın her kaydı reddediliyordu.
+- `ENGLISH_DESK_TRUST_PROXY=1`: ters vekil sunucu arkasında hatalı parola
+  denemeleri cihaz başına sayılır.
 - Kelime ailesi: içinde başka bir kelime geçen kelimeler (place → replace →
   replacement, displace, misplace) kartta **Aile ağacı** olarak görünür.
   Uygulama olası bağı sorar, **Aileye ekle** ya da **İlgisiz** ile sen karar

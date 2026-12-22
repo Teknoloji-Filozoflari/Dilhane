@@ -60,6 +60,18 @@ nix-build packaging/nix --arg appimage "\"$PWD/English-Desk-0.2.0-linux-x86_64.A
 
 Kalıcı kurmak için `nix-env -i ./result` kullan ya da `configuration.nix` içinde `environment.systemPackages` listesine `(pkgs.callPackage ./English-Desk/packaging/nix/package.nix { appimage = ./English-Desk-0.2.0-linux-x86_64.AppImage; })` ekle. Hızlıca denemek için `nix-shell -p appimage-run --run "appimage-run English-Desk-*.AppImage"` de yeterli.
 
+## Başka bilgisayardan ve telefondan
+
+Defterini kendi sunucuna kurup aynı deftere başka bir bilgisayardan (tarayıcı veya masaüstü uygulaması) ve Android telefondan bağlanabilirsin; nereden eklersen ekle sunucuya kaydolur:
+
+```sh
+sh Sunucu-Kur.sh
+```
+
+Betik parolayı üretir ve bağlanacağın adresi yazar. Uygulamalarda **⇄ Sunucu bağlantısı** ile bu adresi seçersin. Sunucu **zorunlu değildir**: masaüstü uygulaması bilgisayardaki, Android uygulaması telefondaki defterle açılır.
+
+[Kurulum, defteri taşıma, Android ve internetten güvenli erişim →](docs/SERVER.md)
+
 ## Docker ile hızlı kurulum
 
 Docker Desktop veya Docker Engine + Compose kurulu ve çalışıyor olmalı. Repoyu klonla:
@@ -201,9 +213,9 @@ ZIP ile kurduysan yeni kaynak arşivini ayrı klasöre açıp Docker rehberindek
 
 ## Çevrimdışı kullanım ve platformlar
 
-- Yerel sunucu açıkken kayıtlı içerik ve çalışma akışları internet gerektirmez. Sunucusuz PWA, bulut hesabı veya otomatik cihaz senkronizasyonu yoktur.
+- Yerel sunucu açıkken kayıtlı içerik ve çalışma akışları internet gerektirmez. Bulut hesabı ve çevrimdışı yazma kuyruğu yoktur; birden çok cihaz, kendi sunucundaki tek deftere bağlanarak kullanılır ([ayrıntı](docs/SERVER.md)).
 - Docker imajında temel yerel kaynaklar vardır. Argos Türkçe çeviri modeli ayrıca kurulur; bazı sözlük sorguları kelimeyi internet servislerine gönderir. PDF metin çıkarma cihazda yapılır. **Sistem ve gizlilik → Çevrimdışı mod** internet sözlüklerini, çeviri kurulumunu ve güncelleme denetimini tamamen kapatır; uygulamanın hangi durumda hangi adrese bağlandığı [Güvenlik ve veri](docs/SECURITY-AND-DATA.md#internete-ne-zaman-bağlanır) belgesinde tablo olarak yer alır.
-- **Desteklenen platform Linux ve Windows bilgisayardaki yerel web uygulamasıdır.** Android/iOS kaynakları deneysel olarak duruyor ve yalnız JavaScript derlemesinin bozulmadığı denetlenir; **hazır APK/IPA bulunmaz, mobil sürüm desteklenmez ve yeni özellik almaz**. Native sürümde JSON paylaşımı vardır; PDF, ZIP/ses aktarımı, ses oynatımı ve sözlük yalnız bilgisayarda çalışır.
+- **Linux ve Windows** masaüstü uygulaması ile yerel web sürümü bütün özellikleri içerir. **Android** uygulaması telefondaki defterle sunucusuz çalışır; PDF, ZIP yedeği, hikâye sesi ve otomatik sözlük için sunucuna bağlanır. APK'yı GitHub'daki **Android app** iş akışı derler ve emülatörde dener. iOS için paket yoktur. [Platform ayrıntıları](docs/PLATFORMS-AND-SYNC.md)
 - Anki `.apkg` paketlerinden not alanları ve etiketler alınır; ses, resim, cloze ve Anki tekrar takvimi aktarılmaz. Dışa aktarılan paket kelimeleri yeni kart olarak “English Desk” destesine ekler.
 - Hesap sistemi yoktur. Varsayılan kurulum yalnız bu bilgisayardan (`127.0.0.1`) erişilir ve parola istemez. Uygulamayı yerel ağa açacaksan `ENGLISH_DESK_ACCESS_TOKEN` ile erişim parolası belirle; Docker için [ağdan erişim adımları](docs/DOCKER.md#yerel-ağdan-erişim-isteğe-bağlı) ve güvenlik notları belgededir. Masaüstü uygulaması her açılışta rastgele bir anahtar kullanır.
 
@@ -251,6 +263,7 @@ GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native de
 | Rehber                                                      | Kapsam                                                     |
 | ----------------------------------------------------------- | ---------------------------------------------------------- |
 | [Docker](docs/DOCKER.md)                                    | Kurulum, hazır imaj, port, taşıma, çeviri ve sorun giderme |
+| [Kendi sunucun](docs/SERVER.md)                             | Başka bilgisayar, Android, HTTPS ve defteri taşıma         |
 | [Güvenlik ve veri](docs/SECURITY-AND-DATA.md)               | Veri konumu, internet bağlantıları, parola, şifreli yedek  |
 | [Günlük panel](docs/DAILY-STUDY.md)                         | Hedefler, sayaçlar ve süre tahmini                         |
 | [Tekrar sistemi](docs/REPETITION-INTEGRITY.md)              | Sabit takvim, kalıcılık ve veri bütünlüğü                  |

@@ -1,6 +1,6 @@
 # FAZ 9 — Platform uyumluluğu ve senkronizasyon değerlendirmesi
 
-> **Karar (Aralık 2026):** Desteklenen platform Linux ve Windows bilgisayardaki yerel web uygulamasıdır. Android/iOS kaynakları deneysel olarak korunur; yeni özellikler yalnız masaüstü web için geliştirilir ve mobil sürüm için paket yayımlanmaz.
+> **Karar (Aralık 2026, güncel):** Defter varsayılan olarak cihazda durur: Linux ve Windows'ta masaüstü uygulaması / yerel web, Android'de APK. İsteyen kendi sunucusundaki tek deftere bu uygulamalardan ve tarayıcıdan bağlanır ([Kendi sunucun](SERVER.md)). iOS için paket yayımlanmaz. Aşağıdaki bölümler Faz 9 değerlendirmesidir; değişen satırlar güncellendi.
 
 ## Sonuç ve kapsam
 
@@ -16,7 +16,7 @@ hale getirildi ve CI'a eklendi. Geniş native ekranlardaki kayıt açıklaması 
 
 | Özellik                                  | Yerel web                                                                                  | Android / iOS kaynak uygulaması                                                      |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| Çalıştırma                               | Node.js 24+ yerel sunucu ve tarayıcı                                                       | Expo / React Native                                                                  |
+| Çalıştırma | Node.js 24+ yerel sunucu ve tarayıcı | Android: APK. iOS: yalnız kaynak kod |
 | Kalıcı veri                              | `data/notebook.sqlite`, yerel `/api/notebook`                                              | AsyncStorage, `english-desk-native-v1` anahtarı                                      |
 | Kelime, ezber, gramer, sınav, istatistik | Ortak veri modeli ve çalışma motorları                                                     | Aynı ortak model ve motorlar; JavaScript derlemesi doğrulandı                        |
 | Kelime dosyaları                         | CSV / TSV / Anki metin dosyası, tarayıcı seçici ve indirme                                 | Aynı metin biçimleri, Expo dosya seçici ve paylaşım menüsü                           |
@@ -24,7 +24,7 @@ hale getirildi ve CI'a eklendi. Geniş native ekranlardaki kayıt açıklaması 
 | Hikâye içe aktarma                       | PDF, TXT, Markdown; PDF okuyucu dosyaları yerel                                            | TXT / Markdown; PDF desteklenmiyor ve arayüz bunu açıklıyor                          |
 | Hikâye sesi                              | Yerel MP3 ve zamanlamalar                                                                  | Oynatıcı uygulanmamış; web sürümüne yönlendiren açıklama mevcut                      |
 | Otomatik sözlük                          | Yerel API; bazı zenginleştirme kaynakları internet veya kurulmuş çeviri servisi gerektirir | Otomatik sözlük işlemleri desteklenmiyor; elle kayıt ve çalışma devam eder           |
-| Bulut / cihazlar arası senkronizasyon    | Yok                                                                                        | Yok                                                                                  |
+| Birden çok cihaz | Kendi sunucundaki tek defter | Android uygulaması aynı sunucuya bağlanır; telefondaki defter ayrı kalır |
 
 Platform ayrımları `.web.ts` / `.web.tsx` modülleri ve gerektiğinde `Platform.OS`
 üzerinden yapılır. Depolama, yedekleme, dosya seçimi, PDF, ses ve web klavye
@@ -42,16 +42,18 @@ Web'de **internetsiz kullanım ile yerel sunucunun kapalı olması farklıdır**
 - İlk bağımlılık kurulumu / container imajı hazırlama internet gerektirebilir.
   Otomatik sözlük kaynakları erişilemezken mevcut içerik korunur; elle kayıt
   çalışır. Bütün sözlük özellikleri çevrimdışı çalışıyormuş gibi sunulmaz.
-- Native yerel çalışma katmanı AsyncStorage kullanır; web sunucusuna bağlanmaz.
+- Android uygulaması telefondaki defter için AsyncStorage kullanır. Sunucu
+  seçilirse sunucunun kendi web uygulamasını gösterir; iki defter ayrıdır.
   Cihazdaki kalıcılık, dosya izinleri, paylaşım menüsü ve arka plandan dönüş
   davranışlarının fiziksel cihaz doğrulaması ayrıca gereklidir.
 
 Web depolamasında JSON doğrulaması, revizyon karşılaştırması, sıralı işlemler,
 geçici dosyaya yazma ve yeniden adlandırma mevcut. Önceki geçerli dosyanın
-`data/backups/` kopyası alınır. Farklı pencerenin eski revizyonla yazması 409 ile
-reddedilir; kullanıcı yenileyerek devam eder. Bu koruma mevcut yerel sunucu
-örneği içindir; ayrı makineler veya aynı veri klasörüne yazan birden fazla sunucu
-için dağıtık kilit ya da senkronizasyon protokolü değildir.
+`data/backups/` kopyası alınır. Başka bir pencere ya da cihaz eski revizyonla yazarsa
+sunucu 409 döner; istemci güncel defteri alır, kendi değişikliğini kayıt kayıt
+onun üzerine taşır ve yeniden kaydeder (`src/notebook-merge.ts`). Aynı kayıt iki
+tarafta farklı değiştiyse kaydetmez ve kullanıcıya bildirir. Aynı veri klasörüne
+yazan birden fazla sunucu desteklenmez.
 
 `useNotebook` başarılı kalıcı yazmadan sonra ekran verisini değiştirir.
 Okuma hatası düzenlemeyi kapatır; bozuk veya erişilemeyen kayıt sessizce boş
@@ -84,6 +86,11 @@ hesap kimlik doğrulaması değildir. Mevcut sunucu doğrudan çok kullanıcıl�
 bulut API'si olarak değerlendirilmemelidir.
 
 ## İsteğe bağlı senkronizasyon için mimari karar
+
+Çok cihaz ihtiyacı, defterleri eşitleyerek değil **tek defteri sunucuda tutarak**
+karşılandı: kayıt anında çevrimiçi olmak gerekir, bu yüzden outbox, tombstone ve
+hesap sistemi gerekmez. Aşağıdaki tablo, çevrimdışı kopyaların sonradan
+eşitlenmesi istenirse geçerlidir.
 
 Mevcut kullanımda yerel çalışma ve kullanıcı onaylı yedek aktarımı yeterli.
 Bu fazda otomatik senkronizasyon gerektiren bir hesap/sunucu gereksinimi
@@ -126,12 +133,17 @@ Bu tablo gelecek uygulama için öneridir; yukarıdaki özellikler mevcut değil
   iki gerçek pencerenin eski revizyonla yazmayı reddetmesi ve yenilemeyle kurtarma.
   Mevcut tüm tarayıcı akışlarıyla birlikte 156 test geçti (6 yeni kontrol dahil).
 
-Android package / iOS bundle identifier, EAS profilleri ve imzalama ayarları
-tanımlı değil. APK/AAB/IPA üretilmedi; fiziksel cihaz/emülatör testi yapılmadı.
-Windows/macOS masaüstü uygulama sarmalayıcısı veya kurulum paketi yok; masaüstü
-kullanım yerel web uygulamasıdır. Dockerfile/Compose ve loopback/volume ayarları
-incelendi; bu ortamda Docker CLI bulunamadığından yeni container imajı derlenmedi
-ve container çalışma testi yapılmadı.
+Android paketi `com.teknolojifilozoflari.englishdesk` adıyla **Android app** iş
+akışında derlenir. `tests/android/smoke.mjs` APK'yı Android 14 emülatöründe
+kullanır: telefondaki defter, sunucuya bağlanma ve giriş, kayıt, başka cihazdan
+gelen değişiklik, yedek indirme, geri tuşu ve telefondaki deftere dönüş. Fiziksel
+telefonda test yapılmadı. iOS paketi üretilmedi.
+
+APK, GitHub'daki `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` ve
+`ANDROID_KEY_ALIAS` gizli değerleri tanımlıysa onlarla, yoksa herkese açık test
+anahtarıyla imzalanır. Android bir güncellemeyi yalnız aynı anahtarla imzalıysa
+kurar; anahtar değiştirilecekse eski uygulama kaldırılmadan önce telefondaki
+defterin yedeği alınmalıdır.
 
 Testler sentetik veriler ve ayrı geçici kayıt klasörü kullanır; kişisel defter
 dosyasını kullanmaz. CI yapılandırması güncellendi; uzak CI bu oturumda çalıştırılmadı.

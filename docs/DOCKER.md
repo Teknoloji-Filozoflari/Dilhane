@@ -130,6 +130,8 @@ Varsayılan port yayını `127.0.0.1` ile bilgisayarına sınırlıdır ve parol
 
 ## Yerel ağdan erişim (isteğe bağlı)
 
+> Bunu senin yerine `sh Sunucu-Kur.sh` yapar; alan adı ve HTTPS dahil anlatım: [Kendi sunucun](SERVER.md). Aşağıdakiler elle kurulum içindir.
+
 Uygulamayı telefondan veya ağdaki başka bir bilgisayardan açmak için üç ayarı **birlikte** yap. `Docker.env.example` dosyasını `.env` olarak kopyala ve şunları ekle (adresi kendi bilgisayarınınkiyle değiştir):
 
 ```dotenv

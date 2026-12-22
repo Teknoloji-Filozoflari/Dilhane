@@ -19,6 +19,7 @@ Yerel kullanımdaki ayarların hepsi uygulamada **Sistem ve gizlilik** (kenar ç
 | ----------------------------- | ------------------------------------------------------------------- |
 | Masaüstü (Windows)            | `%APPDATA%\English Desk\data`                                       |
 | Masaüstü (Linux)              | `~/.config/English Desk/data`                                       |
+| Android                       | Telefonda, uygulamanın kendi alanı (sunucuya bağlıyken sunucuda)     |
 | Docker                        | `notebook-data` volume'ü, container içinde `/app/data`              |
 | Kaynak koddan (`npm run ...`) | Projenin `data/` klasörü veya `ENGLISH_DESK_DATA_DIR` ile seçtiğin yer |
 
@@ -64,6 +65,10 @@ Ayar `settings.json` içinde saklanır. Bir sunucuyu kesin çevrimdışı çalı
 ## Erişim parolası (yerel ağ)
 
 Varsayılan kurulum yalnızca bu bilgisayardan erişilebilir olduğu için parola istemez. Uygulamayı telefondan veya başka bir bilgisayardan açmak istiyorsan **parola olmadan ağa açma**: ağdaki herkes defterini okuyabilir ve değiştirebilir.
+
+Hazır kurulum için `sh Sunucu-Kur.sh` kullan: parolayı üretir, internetten erişimde HTTPS'i zorunlu tutar ([Kendi sunucun](SERVER.md)). Aşağıdakiler elle ayar içindir.
+
+Parolayı sunucunun giriş sayfası sorar; masaüstü ve Android uygulamaları parolayı saklamaz, yalnız sunucu adresini hatırlar. Sunucudan gelen sayfa bu uygulamalarda dosyalarına, kamerana, mikrofonuna veya konumuna erişemez ve başka sitelere geçemez; bağlantılar tarayıcında açılır.
 
 ### Parolayı ayarlama
 
