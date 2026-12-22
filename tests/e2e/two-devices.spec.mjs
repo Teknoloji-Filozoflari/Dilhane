@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 
-const read = async (request) => (await request.get("/api/notebook")).json();
+const read = async (request) => savedNotebook(request);
 test.beforeEach(async ({ request }) => {
   const { revision } = await read(request);
   const response = await request.put("/api/notebook", {

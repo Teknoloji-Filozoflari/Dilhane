@@ -56,7 +56,8 @@ function start() {
     }
   });
 }
-export function translateTexts(texts) {
+// Turkish translations of texts in the given language.
+export function translateTexts(texts, language = "en") {
   const operation = queue.then(
     () =>
       new Promise((resolve, reject) => {
@@ -85,7 +86,7 @@ export function translateTexts(texts) {
           },
         };
         child.stdin.write(
-          JSON.stringify({ id: sequence, texts }) + "\n",
+          JSON.stringify({ id: sequence, texts, from: language }) + "\n",
           (error) => {
             if (error) stop("Çeviri servisine ulaşılamadı.");
           },

@@ -1,5 +1,3 @@
-import type { Notebook } from "./model.ts";
-
 // Two devices can have the same notebook open. When one of them saves a copy
 // the other has changed meanwhile, the change made here is moved onto the newer
 // copy: whatever was added, edited or removed here since `base` is applied to
@@ -93,10 +91,10 @@ function mergeFields(base: Plain, mine: Plain, theirs: Plain): Plain {
   return result;
 }
 
-export function mergeNotebooks(
-  base: Notebook,
-  mine: Notebook,
-  theirs: Notebook,
-): Notebook {
-  return mergeFields(base, mine, theirs) as Notebook;
+export function mergeDocuments<T extends object>(
+  base: T,
+  mine: T,
+  theirs: T,
+): T {
+  return mergeFields(base as Plain, mine as Plain, theirs as Plain) as T;
 }

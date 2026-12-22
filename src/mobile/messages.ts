@@ -5,7 +5,7 @@ export type PageMessage =
   | { type: "ready" }
   | { type: "connection" }
   | { type: "back"; handled: boolean }
-  | { type: "speak"; text: string; rate: number }
+  | { type: "speak"; text: string; rate: number; language: string }
   | { type: "file"; name: string; mime: string; base64: string };
 
 export function parsePageMessage(text: string): PageMessage | null {
@@ -30,6 +30,12 @@ export function parsePageMessage(text: string): PageMessage | null {
           typeof value.rate === "number" && value.rate >= 0.1 && value.rate <= 2
             ? value.rate
             : 0.9,
+        // Servers from before other languages say nothing: English.
+        language:
+          typeof value.language === "string" &&
+          /^[a-z]{2}-[A-Z]{2}$/.test(value.language)
+            ? value.language
+            : "en-US",
       };
     case "file": {
       if (typeof value.name !== "string" || typeof value.base64 !== "string")

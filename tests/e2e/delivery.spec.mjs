@@ -3,12 +3,13 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readBackupArchive } from "../../scripts/backup-archive.mjs";
+import { savedNotebook } from "./fixture.mjs";
 
 test.use({ timezoneId: "Europe/Istanbul" });
 const learned = new Date("2026-10-20T12:00:00+03:00");
 const reviewed = new Date("2026-10-21T12:00:00+03:00");
 async function snapshot(request) {
-  return (await request.get("/api/notebook")).json();
+  return savedNotebook(request);
 }
 
 test("CSV to memorization, next-day recall, live reports, fresh browser session and full backup agree", async ({
@@ -145,8 +146,8 @@ test("CSV to memorization, next-day recall, live reports, fresh browser session 
       await (await pending).path(),
       folder,
     );
-    expect(archive.bundle.data.words).toEqual(saved.data.words);
-    expect(archive.bundle.data.studyPreferences).toEqual(
+    expect(archive.bundle.desks.en.data.words).toEqual(saved.data.words);
+    expect(archive.bundle.desks.en.data.studyPreferences).toEqual(
       saved.data.studyPreferences,
     );
     expect(await snapshot(request)).toEqual(saved);

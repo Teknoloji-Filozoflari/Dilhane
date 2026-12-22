@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 
 const card = (id, word, extra = {}) => ({
   id,
@@ -28,7 +28,7 @@ test("synonyms and antonyms with a card open it, in both directions", async ({
     card("w2", "successive"),
     card("w3", "discontinuous"),
   ];
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   await page.goto("/");
   await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();

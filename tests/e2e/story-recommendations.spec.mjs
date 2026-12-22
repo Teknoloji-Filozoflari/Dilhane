@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 
 test.use({ timezoneId: "Europe/Istanbul" });
 const FRUIT = [
@@ -59,7 +59,7 @@ function fixture({ learned = true } = {}) {
   return data;
 }
 async function seed(request, data) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   expect(
     (await request.put("/api/notebook", { data: { data, revision } })).ok(),
   ).toBeTruthy();

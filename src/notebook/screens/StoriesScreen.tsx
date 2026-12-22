@@ -9,6 +9,7 @@ import { StoryRecommendations } from "../components/StoryRecommendations";
 import type { StudyView } from "../hooks/useStudyView";
 import { styles } from "../styles";
 import { storyNoteLabels, type Editor } from "../types";
+import { useLanguage } from "../language";
 type Props = {
   noteFilters: StudyView["noteFilters"];
   data: Notebook;
@@ -49,6 +50,8 @@ export function StoriesScreen({
     notePage,
     setNotePage,
   } = noteFilters;
+  // Coverage is measured with the English word lists.
+  const { levels } = useLanguage();
   const matchedNotes = useMemo(
     () =>
       (data.storyNotes ?? []).filter(
@@ -76,7 +79,9 @@ export function StoriesScreen({
           openEditor("stories", undefined, { level: level ?? "" })
         }
         onRead={onRead}
-        recommendations={<StoryRecommendations data={data} onRead={onRead} />}
+        recommendations={
+          levels && <StoryRecommendations data={data} onRead={onRead} />
+        }
       />
       <View style={styles.sectionHeading}>
         <Text style={styles.h2}>Hikâye notlarım</Text>

@@ -20,7 +20,10 @@ import {
   isLoopbackOrigin,
 } from "./access-control.mjs";
 import { translationReady, stopTranslation } from "./translator.mjs";
-import { createTranslationInstaller } from "./translation-setup.mjs";
+import {
+  createTranslationInstaller,
+  translates,
+} from "./translation-setup.mjs";
 import { analyzeText } from "./text-level.mjs";
 import { apkgToText, MAX_APKG_BYTES, wordsToApkg } from "./anki-package.mjs";
 
@@ -383,11 +386,17 @@ export function createNotebookServer({
           send(403, { error: "Yalnızca yerel uygulama erişebilir." });
           return;
         }
-        if (req.url === "/api/translation/status" && req.method === "GET") {
-          send(200, await translationInstaller.status());
+        const { pathname, searchParams } = new URL(req.url, "http://localhost");
+        const language = searchParams.get("language") ?? "en";
+        if (!translates(language)) {
+          send(400, { error: "Bu dil için Türkçe çeviri yok." });
           return;
         }
-        if (req.url === "/api/translation/install" && req.method === "POST") {
+        if (pathname === "/api/translation/status" && req.method === "GET") {
+          send(200, await translationInstaller.status(language));
+          return;
+        }
+        if (pathname === "/api/translation/install" && req.method === "POST") {
           if (settings.get().offlineMode) {
             send(409, {
               error:
@@ -396,8 +405,8 @@ export function createNotebookServer({
             return;
           }
           try {
-            void translationInstaller.start();
-            send(202, await translationInstaller.status());
+            void translationInstaller.start(language);
+            send(202, await translationInstaller.status(language));
           } catch (error) {
             send(400, { error: error.message });
           }
@@ -507,7 +516,12 @@ export function createNotebookServer({
             chunks.push(chunk);
           }
           const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-          send(200, await store.save(body.data, body.revision));
+          send(
+            200,
+            await store.save(body.data, body.revision, {
+              force: body.keepCopy === true,
+            }),
+          );
         } catch (error) {
           send(error.status ?? 400, { error: error.message });
         }

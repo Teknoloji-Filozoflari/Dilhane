@@ -3,7 +3,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readBackupArchive } from "../../scripts/backup-archive.mjs";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 
 const AUTO = /^english-desk-auto-\d{8}-\d{6}\.zip$/;
 
@@ -13,7 +13,7 @@ async function stored(request) {
   return response.json();
 }
 async function seed(request) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const response = await request.put("/api/notebook", {
     data: { data: notebookFixture(), revision },
   });
@@ -134,7 +134,9 @@ test("automatic backups are scheduled and taken into a chosen folder", async ({
       join(folder, shown),
       join(folder, "unpacked"),
     );
-    expect(opened.bundle.data.stories[0].title).toBe("A quiet morning");
+    expect(opened.bundle.desks.en.data.stories[0].title).toBe(
+      "A quiet morning",
+    );
     await expect(page.getByText(/şifresiz ZIP/)).toBeVisible();
   } finally {
     await rm(folder, { recursive: true, force: true });

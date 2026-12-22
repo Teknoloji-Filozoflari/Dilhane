@@ -98,11 +98,12 @@ if (process.argv.includes("--save")) {
   if (errors.length) throw Error("Review extraction errors before saving");
   const endpoint = appAddress() + "api/notebook";
   const current = await (await appFetch(endpoint)).json();
+  const desk = current.data.desks.en;
   const normalized = (s) => s.replace(/\s+/g, " ").trim().toLowerCase();
   const additions = [];
   for (const story of stories) {
     if (
-      ![...current.data.stories, ...additions].some(
+      ![...desk.stories, ...additions].some(
         (s) =>
           s.id === story.id ||
           s.sourceName === story.sourceName ||
@@ -112,8 +113,8 @@ if (process.argv.includes("--save")) {
       additions.push(story);
   }
   const data = validateNotebook({
-    ...current.data,
-    stories: [...current.data.stories, ...additions],
+    ...desk,
+    stories: [...desk.stories, ...additions],
   });
   const r = await appFetch(endpoint, {
     method: "PUT",
@@ -123,7 +124,7 @@ if (process.argv.includes("--save")) {
   if (!r.ok) throw Error(await r.text());
   const check = await (await appFetch(endpoint)).json();
   for (const s of additions) {
-    const saved = check.data.stories.find((x) => x.id === s.id);
+    const saved = check.data.desks.en.stories.find((x) => x.id === s.id);
     if (saved?.text !== s.text || saved?.level !== s.level)
       throw Error("Verification failed: " + s.title);
   }
@@ -131,7 +132,7 @@ if (process.argv.includes("--save")) {
     JSON.stringify({
       added: additions.length,
       skipped: stories.length - additions.length,
-      total: check.data.stories.length,
+      total: check.data.desks.en.stories.length,
       levels: Object.fromEntries(
         ["A1", "A2", "B1", "B2", "C1"].map((l) => [
           l,

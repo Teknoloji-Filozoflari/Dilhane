@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 import {
   grammarCards,
   recordLearning,
@@ -130,10 +130,10 @@ function fixture() {
   return d;
 }
 async function read(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 async function seed(request, d) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   expect(
     (await request.put("/api/notebook", { data: { data: d, revision } })).ok(),
   ).toBeTruthy();

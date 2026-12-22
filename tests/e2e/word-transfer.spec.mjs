@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 import { apkgToText, wordsToApkg } from "../../scripts/anki-package.mjs";
 import {
   decodeTransferBytes,
@@ -51,7 +51,7 @@ function fixture() {
   return d;
 }
 async function snapshot(request) {
-  return (await request.get("/api/notebook")).json();
+  return savedNotebook(request);
 }
 async function seed(request, data) {
   const { revision } = await snapshot(request);

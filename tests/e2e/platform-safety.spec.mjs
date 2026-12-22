@@ -1,12 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook as snapshot } from "./fixture.mjs";
 
-async function snapshot(request) {
-  const response = await request.get("/api/notebook");
-  expect(response.ok()).toBeTruthy();
-  return response.json();
-}
 test.beforeEach(async ({ request }) => {
   const { revision } = await snapshot(request);
   expect(

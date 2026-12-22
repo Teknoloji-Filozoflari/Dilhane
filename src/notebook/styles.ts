@@ -93,6 +93,17 @@ export const styles = StyleSheet.create({
     letterSpacing: 1.4,
     marginTop: 4,
   },
+  languageButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 56,
+    marginTop: 22,
+    paddingHorizontal: 8,
+    borderRadius: 14,
+    backgroundColor: "#FFFFFF14",
+  },
+  languageName: { fontSize: 16, fontWeight: "600", color: "#FFFEFA" },
   navigation: { gap: 8, marginTop: 14 },
   mobileNavigation: {
     flexDirection: "row",

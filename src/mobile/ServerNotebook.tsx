@@ -81,7 +81,8 @@ export function ServerNotebook({
     const message = parsePageMessage(nativeEvent.data);
     if (message?.type === "ready") setReady(true);
     else if (message?.type === "connection") onConnection();
-    else if (message?.type === "speak") speak(message.text, message.rate);
+    else if (message?.type === "speak")
+      speak(message.text, message.rate, message.language);
     else if (message?.type === "file")
       shareFile(message.name, message.mime, message.base64).catch(() =>
         Alert.alert("Dosya kaydedilemedi", "Tekrar dene."),

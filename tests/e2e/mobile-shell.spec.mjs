@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction } from "./fixture.mjs";
+import { notebookFixture, storyAction, savedNotebook } from "./fixture.mjs";
 
 // The web app inside the Android app: the web view offers one function to post
 // messages with, and no voices, downloads or address bar.
 async function seed(request, change = (data) => data) {
-  const current = await (await request.get("/api/notebook")).json();
+  const current = await savedNotebook(request);
   const response = await request.put("/api/notebook", {
     data: { data: change(notebookFixture()), revision: current.revision },
   });
@@ -56,6 +56,7 @@ test("the page hands speaking, files and the connection to the app", async ({
     type: "speak",
     text: "quiet",
     rate: 0.9,
+    language: "en-US",
   });
 });
 
@@ -73,7 +74,12 @@ test("the phone's back button closes a dialog, then the story, then leaves", asy
   await storyAction(page, "Düzenle");
   await expect(page.locator('[aria-modal="true"]')).toBeVisible();
   // A dialog listens only once it has finished fading in.
-  await page.waitForFunction(() => !document.getAnimations().length);
+  await page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    // The fade may start a moment after the dialog is in the page.
+    for (let still = 0; still < 10; await frame())
+      still = document.getAnimations().length ? 0 : still + 1;
+  });
   expect(await back()).toBe(true);
   await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
   await expect(

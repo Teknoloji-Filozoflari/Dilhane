@@ -5,6 +5,8 @@ import {
   type Notebook,
   type Word,
 } from "./model.ts";
+import { splitArticle, withArticle } from "./german.ts";
+import type { LanguageCode } from "./languages.ts";
 import { normalizeWord } from "./word-enrichment.ts";
 import { wordTypeKey } from "./word-types.ts";
 import { validateWordTags } from "./word-context.ts";
@@ -44,6 +46,8 @@ export type TransferOptions = {
   // type the row names. Built-in packs use this so they never add a second
   // copy of a card the learner has not typed yet.
   matchUntyped?: boolean;
+  // Of the notebook that takes the words; English when left out.
+  language?: LanguageCode;
 };
 export type TransferRow = {
   row: number;
@@ -144,11 +148,16 @@ export function planWordImport(
       const tags = validateWordTags([
         ...new Set([...tagsFromCell(values.tags, options.tags), ...globalTags]),
       ]);
+      const { article, word } =
+        options.language === "de"
+          ? splitArticle(base.word, wordTypeKey(values.type) === "noun")
+          : { article: "" as const, word: base.word };
       const record: Word = {
         id: `transfer-preview-${index}`,
-        word: base.word,
+        word,
+        ...(article ? { noun: { article, plural: "" } } : {}),
         meaning: values.meaning.trim(),
-        type: values.type.trim(),
+        type: values.type.trim() || (article ? "noun" : ""),
         synonyms: "",
         antonyms: "",
         example: values.example,
@@ -338,7 +347,7 @@ export function exportWordTable(
       tags = (w.tags ?? []).map((t) => t.replace(/\s+/g, "_")).join(" ");
     }
     return [
-      w.word,
+      withArticle(w),
       w.meaning,
       w.example,
       tags,

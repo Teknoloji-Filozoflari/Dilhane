@@ -107,8 +107,11 @@ test("a run writes a complete, restorable backup and no temporary files", async 
       "grammar",
       "exams",
     ]);
-    assert.equal(opened.bundle.data.words[0].word, "garden");
-    assert.equal(opened.bundle.data.stories[0].title, "A quiet morning");
+    assert.equal(opened.bundle.desks.en.data.words[0].word, "garden");
+    assert.equal(
+      opened.bundle.desks.en.data.stories[0].title,
+      "A quiet morning",
+    );
     assert.deepEqual([...opened.audioFiles.keys()], ["audio-one"]);
     const status = await backup.status();
     assert.equal(status.lastFile, result.file);
@@ -140,7 +143,7 @@ test("a lost recording does not stop the backup", async () => {
       join(root, "staging"),
     );
     assert.equal(opened.audioFiles.size, 0);
-    assert.equal(opened.bundle.data.words[0].word, "garden");
+    assert.equal(opened.bundle.desks.en.data.words[0].word, "garden");
     assert.match((await backup.status()).lastWarning, /ses dosyaları/);
   });
 });
@@ -245,7 +248,10 @@ test("the schedule takes a backup when due, and only when something changed", as
     // Due and changed.
     const current = await store.read();
     await store.save(
-      { ...current.data, words: [...current.data.words, card("w2", "river")] },
+      {
+        ...current.data.desks.en,
+        words: [...current.data.desks.en.words, card("w2", "river")],
+      },
       current.revision,
     );
     assert.equal(

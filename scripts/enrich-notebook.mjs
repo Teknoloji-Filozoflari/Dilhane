@@ -16,11 +16,14 @@ async function api(path, method = "GET", body) {
   return result;
 }
 let saved = await api("/api/notebook");
-if (!saved.data) throw new Error("Önce uygulamayı açıp defteri oluştur.");
-const queue = saved.data.words.map((word) => word.id),
+if (!saved.data?.desks.en)
+  throw new Error("Önce uygulamayı açıp defteri oluştur.");
+const queue = saved.data.desks.en.words.map((word) => word.id),
   seen = new Set();
 for (let cursor = 0; cursor < queue.length; cursor++) {
-  const item = saved.data.words.find((word) => word.id === queue[cursor]);
+  const item = saved.data.desks.en.words.find(
+    (word) => word.id === queue[cursor],
+  );
   if (!item || seen.has(normalizeWord(item.word))) continue;
   seen.add(normalizeWord(item.word));
   console.log(`${cursor + 1}/${queue.length}: ${item.word}`);
@@ -31,8 +34,8 @@ for (let cursor = 0; cursor < queue.length; cursor++) {
   });
   const merged = mergeLookup(item, result);
   let next = {
-    ...saved.data,
-    words: saved.data.words.map((word) =>
+    ...saved.data.desks.en,
+    words: saved.data.desks.en.words.map((word) =>
       word.id === item.id ? merged : word,
     ),
   };
@@ -44,7 +47,7 @@ for (let cursor = 0; cursor < queue.length; cursor++) {
   if (result.warnings.length) console.log(result.warnings.join("\n"));
   if (!merged.generatedFrom) {
     const names = new Set(relatedWords(merged));
-    for (const word of saved.data.words)
+    for (const word of saved.data.desks.en.words)
       if (
         names.has(normalizeWord(word.word)) &&
         !seen.has(normalizeWord(word.word)) &&
@@ -54,5 +57,5 @@ for (let cursor = 0; cursor < queue.length; cursor++) {
   }
 }
 console.log(
-  `${seen.size} kelime işlendi. ${saved.data.words.length} kart dosyaya kaydedildi.`,
+  `${seen.size} kelime işlendi. ${saved.data.desks.en.words.length} kart dosyaya kaydedildi.`,
 );

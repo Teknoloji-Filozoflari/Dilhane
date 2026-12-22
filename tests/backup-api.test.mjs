@@ -1,7 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
-import { mkdtemp, rm } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createNotebookServer } from "../scripts/serve.mjs";
@@ -36,8 +43,9 @@ const story = {
 };
 const ALL = ["stories", "words", "grammar", "exams"];
 
-async function withServer(run) {
+async function withServer(run, prepare = async () => {}) {
   const directory = await mkdtemp(join(tmpdir(), "english-desk-backup-api-"));
+  await prepare(directory);
   const port = await new Promise((resolve) => {
     const probe = createServer().listen(0, "127.0.0.1", () => {
       const { port } = probe.address();
@@ -67,7 +75,7 @@ async function withServer(run) {
     return response.json();
   };
   try {
-    await run({ origin, post, read, write });
+    await run({ origin, post, read, write, directory });
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await rm(directory, { recursive: true, force: true });
@@ -138,6 +146,7 @@ test("a password-protected backup downloads encrypted, unlocks with the password
           token,
           sections: ["stories"],
           mode: "merge",
+          languages: ["en"],
           revision,
         })
       ).status,
@@ -156,19 +165,20 @@ test("a password-protected backup downloads encrypted, unlocks with the password
       password: "uzun bir parola 42",
     });
     assert.equal(opened.status, 200);
-    assert.equal(opened.body.counts.stories, 1);
-    assert.equal(opened.body.counts.words, 1);
+    assert.equal(opened.body.counts.en.stories, 1);
+    assert.equal(opened.body.counts.en.words, 1);
 
     const restored = await post("/api/backups/restore", {
       token,
       sections: ["stories", "words"],
       mode: "merge",
+      languages: ["en"],
       revision,
     });
     assert.equal(restored.status, 200);
     const after = await read();
     assert.deepEqual(
-      after.data.stories.map((s) => s.title),
+      after.data.desks.en.stories.map((s) => s.title),
       ["Parola testi"],
     );
   });
@@ -221,4 +231,57 @@ test("unlocking a token that is not a locked backup is refused", async () => {
     assert.equal(unknown.status, 400);
     assert.match(unknown.body.error, /sona erdi/);
   });
+});
+
+test("a backup of two languages restores the chosen one with its audio", async () => {
+  await withServer(
+    async ({ origin, post, read, write, directory }) => {
+      const english = notebook([{ ...story, audioId: "en-1" }]);
+      const german = notebook([
+        { ...story, title: "Der Bahnhof", audioId: "de-1" },
+      ]);
+      await write({ version: 2, desks: { en: english, de: german } });
+      const exported = await post("/api/backups/export", {
+        sections: ALL,
+        includeAudio: true,
+        revision: (await read()).revision,
+      });
+      const bytes = await download(origin, exported.body);
+      await write({ version: 2, desks: { en: notebook([]) } });
+
+      const opened = await upload(origin, bytes, exported.body.name);
+      assert.deepEqual(Object.keys(opened.body.counts), ["en", "de"]);
+      assert.equal(opened.body.counts.de.audio, 1);
+      const { revision } = await read();
+      const request = { token: opened.body.token, sections: ALL, revision };
+      const none = await post("/api/backups/plan", {
+        ...request,
+        mode: "merge",
+        languages: [],
+      });
+      assert.match(none.body.error, /En az bir dil/);
+      const restored = await post("/api/backups/restore", {
+        ...request,
+        mode: "merge",
+        languages: ["de"],
+      });
+      assert.equal(restored.status, 200, restored.body.error);
+      const { data } = await read();
+      assert.equal(data.desks.en.stories.length, 0);
+      const [back] = data.desks.de.stories;
+      assert.equal(back.title, "Der Bahnhof");
+      assert.match(back.audioId, /^restore-/);
+      const audio = join(directory, "story-audio");
+      assert.equal((await readdir(audio)).length, 3);
+      assert.equal(
+        await readFile(join(audio, back.audioId + ".mp3"), "utf8"),
+        "deutsch",
+      );
+    },
+    async (directory) => {
+      await mkdir(join(directory, "story-audio"));
+      await writeFile(join(directory, "story-audio", "en-1.mp3"), "english");
+      await writeFile(join(directory, "story-audio", "de-1.mp3"), "deutsch");
+    },
+  );
 });

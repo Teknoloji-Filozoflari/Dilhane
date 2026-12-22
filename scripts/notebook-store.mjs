@@ -11,14 +11,18 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { validateNotebook } from "../src/model.ts";
+import { deskCodes, validateLibrary } from "../src/library.ts";
 
-// The notebook lives in data/notebook.sqlite. Every list of records (stories,
+// The library (one notebook per learned language) lives in
+// data/notebook.sqlite. Every list of records (stories,
 // words, exam attempts, learning history…) is one table row per record, so a
 // save writes only the records that changed. Everything else (version, topics,
-// preferences…) is a small "skeleton" document in the meta table.
+// preferences…) is a small "skeleton" document in the meta table. English keeps
+// the collection names it always had; other languages are prefixed ("de:words").
 //
-// A notebook.json from an earlier version is read as is, and moved into the
+// A database from before there were several languages holds one notebook; it is
+// read as the English desk and rewritten on the first save, after a copy of it
+// went to the backups folder. A notebook.json from an even earlier version is read as is, and moved into the
 // database on the first save; the original file is kept next to it as
 // notebook.pre-sqlite.json.
 
@@ -70,10 +74,20 @@ export function snapshotsToPrune(
   return items.filter((item) => !keep.has(item.name)).map((item) => item.name);
 }
 
-// Split a notebook into its skeleton and one row list per collection.
-export function splitNotebook(data) {
-  const skeleton = { ...data };
+// Split a library into its skeleton and one row list per collection.
+export function splitLibrary(library) {
   const rows = new Map();
+  const desks = {};
+  for (const code of deskCodes(library))
+    desks[code] = splitDesk(
+      library.desks[code],
+      code === "en" ? "" : code + ":",
+      rows,
+    );
+  return { skeleton: JSON.stringify({ version: 2, desks }), rows };
+}
+function splitDesk(data, prefix, rows) {
+  const skeleton = { ...data };
   for (const path of COLLECTIONS) {
     let parent = skeleton;
     for (const key of path.slice(0, -1)) {
@@ -93,12 +107,13 @@ export function splitNotebook(data) {
       seen.add(key);
       return { key, position, body: JSON.stringify(item) };
     });
-    rows.set(nameOf(path), list);
-    parent[last] = { [MARKER]: nameOf(path) };
+    rows.set(prefix + nameOf(path), list);
+    parent[last] = { [MARKER]: prefix + nameOf(path) };
   }
-  return { skeleton: JSON.stringify(skeleton), rows };
+  return skeleton;
 }
-export function joinNotebook(skeleton, rows) {
+// Also joins the single notebook of an older database.
+export function joinDocument(skeleton, rows) {
   return JSON.parse(skeleton, (_key, value) =>
     value && typeof value === "object" && typeof value[MARKER] === "string"
       ? [...(rows.get(value[MARKER])?.values() ?? [])]
@@ -175,25 +190,39 @@ export function createStore(
   // interrupted migration still reads the original notebook.json.
   const databaseReady = () =>
     existsSync(databaseFile) && load().revision !== null;
-  async function read() {
+  async function readStored() {
     if (databaseReady()) {
       const state = load();
-      if (state.skeleton === null) return { data: null, revision: null };
+      if (state.skeleton === null) return { stored: null, revision: null };
       return {
-        data: validateNotebook(joinNotebook(state.skeleton, state.rows)),
+        stored: joinDocument(state.skeleton, state.rows),
         revision: state.revision,
       };
     }
     try {
       const raw = await readFile(legacyFile, "utf8");
       return {
-        data: validateNotebook(JSON.parse(raw)),
+        stored: JSON.parse(raw),
         revision: createHash("sha256").update(raw).digest("hex"),
       };
     } catch (error) {
-      if (error.code === "ENOENT") return { data: null, revision: null };
+      if (error.code === "ENOENT") return { stored: null, revision: null };
       throw error;
     }
+  }
+  // `single` is the notebook as stored by a version that knew one language.
+  async function readCurrent() {
+    const { stored, revision } = await readStored();
+    if (stored === null) return { data: null, revision, single: null };
+    return {
+      data: validateLibrary(stored),
+      revision,
+      single: stored.version === 2 ? null : stored,
+    };
+  }
+  async function read() {
+    const { data, revision } = await readCurrent();
+    return { data, revision };
   }
   // What a second device asks now and then, so it must not read the notebook.
   async function revision() {
@@ -202,7 +231,7 @@ export function createStore(
   function writeDatabase(checked) {
     const handle = open();
     const state = load();
-    const next = splitNotebook(checked);
+    const next = splitLibrary(checked);
     const revision = randomUUID();
     const insert = handle.prepare(
       "INSERT INTO records (collection, key, position, body) VALUES (?, ?, ?, ?)",
@@ -298,10 +327,13 @@ export function createStore(
       target = join(directory, `notebook.pre-sqlite-${now()}.json`);
     await rename(legacyFile, target);
   }
-  async function write(checked, previous, force = false) {
+  async function write(checked, current, force = false) {
     await mkdir(directory, { recursive: true });
     const migrating = existsSync(legacyFile) && !databaseReady();
-    if (previous) await snapshot(previous, force || migrating);
+    // The copy made before the format changes keeps the old format, so the
+    // version that wrote it can still open it.
+    if (current.single) await snapshot(current.single, true);
+    else if (current.data) await snapshot(current.data, force);
     const result = writeDatabase(checked);
     if (migrating) await retireLegacyFile();
     return result;
@@ -316,14 +348,21 @@ export function createStore(
   // `force` keeps a copy even inside the snapshot interval; restores use it.
   function update(expectedRevision, updater, { force = false } = {}) {
     return enqueue(async () => {
-      const current = await read();
+      const current = await readCurrent();
       if (current.revision !== expectedRevision) throw conflict();
-      const checked = validateNotebook(await updater(current.data));
-      return write(checked, current.data, force);
+      const next = await updater(current.data);
+      const checked = validateLibrary(
+        // A single notebook (a page of an older version that is still open, a
+        // script) speaks for the English desk only.
+        next?.version === 2 || !current.data
+          ? next
+          : { version: 2, desks: { ...current.data.desks, en: next } },
+      );
+      return write(checked, current, force);
     });
   }
-  function save(data, expectedRevision) {
-    return update(expectedRevision, () => data);
+  function save(data, expectedRevision, options) {
+    return update(expectedRevision, () => data, options);
   }
   async function listSnapshots() {
     const list = [];
@@ -380,7 +419,7 @@ export function createStore(
         });
       let checked;
       try {
-        checked = validateNotebook(
+        checked = validateLibrary(
           JSON.parse(await readFile(join(backups, name), "utf8")),
         );
       } catch (error) {
@@ -394,14 +433,23 @@ export function createStore(
       }
       let current;
       try {
-        current = await read();
+        current = await readCurrent();
       } catch {
         await preserveCorrupt();
         await mkdir(directory, { recursive: true });
         return writeDatabase(checked);
       }
       if (current.revision !== expectedRevision) throw conflict();
-      return write(checked, current.data, true);
+      // A language started after the copy was made has nothing to go back to,
+      // so it stays as it is.
+      return write(
+        validateLibrary({
+          version: 2,
+          desks: { ...current.data?.desks, ...checked.desks },
+        }),
+        current,
+        true,
+      );
     });
   }
   return {

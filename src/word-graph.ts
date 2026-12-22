@@ -13,6 +13,7 @@ import {
 import type { Notebook } from "./model.ts";
 import { normalizeWord } from "./word-enrichment.ts";
 import { familyTree, madeWords } from "./word-family.ts";
+import type { LanguageCode } from "./languages.ts";
 import { createWordFinder } from "./word-forms.ts";
 import { cardFor, indexWords, linkNames } from "./word-links.ts";
 
@@ -49,6 +50,7 @@ const storyNode = (id: string) => `s:${id}`;
 export function buildWordGraph(
   data: Pick<Notebook, "words" | "stories">,
   storyLinks: StoryLinks = "found",
+  language: LanguageCode = "en",
 ): WordGraph {
   const edges = new Map<string, GraphEdge>();
   const connect = (source: string, target: string, kind: EdgeKind) => {
@@ -108,7 +110,7 @@ export function buildWordGraph(
       ])
         if (stories.has(id)) connect(wordNode(word.id), storyNode(id), "story");
     if (storyLinks === "found") {
-      const finder = createWordFinder(data.words);
+      const finder = createWordFinder(data.words, language);
       for (const story of data.stories)
         for (const match of finder.find(story.text))
           connect(wordNode(match.word.id), storyNode(story.id), "story");

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 import { addDays, calendarDay } from "../../src/memorization.ts";
 
 test.use({ timezoneId: "Europe/Istanbul" });
@@ -17,7 +17,7 @@ const word = {
   level: "A1",
 };
 async function seed(request, memorization) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const response = await request.put("/api/notebook", {
     data: {
       revision,
@@ -34,8 +34,7 @@ async function open(page) {
   await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
 }
 async function savedPlan(request) {
-  return (await (await request.get("/api/notebook")).json()).data.words[0]
-    .memorization;
+  return (await savedNotebook(request)).data.words[0].memorization;
 }
 test("select a word, record the learning day, and preserve the plan on reload", async ({
   page,

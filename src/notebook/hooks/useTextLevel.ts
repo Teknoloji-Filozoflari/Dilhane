@@ -25,7 +25,13 @@ function store(key: string, value: string) {
   }
 }
 
-export function useTextLevel(text: string, words: Word[]) {
+export function useTextLevel(
+  text: string,
+  words: Word[],
+  // The estimate knows English word lists only.
+  supported: boolean,
+) {
+  const available = textLevelAvailable && supported;
   const [result, setResult] = useState<TextLevel | null>(null);
   const [error, setError] = useState("");
   const [highlight, setHighlight] = useState(false);
@@ -37,7 +43,7 @@ export function useTextLevel(text: string, words: Word[]) {
     () => stored(BOX_KEY, "open") !== "closed",
   );
   useEffect(() => {
-    if (!textLevelAvailable || !text.trim()) return;
+    if (!available || !text.trim()) return;
     const controller = new AbortController();
     setResult(null);
     setError("");
@@ -46,7 +52,7 @@ export function useTextLevel(text: string, words: Word[]) {
         setError(failure instanceof Error ? failure.message : String(failure));
     });
     return () => controller.abort();
-  }, [text]);
+  }, [text, available]);
   const finder = useMemo(() => createWordFinder(words), [words]);
   const hardWords = useMemo(() => {
     const map = new Map<string, string>();
@@ -65,7 +71,7 @@ export function useTextLevel(text: string, words: Word[]) {
     store(BOX_KEY, open ? "open" : "closed");
   }
   return {
-    available: textLevelAvailable,
+    available,
     result,
     error,
     highlight,

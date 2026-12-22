@@ -2,11 +2,16 @@
 // and tells the root from its ending ("call" + "ed"). It works from spelling
 // rules, so it can be fooled by look-alikes; the common ones are listed below.
 import { nearMiss } from "./dictation.ts";
+import { germanForms } from "./german.ts";
+import { LANGUAGES, type LanguageCode } from "./languages.ts";
 import { tokenize, type Word } from "./model.ts";
 import { irregularForms } from "./verb-forms.ts";
 import { wordTypeKey } from "./word-types.ts";
 
-export type FindableWord = Pick<Word, "word" | "type" | "verbForms">;
+export type FindableWord = Pick<
+  Word,
+  "word" | "type" | "verbForms" | "noun" | "forms"
+>;
 // Spelling → how many of its first letters belong to the saved word.
 type Forms = Map<string, number>;
 export type WordMatch<W> = {
@@ -167,9 +172,16 @@ function baseForms(base: string, type: string): Forms {
   return forms;
 }
 
-// Every spelling a saved single word may have in a text.
-export function wordForms(card: FindableWord): Forms {
+// Every spelling a saved single word may have in a text. A language without
+// rules here is matched by the same spelling only.
+export function wordForms(
+  card: FindableWord,
+  language: LanguageCode = "en",
+): Forms {
+  const { inflection } = LANGUAGES[language];
+  if (inflection === "de") return germanForms(card);
   const word = spelling(card.word.trim());
+  if (inflection === "none") return new Map([[word, word.length]]);
   const type = wordTypeKey(card.type);
   const forms = baseForms(word, type);
   // "called" saved as it stands still belongs to "call".
@@ -191,8 +203,18 @@ const gap = (text: string) =>
   /\n\s*\n/.test(text) ? "¶" : text.replace(/\s+/g, " ").trim();
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-export function createWordFinder<W extends FindableWord>(words: readonly W[]) {
-  const singles = new Map<string, { word: W; root: number; exact: boolean }>();
+type Single<W> = { word: W; root: number; exact: boolean };
+export function createWordFinder<W extends FindableWord>(
+  words: readonly W[],
+  language: LanguageCode = "en",
+) {
+  const german = LANGUAGES[language].inflection === "de";
+  const singles = new Map<string, Single<W>>();
+  // German nouns are capitalised, which tells "der Weg" from "weg".
+  const nouns = new Map<string, Single<W>>();
+  const single = (token: string) =>
+    (/^\p{Lu}/u.test(token) && nouns.get(spelling(token))) ||
+    singles.get(spelling(token));
   const phrases = new Map<string, Phrase<W>[]>();
   const others: { word: W; pattern: RegExp }[] = [];
   for (const word of words) {
@@ -202,7 +224,7 @@ export function createWordFinder<W extends FindableWord>(words: readonly W[]) {
       !inner.length ||
       tokens.some((token) => !token.isWord && /[\p{L}\p{N}]/u.test(token.text))
     ) {
-      // Digits or accented letters: look for the text as it is written.
+      // Digits: look for the text as it is written.
       const text = word.word.trim();
       if (/[\p{L}\p{N}]/u.test(text))
         others.push({
@@ -214,15 +236,22 @@ export function createWordFinder<W extends FindableWord>(words: readonly W[]) {
         });
     } else if (inner.length === 1) {
       const exact = spelling(inner[0].text);
-      for (const [form, root] of wordForms({ ...word, word: exact })) {
+      const target =
+        german && wordTypeKey(word.type) === "noun" ? nouns : singles;
+      for (const [form, root] of wordForms(
+        { ...word, word: exact },
+        language,
+      )) {
         // A card for the very form in the text beats a card for its base.
-        const known = singles.get(form);
+        const known = target.get(form);
         if (!known || (form === exact && !known.exact))
-          singles.set(form, { word, root, exact: form === exact });
+          target.set(form, { word, root, exact: form === exact });
       }
     } else {
       const forms = inner.map((token) =>
-        baseForms(spelling(token.text), "phrase"),
+        language === "en"
+          ? baseForms(spelling(token.text), "phrase")
+          : new Map([[spelling(token.text), token.text.length]]),
       );
       const phrase = {
         word,
@@ -271,13 +300,13 @@ export function createWordFinder<W extends FindableWord>(words: readonly W[]) {
         i = last;
         continue;
       }
-      const single = singles.get(keys[i]);
-      if (single)
+      const found = single(tokens[i].text);
+      if (found)
         matches.push({
-          word: single.word,
+          word: found.word,
           start: tokens[i].start,
           end: tokens[i].end,
-          roots: [[tokens[i].start, tokens[i].start + single.root]],
+          roots: [[tokens[i].start, tokens[i].start + found.root]],
         });
     }
     for (const { word, pattern } of others)
@@ -292,7 +321,7 @@ export function createWordFinder<W extends FindableWord>(words: readonly W[]) {
   return {
     find,
     // The card a single word of a text belongs to, if any.
-    card: (token: string) => singles.get(spelling(token))?.word,
+    card: (token: string) => single(token)?.word,
   };
 }
 
@@ -303,13 +332,15 @@ export function findInExample(
   sentence: string,
   card: FindableWord,
   selection = "",
+  language: LanguageCode = "en",
 ): WordMatch<FindableWord>[] {
-  const direct = createWordFinder([card]).find(sentence);
+  const direct = createWordFinder([card], language).find(sentence);
   if (direct.length) return direct;
   if (selection.trim()) {
-    const picked = createWordFinder([
-      { word: selection, type: "preposition" },
-    ]).find(sentence);
+    const picked = createWordFinder(
+      [{ word: selection, type: "preposition" }],
+      language,
+    ).find(sentence);
     if (picked.length) return picked;
   }
   const word = spelling(card.word.trim());

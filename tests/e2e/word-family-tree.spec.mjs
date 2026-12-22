@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 
 const card = (id, word, meaning, extra = {}) => ({
   id,
@@ -27,7 +27,7 @@ test("a word family is confirmed, shown as a tree and drawn in the graph", async
     card("w4", "recent", "yakın zamanda olan", { type: "adjective" }),
     card("w5", "cent", "sent", { type: "noun" }),
   ];
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   await page.route("**/api/words/lookup", (route) =>
     route.fulfill({
@@ -48,9 +48,7 @@ test("a word family is confirmed, shown as a tree and drawn in the graph", async
     }),
   );
   const word = async (name) =>
-    (await (await request.get("/api/notebook")).json()).data.words.find(
-      (w) => w.word === name,
-    );
+    (await savedNotebook(request)).data.words.find((w) => w.word === name);
   if (info.project.name.startsWith("mobile"))
     await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/");

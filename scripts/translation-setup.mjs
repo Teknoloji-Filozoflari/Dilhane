@@ -12,18 +12,37 @@ import {
 const UV_VERSION = "0.12.18";
 const UV_WINDOWS_SHA256 =
   "cae6a3bc25239f83dffb467a4b180508d9da23986c04639ebfa44e43e6a84bff";
-const MODEL_URL = "https://argos-net.com/v1/translate-en_tr-1_5.argosmodel";
-const MODEL_SHA256 =
-  "2d553a00880a0c21dea5b1c375535659e6bf18c9bf2ce9847c2a2fd2ff50316a";
+const ENGLISH = {
+  name: "İngilizce-Türkçe",
+  file: "translate-en_tr.argosmodel",
+  url: "https://argos-net.com/v1/translate-en_tr-1_5.argosmodel",
+  sha256: "2d553a00880a0c21dea5b1c375535659e6bf18c9bf2ce9847c2a2fd2ff50316a",
+};
+// Argos has no German-Turkish model, so German goes through English.
+const MODELS = {
+  en: [ENGLISH],
+  de: [
+    {
+      name: "Almanca-İngilizce",
+      file: "translate-de_en.argosmodel",
+      url: "https://argos-net.com/v1/translate-de_en-1_3.argosmodel",
+      sha256:
+        "becc2b0011f8249fcb89be9ecb75ba0d876b1fab93c28ee6ff0420936897d637",
+    },
+    ENGLISH,
+  ],
+};
+export const translates = (language) => Object.hasOwn(MODELS, language);
 
-export const installSteps = [
+export const stepsFor = (language) => [
   "Kurulum aracı indiriliyor",
   "Python hazırlanıyor",
   "Çeviri kütüphaneleri indiriliyor",
-  "İngilizce-Türkçe model indiriliyor",
+  ...MODELS[language].map(({ name }) => `${name} model indiriliyor`),
   "Model kuruluyor",
   "Çeviri deneniyor",
 ];
+export const installSteps = stepsFor("en");
 
 const sha256 = (content) => createHash("sha256").update(content).digest("hex");
 
@@ -32,7 +51,10 @@ export async function requirementsDigest(paths = translationPaths()) {
 }
 
 // True when a finished install matches this machine and requirements file.
-export async function translationInstalled(paths = translationPaths()) {
+export async function translationInstalled(
+  paths = translationPaths(),
+  language = "en",
+) {
   if (!existsSync(paths.python) || !existsSync(join(paths.argos, "packages")))
     return false;
   try {
@@ -40,14 +62,17 @@ export async function translationInstalled(paths = translationPaths()) {
     return (
       ready.platform === process.platform &&
       ready.arch === process.arch &&
-      ready.requirements === (await requirementsDigest(paths))
+      ready.requirements === (await requirementsDigest(paths)) &&
+      // Installs from before other languages were English only.
+      (ready.languages ?? ["en"]).includes(language)
     );
   } catch {
     return false;
   }
 }
 
-// Installs uv, a private Python 3.11, the pinned libraries and the en->tr model.
+// Installs uv, a private Python 3.11, the pinned libraries and the models that
+// lead from the language to Turkish.
 // Every step is skipped when its result is already in place, so a retry after a
 // dropped connection resumes instead of starting over.
 export async function installTranslation({
@@ -55,6 +80,7 @@ export async function installTranslation({
   onStep = () => {},
   log = "inherit",
   fetchImpl = fetch,
+  language = "en",
 } = {}) {
   if (!translationSupported())
     throw new Error("Otomatik kurulum Windows x64 ve Linux x64 içindir.");
@@ -179,21 +205,45 @@ export async function installTranslation({
     installSteps[2],
   );
 
-  onStep(3);
-  const model = join(runtime, "translate-en_tr.argosmodel");
-  await download(MODEL_URL, model, MODEL_SHA256, installSteps[3]);
+  const steps = stepsFor(language);
+  const models = MODELS[language];
+  let step = 3;
+  for (const model of models) {
+    onStep(step);
+    await download(
+      model.url,
+      join(runtime, model.file),
+      model.sha256,
+      steps[step],
+    );
+    step++;
+  }
 
-  onStep(4);
-  await run(paths.python, [paths.worker, "--install", model], installSteps[4]);
+  onStep(step);
+  for (const model of models)
+    await run(
+      paths.python,
+      [paths.worker, "--install", join(runtime, model.file)],
+      steps[step],
+    );
+  step++;
 
-  onStep(5);
-  await run(paths.python, [paths.worker, "--check"], installSteps[5]);
+  onStep(step);
+  await run(paths.python, [paths.worker, "--check", language], steps[step]);
+  // A language that was installed earlier keeps its models.
+  let earlier = [];
+  try {
+    earlier = JSON.parse(await readFile(paths.readyFile, "utf8")).languages;
+  } catch {
+    /* The first install. */
+  }
   await writeFile(
     paths.readyFile,
     JSON.stringify({
       platform: process.platform,
       arch: process.arch,
       requirements: await requirementsDigest(paths),
+      languages: [...new Set(["en", ...(earlier ?? []), language])],
     }),
   );
 }
@@ -202,7 +252,7 @@ export async function installTranslation({
 // app can poll it and a second click never starts a parallel install.
 export function createTranslationInstaller({
   install = installTranslation,
-  ready = () => translationInstalled(),
+  ready = (language) => translationInstalled(undefined, language),
   supported = translationSupported(),
   onFinished = () => {},
   log = () => {},
@@ -210,25 +260,28 @@ export function createTranslationInstaller({
   let running = null;
   let step = -1;
   let error = "";
-  async function status() {
+  // The language whose install runs or ran last; its steps are reported.
+  let current = "en";
+  async function status(language = "en") {
     return {
       supported,
-      ready: !running && (await ready()),
+      ready: !running && (await ready(language)),
       installing: !!running,
       step: running ? step : -1,
-      steps: installSteps,
+      steps: stepsFor(running ? current : language),
       error,
     };
   }
-  function start() {
+  function start(language = "en") {
     if (!supported)
       throw new Error("Otomatik kurulum Windows x64 ve Linux x64 içindir.");
     if (running) return running;
     step = 0;
     error = "";
+    current = language;
     running = (async () => {
       try {
-        await install({ onStep: (index) => (step = index), log });
+        await install({ language, onStep: (index) => (step = index), log });
         onFinished();
       } catch (failure) {
         error =

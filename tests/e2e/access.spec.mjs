@@ -98,6 +98,9 @@ test("an expired session sends the page back to the password page", async ({
 
   await context.clearCookies();
   // Any request the app makes now meets a 401, and the page reloads itself.
-  await page.evaluate(() => void fetch("/api/words/status"));
+  // The reload may come before evaluate() has answered.
+  await page
+    .evaluate(() => void fetch("/api/words/status"))
+    .catch((error) => expect(String(error)).toMatch(/navigation/));
   await expect(page.getByLabel("Erişim parolası")).toBeVisible();
 });

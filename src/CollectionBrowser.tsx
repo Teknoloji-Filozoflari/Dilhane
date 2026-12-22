@@ -11,9 +11,12 @@ import {
 import { LEVELS } from "./model";
 import { pageSlice } from "./pagination";
 import { WORD_TYPES, isVerbType, wordTypeKey } from "./word-types";
+import { useLanguage } from "./notebook/language";
 type Item = {
   id: string;
   title: string;
+  // Sorted by this instead of the title: "der Bahnhof" belongs to B.
+  sortName?: string;
   search: string;
   level: string;
   read?: boolean;
@@ -59,6 +62,8 @@ export function CollectionBrowser({
 }: Props) {
   const [localState, setLocalState] =
     useState<BrowserState>(initialBrowserState);
+  const { code, levels: levelled } = useLanguage();
+  const noLevel = levelled ? "Seviye bekliyor" : "Seviyesiz";
   const [gridWidth, setGridWidth] = useState(0);
   const [openFilter, setOpenFilter] = useState<
     "wordType" | "verbRegularity" | null
@@ -129,12 +134,12 @@ export function CollectionBrowser({
     if (sort === "new") return rows.reverse();
     return rows.sort(
       (a, b) =>
-        a.title.localeCompare(b.title, "en", {
+        (a.sortName ?? a.title).localeCompare(b.sortName ?? b.title, code, {
           sensitivity: "base",
           numeric: true,
         }) * (sort === "az" ? 1 : -1),
     );
-  }, [items, kind, level, status, wordType, verbRegularity, query, sort]);
+  }, [items, kind, level, status, wordType, verbRegularity, query, sort, code]);
   const result = pageSlice(filtered, page);
   const typeLabel =
     wordType === "all"
@@ -270,7 +275,7 @@ export function CollectionBrowser({
                 },
               ]}
             >
-              {item.level || "Seviye bekliyor"}
+              {item.level || noLevel}
             </Text>
             {kind === "stories" && item.read && (
               <Text style={s.readBadge}>✓ Okundu</Text>
@@ -319,7 +324,7 @@ export function CollectionBrowser({
           {["all", ...LEVELS, "pending"].map((value) =>
             chip(
               value,
-              `${value === "all" ? "Tümü" : value === "pending" ? "Seviye bekliyor" : value} · ${counts[value] ?? 0}`,
+              `${value === "all" ? "Tümü" : value === "pending" ? noLevel : value} · ${counts[value] ?? 0}`,
               level,
               "level",
             ),
@@ -429,7 +434,7 @@ export function CollectionBrowser({
                   { color: levelColors[group]?.ink ?? theme.muted },
                 ]}
               >
-                {group || "Seviye bekliyor"}
+                {group || noLevel}
               </Text>
               {grid(rows)}
             </View>

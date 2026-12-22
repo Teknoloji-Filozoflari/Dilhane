@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 import { emptyNotebook } from "../../src/backup-core.ts";
 import { exampleTests } from "../../src/exams.ts";
 test.use({ timezoneId: "Europe/Istanbul" });
@@ -16,10 +16,10 @@ const word = (id, label) => ({
   storyId: "",
 });
 async function saved(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 async function seed(request, data) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   expect(
     (await request.put("/api/notebook", { data: { data, revision } })).ok(),
   ).toBeTruthy();

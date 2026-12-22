@@ -15,6 +15,8 @@ import { WordPracticeScreen } from "./WordPracticeScreen";
 import { useState } from "react";
 import { WordPackModal } from "../components/WordPackModal";
 import { WordTransferModal } from "../components/WordTransferModal";
+import { useLanguage } from "../language";
+import { withArticle } from "../../german";
 type Props = {
   wordReview: StudyView["wordReview"];
   data: Notebook;
@@ -49,6 +51,7 @@ export function WordsScreen({
   onOpenWord,
   onOpenStory,
 }: Props) {
+  const language = useLanguage();
   const { wordSection, setWordSection } = wordReview;
   const [transfer, setTransfer] = useState(false);
   const [packs, setPacks] = useState(false);
@@ -230,14 +233,16 @@ export function WordsScreen({
                 maxWidth: "100%",
               }}
             >
-              <Button
-                small
-                secondary
-                disabled={busy || !!storageError}
-                onPress={() => setPacks(true)}
-              >
-                Hazır kelime paketleri
-              </Button>
+              {language.packs && (
+                <Button
+                  small
+                  secondary
+                  disabled={busy || !!storageError}
+                  onPress={() => setPacks(true)}
+                >
+                  Hazır kelime paketleri
+                </Button>
+              )}
               <Button
                 small
                 secondary
@@ -246,7 +251,7 @@ export function WordsScreen({
               >
                 CSV / TSV aktarımı
               </Button>
-              {Platform.OS === "web" && (
+              {Platform.OS === "web" && language.dictionary && (
                 <Button
                   small
                   secondary
@@ -256,7 +261,12 @@ export function WordsScreen({
                   onPress={() => {
                     void enrichCards(
                       data.words
-                        .filter((w) => !w.meaning || !w.definition || !w.level)
+                        .filter(
+                          (w) =>
+                            !w.meaning ||
+                            !w.definition ||
+                            (language.levels && !w.level),
+                        )
                         .map((w) => w.id),
                     );
                   }}
@@ -292,9 +302,11 @@ export function WordsScreen({
             wide={desktop}
             items={data.words.map((word) => ({
               id: word.id,
-              title: word.word,
+              title: withArticle(word),
+              sortName: word.word,
               search: [
-                word.word,
+                withArticle(word),
+                word.noun?.plural,
                 word.meaning,
                 word.example,
                 ...(word.examples ?? []).map((example) => example.example),

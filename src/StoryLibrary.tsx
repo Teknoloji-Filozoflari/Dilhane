@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 import { LEVELS, Level, Story } from "./model";
+import { useLanguage } from "./notebook/language";
 
 type Props = {
   stories: Story[];
@@ -66,13 +67,14 @@ export function StoryLibrary({
   onBrowserStateChange,
   recommendations,
 }: Props) {
+  const language = useLanguage();
   const [seriesOpen, setSeriesOpen] = useState(false);
   return (
     <>
       <StudyHeader
         eyebrow="OKU · KEŞFET · ÖĞREN"
         title="Bir hikâyeyle başla."
-        description="Merak ettiğin bir dünyaya adım at. Her sayfada İngilizcene yeni bir şey kat."
+        description={`Merak ettiğin bir dünyaya adım at. Her sayfada ${language.name} bilgine yeni bir şey kat.`}
         count={stories.length}
         unit="okuma metni"
         wide={wide}

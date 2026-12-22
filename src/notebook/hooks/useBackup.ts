@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Platform } from "react-native";
-import type { Notebook } from "../../model";
+import type { Library } from "../../library";
 import {
   applyBackup,
   chooseBackup,
@@ -9,21 +9,23 @@ import {
   previewRestore,
   unlockBackup,
 } from "../../backup";
+import type { LanguageCode } from "../../languages";
 import {
   BACKUP_SECTIONS,
   type BackupImport,
   type BackupSection,
   type RestoreMode,
   type RestoreSummary,
-} from "../../backup-core";
+} from "../../backup-types";
 import { errorMessage } from "../types";
+import type { LibraryController } from "./useLibrary";
 
-type Commit = (
-  operation: (current: Notebook) => Promise<Notebook>,
-  recovery?: boolean,
-) => Promise<boolean>;
+type Commit = LibraryController["commit"];
+const backupLanguages = (source: BackupImport | null) =>
+  Object.keys(source?.counts ?? {}) as LanguageCode[];
+
 export function useBackup(
-  dataRef: RefObject<Notebook>,
+  libraryRef: RefObject<Library>,
   commit: Commit,
   setNotice: (message: string) => void,
   onRestore: () => void,
@@ -35,6 +37,7 @@ export function useBackup(
   const [sections, setSections] = useState<BackupSection[]>([
     ...BACKUP_SECTIONS,
   ]);
+  const [languages, setLanguages] = useState<LanguageCode[]>([]);
   const [includeAudio, setIncludeAudio] = useState(Platform.OS === "web");
   const [mode, setMode] = useState<RestoreMode>("merge");
   const [working, setWorking] = useState(false);
@@ -79,6 +82,7 @@ export function useBackup(
       }
       setSource(loaded);
       setSections(loaded.sections);
+      setLanguages(backupLanguages(loaded));
       setMode("merge");
       setPlan(null);
       setDialog("restore");
@@ -94,7 +98,7 @@ export function useBackup(
     if (dialog !== "restore" || !source) return;
     setPlan(null);
     setError("");
-    if (!sections.length) {
+    if (!sections.length || !languages.length) {
       setPlanning(false);
       return;
     }
@@ -102,8 +106,8 @@ export function useBackup(
     setPlanning(true);
     previewRestore(
       source,
-      { sections, mode },
-      dataRef.current,
+      { sections, mode, languages },
+      libraryRef.current,
       controller.signal,
     )
       .then((value) => {
@@ -116,12 +120,20 @@ export function useBackup(
         if (!controller.signal.aborted) setPlanning(false);
       });
     return () => controller.abort();
-  }, [dialog, source, sections, mode, dataRef]);
+  }, [dialog, source, sections, mode, languages, libraryRef]);
   function toggleSection(section: BackupSection) {
     setPlan(null);
     setSections((current) =>
       BACKUP_SECTIONS.filter((key) =>
         key === section ? !current.includes(key) : current.includes(key),
+      ),
+    );
+  }
+  function toggleLanguage(code: LanguageCode) {
+    setPlan(null);
+    setLanguages((current) =>
+      backupLanguages(source).filter((key) =>
+        key === code ? !current.includes(key) : current.includes(key),
       ),
     );
   }
@@ -145,6 +157,7 @@ export function useBackup(
       const opened = await unlockBackup(source, password);
       setSource(opened);
       setSections(opened.sections);
+      setLanguages(backupLanguages(opened));
       setMode("merge");
       setPlan(null);
       setPassword("");
@@ -170,7 +183,7 @@ export function useBackup(
     setWorking(true);
     setError("");
     try {
-      await exportBackup(dataRef.current, {
+      await exportBackup(libraryRef.current, {
         sections,
         includeAudio,
         ...(encrypt ? { password } : {}),
@@ -200,14 +213,21 @@ export function useBackup(
     setError("");
     let failure = "";
     try {
-      const ok = await commit(async (current) => {
-        try {
-          return await applyBackup(source, { sections, mode }, current);
-        } catch (error) {
-          failure = errorMessage(error);
-          throw error;
-        }
-      }, true);
+      const ok = await commit(
+        async (current) => {
+          try {
+            return await applyBackup(
+              source,
+              { sections, mode, languages },
+              current,
+            );
+          } catch (error) {
+            failure = errorMessage(error);
+            throw error;
+          }
+        },
+        { recovery: true },
+      );
       if (ok) {
         setDialog(null);
         setSource(null);
@@ -247,6 +267,8 @@ export function useBackup(
     unlock,
     backup,
     restore,
+    languages,
+    toggleLanguage,
     toggleSection,
     close,
     download,

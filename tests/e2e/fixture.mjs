@@ -51,6 +51,23 @@ export function notebookFixture() {
   };
 }
 
+// The English desk as the server has it, with the revision of the library.
+export async function savedNotebook(request) {
+  const response = await request.get("/api/notebook");
+  if (!response.ok()) throw new Error(await response.text());
+  const { data, revision } = await response.json();
+  return { data: data.desks.en, revision };
+}
+
+// Puts one desk in the store as the only one, or several under their codes.
+export async function seedLibrary(request, desks) {
+  const { revision } = await savedNotebook(request);
+  const response = await request.put("/api/notebook", {
+    data: { data: { version: 2, desks }, revision },
+  });
+  if (!response.ok()) throw new Error(await response.text());
+}
+
 // The reader keeps its actions in one menu at the top right of the story.
 export async function storyAction(page, name) {
   await page

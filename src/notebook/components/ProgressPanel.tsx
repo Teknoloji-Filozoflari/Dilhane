@@ -16,6 +16,7 @@ import { WeeklySummaryCard } from "./WeeklySummaryCard";
 import { VocabularyEstimateCard } from "./VocabularyEstimateCard";
 import { metric } from "./metric";
 import { WeakWordQuiz } from "./WeakWordQuiz";
+import { useLanguage } from "../language";
 export function ProgressPanel({
   data,
   now,
@@ -31,6 +32,7 @@ export function ProgressPanel({
   onWord: (word: Word) => void;
   onGrammar: (note: Grammar) => void;
 }) {
+  const { levels } = useLanguage();
   const report = progressReport(data, now),
     heat = heatmap(report.daily, report.today),
     [weeklyGoal, setWeeklyGoal] = useState(String(report.weeklyGoal)),
@@ -222,13 +224,17 @@ export function ProgressPanel({
         geçmişi bu sürümden sonraki cevaplarda oluşur; bilinmeyen geçmiş
         tamamlanmaz.
       </Text>
-      <Text style={styles.h2}>Kelime dağarcığı tahmini</Text>
-      <VocabularyEstimateCard
-        data={data}
-        today={report.today}
-        disabled={disabled}
-        persist={persist}
-      />
+      {levels && (
+        <>
+          <Text style={styles.h2}>Kelime dağarcığı tahmini</Text>
+          <VocabularyEstimateCard
+            data={data}
+            today={report.today}
+            disabled={disabled}
+            persist={persist}
+          />
+        </>
+      )}
       <Text style={styles.h2}>Sık unutulan kelimeler</Text>
       <Text style={styles.hint}>
         En az iki kayıtlı “tekrar/hatırlamadım” cevabı olan öğeler. Yanlış

@@ -3,6 +3,7 @@ import React, { useMemo, useRef } from "react";
 import { tokenize, Token, Word, StoryNote } from "./model";
 import { createWordFinder, rootPieces } from "./word-forms";
 import { inFocus } from "./note-focus";
+import { useLanguage } from "./notebook/language";
 import {
   WordTooltip,
   type TooltipContent,
@@ -29,9 +30,10 @@ export function ReadingText({
   /** Lowercased words to mark as likely unknown, with their CEFR level. */
   hardWords?: Map<string, string>;
 }) {
+  const { code } = useLanguage();
   const matches = useMemo(
-    () => createWordFinder(savedWords).find(text),
-    [savedWords, text],
+    () => createWordFinder(savedWords, code).find(text),
+    [savedWords, text, code],
   );
   const matchAt = (start: number, end: number) =>
     matches.find((match) => match.start < end && match.end > start);
@@ -60,7 +62,7 @@ export function ReadingText({
   let offset = 0;
   return (
     <div
-      lang="en"
+      lang={code}
       style={{
         position: "relative",
         zIndex: 2,

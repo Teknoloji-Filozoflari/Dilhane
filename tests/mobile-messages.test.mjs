@@ -13,7 +13,11 @@ test("the app does only what a page may ask for", () => {
     type: "speak",
     text: "quiet",
     rate: 0.9,
+    language: "en-US",
   });
+  const german = { type: "speak", text: "ruhig", rate: 1, language: "de-DE" };
+  assert.deepEqual(parse(german), german);
+  assert.equal(parse({ ...german, language: "de; x" }).language, "en-US");
   for (const value of [null, 5, {}, { type: "open" }, { type: "speak" }])
     assert.equal(parse(value), null);
   assert.equal(parsePageMessage("{"), null);

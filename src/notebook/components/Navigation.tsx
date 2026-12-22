@@ -7,8 +7,10 @@ import { connection, storageText } from "../../shell";
 import type { Topic } from "../../topics";
 import React from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { useLanguage } from "../language";
 import { styles } from "../styles";
 import type { GrammarSection, Page } from "../types";
+import { LanguageBadge } from "./LanguagePicker";
 const navigation: { key: Page; title: string; number: string }[] = [
   { key: "today", title: "Bugün", number: "00" },
   { key: "stories", title: "Hikâyeler", number: "01" },
@@ -34,6 +36,7 @@ type Props = {
   goToTenses: () => void;
   goToModality: () => void;
   goToLessons: () => void;
+  openLanguages: () => void;
   storageError: string;
   busy: boolean;
   backup: () => void;
@@ -71,6 +74,7 @@ export function Navigation({
   goToTenses,
   goToModality,
   goToLessons,
+  openLanguages,
   storageError,
   busy,
   backup,
@@ -80,6 +84,7 @@ export function Navigation({
   translationSetup,
   translationInstalling = false,
 }: Props) {
+  const language = useLanguage();
   const grammarItems = [
     {
       key: "notes",
@@ -87,24 +92,28 @@ export function Navigation({
       active: grammarSection === "notes" && !grammarTopicId,
       action: () => goToGrammarTopic(""),
     },
-    {
-      key: "tenses",
-      label: "Tense",
-      active: grammarSection === "tenses",
-      action: goToTenses,
-    },
-    {
-      key: "modality",
-      label: "Modality",
-      active: grammarSection === "modality",
-      action: goToModality,
-    },
-    {
-      key: "lessons",
-      label: "Konu anlatımları",
-      active: grammarSection === "lessons",
-      action: goToLessons,
-    },
+    ...(language.grammarGuide
+      ? [
+          {
+            key: "tenses",
+            label: "Tense",
+            active: grammarSection === "tenses",
+            action: goToTenses,
+          },
+          {
+            key: "modality",
+            label: "Modality",
+            active: grammarSection === "modality",
+            action: goToModality,
+          },
+          {
+            key: "lessons",
+            label: "Konu anlatımları",
+            active: grammarSection === "lessons",
+            action: goToLessons,
+          },
+        ]
+      : []),
     ...grammarTopics.map((t) => ({
       key: t.id,
       label: t.title,
@@ -174,6 +183,20 @@ export function Navigation({
           <Text style={styles.brandSubtitle}>KİŞİSEL ÇALIŞMA ALANI</Text>
         </View>
       </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Öğrenilen dil: ${language.name}. Değiştir`}
+        disabled={busy}
+        onPress={openLanguages}
+        style={({ pressed }) => [
+          styles.languageButton,
+          pressed && { opacity: 0.6 },
+        ]}
+      >
+        <LanguageBadge code={language.code} active />
+        <Text style={styles.languageName}>{language.name}</Text>
+        <Text style={styles.navChevron}>⌄</Text>
+      </Pressable>
       {desktop && <Text style={styles.navCaption}>ÇALIŞMA MASAM</Text>}
       <View style={[styles.navigation, !desktop && styles.mobileNavigation]}>
         {navigation.map((tab) => (

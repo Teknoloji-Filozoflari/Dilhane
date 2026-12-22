@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 
 test.beforeEach(async ({ page, request }) => {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   expect(
     (
       await request.put("/api/notebook", {
@@ -85,7 +85,7 @@ test("many navigation topics stay scrollable without hiding the study area", asy
   page,
   request,
 }, info) => {
-  const { data, revision } = await (await request.get("/api/notebook")).json();
+  const { data, revision } = await savedNotebook(request);
   data.grammarTopics = Array.from({ length: 20 }, (_, i) => ({
     id: `topic-${i}`,
     title: `Çalışma başlığı ${i + 1}`,
@@ -162,7 +162,7 @@ test("long saved titles and word feedback wrap without losing actions", async ({
   page,
   request,
 }, info) => {
-  const { data, revision } = await (await request.get("/api/notebook")).json();
+  const { data, revision } = await savedNotebook(request);
   data.grammar = [
     {
       id: "long-note",

@@ -14,13 +14,8 @@ import {
   isEncryptedBackup,
 } from "../../scripts/backup-crypto.mjs";
 import { makeBackup, emptyNotebook } from "../../src/backup-core.ts";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook as snapshot } from "./fixture.mjs";
 
-async function snapshot(request) {
-  const response = await request.get("/api/notebook");
-  expect(response.ok()).toBeTruthy();
-  return response.json();
-}
 async function seed(request, data) {
   const { revision } = await snapshot(request);
   const response = await request.put("/api/notebook", {
@@ -86,11 +81,11 @@ test("only selected sections are exported with all card fields and story referen
   try {
     const result = await download(page, directory);
     expect(result.bundle.sections).toEqual(["words"]);
-    expect(result.bundle.data.words[0]).toMatchObject(card());
-    expect(result.bundle.data.stories).toHaveLength(0);
-    expect(result.bundle.data.grammar).toHaveLength(0);
-    expect(result.bundle.data.exams.tests).toHaveLength(0);
-    expect(result.bundle.storyReferences).toEqual([
+    expect(result.bundle.desks.en.data.words[0]).toMatchObject(card());
+    expect(result.bundle.desks.en.data.stories).toHaveLength(0);
+    expect(result.bundle.desks.en.data.grammar).toHaveLength(0);
+    expect(result.bundle.desks.en.data.exams.tests).toHaveLength(0);
+    expect(result.bundle.desks.en.storyReferences).toEqual([
       { id: "story-test", title: "A quiet morning", level: "A1" },
     ]);
   } finally {
@@ -232,7 +227,9 @@ test("ZIP story restoration saves audio and timings while replacing only stories
     ).toBeChecked();
     const exported = await download(page, join(directory, "exported"));
     expect(exported.audioFiles.size).toBe(1);
-    expect(exported.bundle.data.audioTimings).toEqual(data.audioTimings);
+    expect(exported.bundle.desks.en.data.audioTimings).toEqual(
+      data.audioTimings,
+    );
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -322,7 +319,7 @@ test("a password-protected backup downloads encrypted and restores only with the
     const plain = join(directory, "backup.zip");
     await decryptBackupFile(encrypted, plain, "correct horse");
     const opened = await readBackupArchive(plain, join(directory, "out"));
-    expect(opened.bundle.data.words[0]).toMatchObject(card());
+    expect(opened.bundle.desks.en.data.words[0]).toMatchObject(card());
 
     const empty = notebookFixture();
     await seed(request, empty);

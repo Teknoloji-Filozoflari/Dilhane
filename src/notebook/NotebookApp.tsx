@@ -34,10 +34,12 @@ import type { Word } from "../model";
 import { reflowPdfText } from "../reading-text";
 import type { TenseName } from "../tenses";
 import { EditorModal } from "./components/EditorModal";
+import { LanguagePicker } from "./components/LanguagePicker";
 import { Navigation } from "./components/Navigation";
 import { FocusStyles } from "./components/FocusStyles";
 import { WordDetailsModal } from "./components/WordDetailsModal";
 import { Button } from "./components/ui";
+import type { LibraryController } from "./hooks/useLibrary";
 import { useNotebook } from "./hooks/useNotebook";
 import { useNotebookActions } from "./hooks/useNotebookActions";
 import { useNotebookEditor } from "./hooks/useNotebookEditor";
@@ -50,16 +52,23 @@ import { ReaderScreen } from "./screens/ReaderScreen";
 import { StoriesScreen } from "./screens/StoriesScreen";
 import { WordsScreen } from "./screens/WordsScreen";
 import { DailyStudyScreen } from "./screens/DailyStudyScreen";
+import { useLanguage } from "./language";
 import { colors, styles } from "./styles";
 import { type GrammarSection, type Page } from "./types";
-export function NotebookApp() {
+import { withArticle } from "../german";
+export function NotebookApp({ library }: { library: LibraryController }) {
+  const language = useLanguage();
+  const { storageError, busy, notice, setNotice, commit } = library;
   const { wordReview, readerSettings, noteFilters } = useStudyView();
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
-  const [notice, setNotice] = useState("");
   const [formError, setFormError] = useState("");
-  const { data, dataRef, ready, storageError, busy, persist, commit } =
-    useNotebook(setNotice, setFormError);
+  const [choosingLanguage, setChoosingLanguage] = useState(false);
+  const { data, dataRef, persist } = useNotebook(
+    library,
+    language.code,
+    setFormError,
+  );
   const {
     wordStatus,
     wordMessages,
@@ -67,7 +76,13 @@ export function NotebookApp() {
     wordController,
     enrichCards,
     refreshTurkishMeaning,
-  } = useWordEnrichment(dataRef, persist, storageError, setNotice);
+  } = useWordEnrichment(
+    dataRef,
+    persist,
+    language.code,
+    storageError,
+    setNotice,
+  );
   const [page, setPage] = useState<Page>("today");
   const [examTab, setExamTab] = useState<"tests" | "wrong">("tests");
   const [storyId, setStoryId] = useState<string | null>(null);
@@ -88,7 +103,14 @@ export function NotebookApp() {
     openEditor,
     quickSaveWord,
     submitEditor,
-  } = useNotebookEditor(dataRef, persist, enrichCards, setNotice, setFormError);
+  } = useNotebookEditor(
+    dataRef,
+    persist,
+    language,
+    enrichCards,
+    setNotice,
+    setFormError,
+  );
   const {
     importStatus,
     importError,
@@ -96,11 +118,14 @@ export function NotebookApp() {
     importController,
     importStory,
   } = useStoryImport(dataRef, openEditor);
-  const backupController = useBackup(dataRef, commit, setNotice, () =>
-    go("stories"),
+  const backupController = useBackup(
+    library.libraryRef,
+    commit,
+    setNotice,
+    () => go("stories"),
   );
   const snapshotController = useSnapshots(commit, setNotice);
-  const translationSetup = useTranslationSetup(setNotice);
+  const translationSetup = useTranslationSetup(language, setNotice);
   const systemController = useSystem(setNotice);
   const { confirmation, setConfirmation, deleteItem } = useNotebookActions(
     dataRef,
@@ -113,11 +138,6 @@ export function NotebookApp() {
   const storyListScrollY = useRef(0);
   const openedFromStoryList = useRef(false);
   const restoreStoryScrollY = useRef<number | null>(null);
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(""), 6000);
-    return () => clearTimeout(timer);
-  }, [notice]);
   function openStory(id: string) {
     openedFromStoryList.current = false;
     setPage("stories");
@@ -268,6 +288,7 @@ export function NotebookApp() {
     story,
     readingText,
     words: data.words,
+    language: language.code,
     openEditor,
     quickSaveWord,
     setNotice,
@@ -279,24 +300,17 @@ export function NotebookApp() {
       <Pressable
         key={word.id}
         accessibilityRole="button"
-        accessibilityLabel={word.word}
+        accessibilityLabel={withArticle(word)}
         accessibilityHint="Kelime kartının ayrıntılarını aç"
         onPress={() => {
           setSelectedWordId(word.id);
         }}
         style={({ pressed }) => [styles.wordTile, pressed && styles.activeNav]}
       >
-        <Text style={styles.wordTileTitle}>{word.word}</Text>
+        <Text style={styles.wordTileTitle}>{withArticle(word)}</Text>
       </Pressable>
     );
   }
-  if (!ready)
-    return (
-      <SafeAreaView style={styles.loading}>
-        <ActivityIndicator size="large" color={colors.ink} />
-        <Text style={styles.muted}>Defterin açılıyor…</Text>
-      </SafeAreaView>
-    );
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar
@@ -322,6 +336,7 @@ export function NotebookApp() {
           goToTenses={goToTenses}
           goToModality={goToModality}
           goToLessons={goToLessons}
+          openLanguages={() => setChoosingLanguage(true)}
           storageError={storageError}
           busy={busy}
           backup={backupController.backup}
@@ -667,7 +682,18 @@ export function NotebookApp() {
           </Pressable>
         </View>
       )}
-      <BackupModal controller={backupController} data={data} disabled={busy} />
+      {choosingLanguage && (
+        <LanguagePicker
+          controller={library}
+          onClose={() => setChoosingLanguage(false)}
+          onBackup={backupController.backup}
+        />
+      )}
+      <BackupModal
+        controller={backupController}
+        library={library.library}
+        disabled={busy}
+      />
       <SnapshotModal controller={snapshotController} />
       <TranslationSetupModal controller={translationSetup} />
       <SystemModal controller={systemController} />

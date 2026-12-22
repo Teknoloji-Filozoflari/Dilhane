@@ -15,6 +15,7 @@ import { type Editor } from "../types";
 import type { GrammarSection, Persist } from "../types";
 import { useState } from "react";
 import { GrammarPracticeScreen } from "./GrammarPracticeScreen";
+import { useLanguage } from "../language";
 type Props = {
   data: Notebook;
   persist: Persist;
@@ -63,6 +64,7 @@ export function GrammarScreen({
   openEditor,
   deleteItem,
 }: Props) {
+  const language = useLanguage();
   const [practice, setPractice] = useState(false);
   const notes = data.grammar.filter(
     (g) => !g.tense && !g.modality && (g.topicId ?? "") === topicId,
@@ -79,30 +81,34 @@ export function GrammarScreen({
       selected: grammarSection === "notes" && !topicId,
       action: () => onSelectTopic(""),
     },
-    {
-      id: "tenses",
-      title: "English Tense",
-      description: "12 zaman · kişisel konu notları",
-      count: `${data.grammar.filter((g) => g.tense).length} not`,
-      selected: grammarSection === "tenses",
-      action: goToTenses,
-    },
-    {
-      id: "modality",
-      title: "Modality",
-      description: "16 modal konu · kişisel örnekler",
-      count: `${data.grammar.filter((g) => g.modality).length} not`,
-      selected: grammarSection === "modality",
-      action: goToModality,
-    },
-    {
-      id: "lessons",
-      title: "Konu anlatımları",
-      description: `${GRAMMAR_LESSONS.length} hazır konu · salt okunur özetler`,
-      count: `${GRAMMAR_LESSONS.length} anlatım`,
-      selected: grammarSection === "lessons",
-      action: goToLessons,
-    },
+    ...(language.grammarGuide
+      ? [
+          {
+            id: "tenses",
+            title: "English Tense",
+            description: "12 zaman · kişisel konu notları",
+            count: `${data.grammar.filter((g) => g.tense).length} not`,
+            selected: grammarSection === "tenses",
+            action: goToTenses,
+          },
+          {
+            id: "modality",
+            title: "Modality",
+            description: "16 modal konu · kişisel örnekler",
+            count: `${data.grammar.filter((g) => g.modality).length} not`,
+            selected: grammarSection === "modality",
+            action: goToModality,
+          },
+          {
+            id: "lessons",
+            title: "Konu anlatımları",
+            description: `${GRAMMAR_LESSONS.length} hazır konu · salt okunur özetler`,
+            count: `${GRAMMAR_LESSONS.length} anlatım`,
+            selected: grammarSection === "lessons",
+            action: goToLessons,
+          },
+        ]
+      : []),
     ...(data.grammarTopics ?? []).map((t) => ({
       id: t.id,
       title: t.title,
@@ -140,7 +146,9 @@ export function GrammarScreen({
             Gramer başlıkları
           </Text>
           <Text style={styles.muted}>
-            Tense, Modality ve kendi başlıkların.
+            {language.grammarGuide
+              ? "Tense, Modality ve kendi başlıkların."
+              : "Genel notların ve kendi başlıkların."}
           </Text>
         </View>
         <TopicManager
@@ -149,7 +157,11 @@ export function GrammarScreen({
           onSelect={onSelectTopic}
           onSave={onSaveTopics}
           disabled={disabled}
-          reserved={["Genel konular", "Tense", "English Tense", "Modality"]}
+          reserved={
+            language.grammarGuide
+              ? ["Genel konular", "Tense", "English Tense", "Modality"]
+              : ["Genel konular"]
+          }
           showSelector={false}
         />
       </View>

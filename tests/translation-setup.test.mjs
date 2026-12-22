@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
@@ -12,6 +12,9 @@ import {
 import {
   createTranslationInstaller,
   installSteps,
+  requirementsDigest,
+  stepsFor,
+  translationInstalled,
 } from "../scripts/translation-setup.mjs";
 import { createNotebookServer } from "../scripts/serve.mjs";
 
@@ -107,6 +110,44 @@ test("a failed install keeps its message and can be retried", async () => {
   assert.equal(status.ready, true);
 });
 
+test("German needs its own model besides the English one", async (t) => {
+  assert.deepEqual(stepsFor("de").slice(3, 5), [
+    "Almanca-İngilizce model indiriliyor",
+    "İngilizce-Türkçe model indiriliyor",
+  ]);
+  const runtime = await mkdtemp(join(tmpdir(), "dilhane-models-"));
+  t.after(() => rm(runtime, { recursive: true, force: true }));
+  const paths = translationPaths({ ENGLISH_DESK_RUNTIME_DIR: runtime });
+  await mkdir(join(paths.argos, "packages"), { recursive: true });
+  await mkdir(join(paths.python, ".."), { recursive: true });
+  await writeFile(paths.python, "");
+  const ready = {
+    platform: process.platform,
+    arch: process.arch,
+    requirements: await requirementsDigest(paths),
+  };
+  // Written by a version that knew English only.
+  await writeFile(paths.readyFile, JSON.stringify(ready));
+  assert.equal(await translationInstalled(paths), true);
+  assert.equal(await translationInstalled(paths, "de"), false);
+  await writeFile(
+    paths.readyFile,
+    JSON.stringify({ ...ready, languages: ["en", "de"] }),
+  );
+  assert.equal(await translationInstalled(paths, "de"), true);
+
+  const asked = [];
+  const installer = createTranslationInstaller({
+    supported: true,
+    ready: (language) => language === "en",
+    install: async ({ language }) => asked.push(language),
+  });
+  assert.equal((await installer.status("en")).ready, true);
+  assert.equal((await installer.status("de")).ready, false);
+  await installer.start("de");
+  assert.deepEqual(asked, ["de"]);
+});
+
 test("unsupported systems refuse to start", async () => {
   const installer = createTranslationInstaller({ supported: false });
   assert.throws(() => installer.start(), /Windows x64 ve Linux x64/);
@@ -154,6 +195,10 @@ test("translation API reports status and starts the install", async () => {
     assert.equal(response.status, 202);
     assert.equal((await response.json()).installing, true);
     assert.equal(started, 1);
+    response = await fetch(base + "/api/translation/status?language=es", {
+      headers,
+    });
+    assert.equal(response.status, 400);
     response = await fetch(base + "/api/translation/install", {
       method: "POST",
       headers: { ...headers, Origin: "http://evil.example" },

@@ -15,6 +15,7 @@ import { Blank, Button, Field } from "../components/ui";
 import type { Persist } from "../types";
 import { recordMemorization } from "../services/repetition";
 import { useStudyClock } from "../hooks/useStudyClock";
+import { withArticle } from "../../german";
 
 type Filter = "due" | "learning" | "upcoming" | "complete" | "all";
 const dateLabel = (day: string) =>
@@ -213,7 +214,7 @@ export function MemorizationScreen({
               <View key={word.id} style={s.panel}>
                 <View style={s.row}>
                   <View style={{ flex: 1, gap: 6 }}>
-                    <Text style={s.word}>{word.word}</Text>
+                    <Text style={s.word}>{withArticle(word)}</Text>
                     <Text style={s.hint}>
                       {!plan.learnedOn
                         ? `Listeye eklendi: ${dateLabel(plan.addedOn)}`

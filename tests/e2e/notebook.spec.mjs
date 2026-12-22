@@ -3,13 +3,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction } from "./fixture.mjs";
+import { notebookFixture, storyAction, savedNotebook } from "./fixture.mjs";
 
-async function savedNotebook(request) {
-  const response = await request.get("/api/notebook");
-  expect(response.ok()).toBeTruthy();
-  return response.json();
-}
 async function openWords(page) {
   await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
 }
@@ -121,7 +116,8 @@ test("yedek indirilebilir, onayla geri yüklenir ve yenilemede korunur", async (
   const stage = await mkdtemp(join(tmpdir(), "e2e-export-"));
   let exported;
   try {
-    exported = (await readBackupArchive(await file.path(), stage)).bundle.data;
+    exported = (await readBackupArchive(await file.path(), stage)).bundle.desks
+      .en.data;
   } finally {
     await rm(stage, { recursive: true, force: true });
   }

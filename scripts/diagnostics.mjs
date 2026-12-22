@@ -38,6 +38,15 @@ export function summarizeNotebook(data) {
   return counts;
 }
 
+export const summarizeLibrary = (library) =>
+  library &&
+  Object.fromEntries(
+    Object.entries(library.desks).map(([code, desk]) => [
+      code,
+      summarizeNotebook(desk),
+    ]),
+  );
+
 // Keeps the last few error lines in memory. Lines hold the route and the
 // status, never request bodies or query strings.
 export function createServerLog(limit = 300) {
@@ -142,7 +151,7 @@ export async function buildDiagnostics({
     notebook = {
       readable: true,
       hasData: current.data !== null,
-      counts: summarizeNotebook(current.data),
+      counts: summarizeLibrary(current.data),
       error: "",
     };
   } catch (error) {

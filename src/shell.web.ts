@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 type MobileMessage =
   | { type: "ready" }
   | { type: "connection" }
-  | { type: "speak"; text: string; rate: number }
+  | { type: "speak"; text: string; rate: number; language: string }
   | { type: "file"; name: string; mime: string; base64: string };
 declare global {
   interface Window {

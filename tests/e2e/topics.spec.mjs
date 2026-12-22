@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 async function saved(request) {
-  return (await request.get("/api/notebook")).json();
+  return savedNotebook(request);
 }
 async function createTopic(page, name) {
   await page

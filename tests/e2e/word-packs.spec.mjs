@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 
 test.use({ timezoneId: "Europe/Istanbul" });
 const now = new Date("2026-10-19T12:00:00+03:00");
@@ -39,7 +39,7 @@ const untyped = {
   storyId: "",
 };
 async function saved(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 async function openPacks(page) {
   await page.goto("/");
@@ -49,7 +49,7 @@ async function openPacks(page) {
 }
 
 test.beforeEach(async ({ page, request }) => {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const data = notebookFixture();
   data.words = [structuredClone(own), structuredClone(untyped)];
   expect(

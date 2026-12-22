@@ -11,6 +11,7 @@ import { StudyHeader } from "../../StudyHeader";
 import { Blank, Button, Field } from "../components/ui";
 import { useStudyClock } from "../hooks/useStudyClock";
 import type { Persist } from "../types";
+import { useLanguage } from "../language";
 
 type Props = {
   data: Notebook;
@@ -30,6 +31,7 @@ type Props = {
   onImport: () => void;
 };
 export function DailyStudyScreen(props: Props) {
+  const { grammarGuide } = useLanguage();
   const now = useStudyClock();
   const plan = dailyStudy(props.data, now);
   const [progress, setProgress] = useState(false);
@@ -304,7 +306,9 @@ export function DailyStudyScreen(props: Props) {
           <Text style={s.hint}>
             {props.data.grammar.length
               ? `${props.data.grammar.length} kişisel notundan çalışmaya devam et.`
-              : "Kişisel gramer notun yok. Hazır Tense ve Modality rehberlerinden başlayabilirsin."}
+              : grammarGuide
+                ? "Kişisel gramer notun yok. Hazır Tense ve Modality rehberlerinden başlayabilirsin."
+                : "Kişisel gramer notun yok. Gramer ekranında ilk notunu ekleyebilirsin."}
           </Text>
           {props.data.grammar.slice(0, 3).map((note) => (
             <Button

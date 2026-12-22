@@ -1,12 +1,17 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction, stubVoices } from "./fixture.mjs";
+import {
+  notebookFixture,
+  storyAction,
+  stubVoices,
+  savedNotebook,
+} from "./fixture.mjs";
 
 async function notebook(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 
 test.beforeEach(async ({ page, request }) => {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const data = notebookFixture();
   data.words = [];
   await request.put("/api/notebook", { data: { data, revision } });

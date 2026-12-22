@@ -26,6 +26,7 @@ import {
 import { Button } from "./ui";
 import { styles } from "../styles";
 import { makeId, type Persist } from "../types";
+import { useLanguage } from "../language";
 type Props = {
   data: Notebook;
   persist: Persist;
@@ -33,6 +34,7 @@ type Props = {
   onClose: () => void;
 };
 export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
+  const { code } = useLanguage();
   const [source, setSource] = useState<{ name: string; text: string } | null>(
       null,
     ),
@@ -119,7 +121,13 @@ export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
     setNotice("");
     try {
       setPlan(
-        planWordImport(data, table, { mapping, header, duplicates, tags }),
+        planWordImport(data, table, {
+          mapping,
+          header,
+          duplicates,
+          tags,
+          language: code,
+        }),
       );
       setPage(0);
     } catch (e) {

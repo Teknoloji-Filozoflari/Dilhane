@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 import { BAND_SAMPLES } from "../../src/vocabulary-test-data.ts";
 
 test.use({ timezoneId: "Europe/Istanbul" });
@@ -36,10 +36,10 @@ function fixture(extra = {}) {
   return Object.assign(data, extra);
 }
 async function read(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 async function seed(request, data) {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   expect(
     (await request.put("/api/notebook", { data: { data, revision } })).ok(),
   ).toBeTruthy();

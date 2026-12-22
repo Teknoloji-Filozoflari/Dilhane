@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, stubVoices } from "./fixture.mjs";
+import { notebookFixture, stubVoices, savedNotebook } from "./fixture.mjs";
 
 test.use({ timezoneId: "Europe/Istanbul" });
 const now = new Date("2026-10-19T12:00:00+03:00");
@@ -17,7 +17,7 @@ const word = () => ({
   memorization: { addedOn: "2026-10-18", learnedOn: "2026-10-18", reviews: [] },
 });
 async function saved(request) {
-  return (await (await request.get("/api/notebook")).json()).data.words[0];
+  return (await savedNotebook(request)).data.words[0];
 }
 async function spoken(page) {
   return page.evaluate(() => window.__spoken);
@@ -34,7 +34,7 @@ async function typeAnswer(page, text) {
 }
 
 test.beforeEach(async ({ page, request }) => {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const data = notebookFixture();
   data.words = [word()];
   expect(

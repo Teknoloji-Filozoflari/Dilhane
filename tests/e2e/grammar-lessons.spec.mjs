@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 
 async function saved(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 async function openLessons(page) {
   await page.goto("/");
@@ -15,7 +15,7 @@ const lesson = (page, title) =>
   page.getByRole("button", { name: `Konu anlatımı: ${title}`, exact: true });
 
 test.beforeEach(async ({ request }) => {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   expect(
     (
       await request.put("/api/notebook", {

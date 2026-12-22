@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction } from "./fixture.mjs";
+import { notebookFixture, storyAction, savedNotebook } from "./fixture.mjs";
 
 const TEXT =
   "The garden is quiet in the morning. Emma reads a book and drinks a cup of tea. " +
@@ -12,7 +12,7 @@ test("the level estimate can be closed for good and opened from the menu", async
   const data = notebookFixture();
   data.stories[0].text = TEXT.repeat(3);
   data.stories.push({ ...data.stories[0], id: "story-two", title: "Second" });
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   if (info.project.name.startsWith("mobile"))
     await page.setViewportSize({ width: 320, height: 640 });

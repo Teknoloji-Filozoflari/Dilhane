@@ -10,6 +10,7 @@ import {
   shortcutsAvailable,
   useKeyboardShortcuts,
 } from "./notebook/hooks/useKeyboardShortcuts";
+import { withArticle } from "./german";
 
 export function WordReview({
   words,
@@ -77,8 +78,8 @@ export function WordReview({
       {current ? (
         <View style={styles.card}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Text style={styles.word}>{current.word}</Text>
-            <SpeakButton text={current.word} />
+            <Text style={styles.word}>{withArticle(current)}</Text>
+            <SpeakButton text={withArticle(current)} />
           </View>
           {revealed !== key ? (
             <Pressable

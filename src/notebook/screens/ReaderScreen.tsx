@@ -12,6 +12,7 @@ import { styles } from "../styles";
 import { storyNoteLabels, type Editor, type Persist } from "../types";
 import { useTextLevel } from "../hooks/useTextLevel";
 import { LEVELS } from "../../model";
+import { useLanguage } from "../language";
 type Props = {
   readerSettings: StudyView["readerSettings"];
   data: Notebook;
@@ -75,7 +76,7 @@ export function ReaderScreen({
       ),
     [data.words, story.id],
   );
-  const level = useTextLevel(story.text, data.words);
+  const level = useTextLevel(story.text, data.words, useLanguage().levels);
   const estimate = level.result?.estimate ?? "";
   const {
     readerSize,

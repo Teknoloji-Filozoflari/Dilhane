@@ -1,11 +1,11 @@
-import { acceptSavedNotebook, notebookRevision } from "./storage.web";
-import type { Notebook } from "./model";
+import type { Library } from "./library";
+import { acceptSavedLibrary, notebookRevision } from "./storage.web";
 import type {
   BackupImport,
   BackupOptions,
-  RestoreOptions,
+  LibraryRestoreOptions,
   RestoreSummary,
-} from "./backup-core";
+} from "./backup-types";
 
 async function api(path: string, body: unknown, signal?: AbortSignal) {
   const response = await fetch("/api/backups/" + path, {
@@ -21,7 +21,7 @@ async function api(path: string, body: unknown, signal?: AbortSignal) {
   return result;
 }
 export async function exportBackup(
-  data: Notebook,
+  _library: Library,
   options: BackupOptions,
 ): Promise<void> {
   const result = await api("export", {
@@ -72,8 +72,8 @@ export async function unlockBackup(
 }
 export async function previewRestore(
   source: BackupImport,
-  options: RestoreOptions,
-  current: Notebook,
+  options: LibraryRestoreOptions,
+  current: Library,
   signal?: AbortSignal,
 ): Promise<{ summary: RestoreSummary; warnings: string[] }> {
   return api(
@@ -84,15 +84,15 @@ export async function previewRestore(
 }
 export async function applyBackup(
   source: BackupImport,
-  options: RestoreOptions,
-  _current: Notebook,
-): Promise<Notebook> {
+  options: LibraryRestoreOptions,
+  _current: Library,
+): Promise<Library> {
   const result = await api("restore", {
     token: source.token,
     ...options,
     revision: notebookRevision(),
   });
-  return acceptSavedNotebook(result);
+  return acceptSavedLibrary(result);
 }
 
 export async function discardBackup(source: BackupImport): Promise<void> {

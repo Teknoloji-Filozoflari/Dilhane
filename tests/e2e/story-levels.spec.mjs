@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 
 test("all stories are grouped under level headings", async ({
   page,
@@ -14,7 +14,7 @@ test("all stories are grouped under level headings", async ({
     ["Bridge", "A1"],
     ["Castle", "A2"],
   ].map(([title, level]) => ({ ...story, id: title, title, level }));
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   await page.goto("/");
   await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();

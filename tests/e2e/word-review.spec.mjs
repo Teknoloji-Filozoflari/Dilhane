@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 import { calendarDay } from "../../src/memorization.ts";
 
 async function read(request) {
-  return (await (await request.get("/api/notebook")).json()).data.words[0];
+  return (await savedNotebook(request)).data.words[0];
 }
 test.beforeEach(async ({ page, request }) => {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const data = notebookFixture();
   data.words = [
     {

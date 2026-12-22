@@ -1,1 +1,1 @@
-export { NotebookApp as AppRoot } from "./notebook/NotebookApp";
+export { LibraryRoot as AppRoot } from "./notebook/LibraryRoot";

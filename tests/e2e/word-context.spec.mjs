@@ -1,13 +1,13 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction } from "./fixture.mjs";
+import { notebookFixture, storyAction, savedNotebook } from "./fixture.mjs";
 async function read(request) {
-  return (await (await request.get("/api/notebook")).json()).data;
+  return (await savedNotebook(request)).data;
 }
 async function words(page) {
   await page.getByRole("tab", { name: /02.*Kelimelerim/ }).click();
 }
 test.beforeEach(async ({ page, request }) => {
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const data = notebookFixture();
   data.stories = [
     {

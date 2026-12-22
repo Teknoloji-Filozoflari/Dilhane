@@ -7,8 +7,8 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
   createStore,
-  joinNotebook,
-  splitNotebook,
+  joinDocument,
+  splitLibrary,
 } from "../scripts/notebook-store.mjs";
 
 const word = (id, extra = {}) => ({
@@ -33,6 +33,10 @@ const notebook = (words) => ({
   studyPreferences: { dailyNewWordGoal: 5 },
   exams: { tests: [], attempts: [], topics: [{ id: "t", title: "Konu" }] },
 });
+const library = (en, more = {}) => ({
+  version: 2,
+  desks: { en, ...more },
+});
 async function directory(t) {
   const path = await mkdtemp(join(tmpdir(), "english-desk-sqlite-"));
   t.after(() => rm(path, { recursive: true, force: true }));
@@ -46,13 +50,13 @@ test("a notebook.json from an earlier version is read as is and moved into the d
   await writeFile(join(path, "notebook.json"), raw);
   const store = createStore(path);
   const loaded = await store.read();
-  assert.deepEqual(loaded.data, legacy);
+  assert.deepEqual(loaded.data, library(legacy));
   assert.equal(await readFile(join(path, "notebook.json"), "utf8"), raw);
   assert.equal(existsSync(join(path, "notebook.sqlite")), false);
 
   const next = { ...legacy, words: [...legacy.words, word("c")] };
   const saved = await store.save(next, loaded.revision);
-  assert.deepEqual(saved.data, next);
+  assert.deepEqual(saved.data, library(next));
   assert.equal(existsSync(join(path, "notebook.json")), false);
   assert.equal(
     await readFile(join(path, "notebook.pre-sqlite.json"), "utf8"),
@@ -96,7 +100,9 @@ test("a save writes only the records that changed and keeps their order", async 
   ]);
   await again.save(reordered, revision);
   assert.deepEqual(
-    (await createStore(path).read()).data.words.map((w) => w.id).slice(0, 3),
+    (await createStore(path).read()).data.desks.en.words
+      .map((w) => w.id)
+      .slice(0, 3),
     ["w199", "w0", "w1"],
   );
   again.close();
@@ -109,7 +115,7 @@ test("records without unique ids and nested collections survive a round trip", (
     mistakeHistory: [],
     weekly: [],
   };
-  const { skeleton, rows } = splitNotebook(data);
+  const { skeleton, rows } = splitLibrary(library(data));
   assert.deepEqual(
     rows.get("learning.grammarHistory").map((row) => row.key),
     ["x", "#1", "#2"],
@@ -120,7 +126,7 @@ test("records without unique ids and nested collections survive a round trip", (
       new Map(list.map((row) => [row.key, row])),
     ]),
   );
-  assert.deepEqual(joinNotebook(skeleton, asMaps), data);
+  assert.deepEqual(joinDocument(skeleton, asMaps), library(data));
 });
 
 test("an interrupted migration still reads the original notebook.json", async (t) => {
@@ -131,10 +137,81 @@ test("an interrupted migration still reads the original notebook.json", async (t
   new DatabaseSync(join(path, "notebook.sqlite")).close();
   const store = createStore(path);
   const loaded = await store.read();
-  assert.deepEqual(loaded.data, legacy);
+  assert.deepEqual(loaded.data, library(legacy));
   await store.save(loaded.data, loaded.revision);
   assert.equal(existsSync(join(path, "notebook.json")), false);
-  assert.deepEqual((await store.read()).data, legacy);
+  assert.deepEqual((await store.read()).data, library(legacy));
   assert.ok((await readdir(path)).includes("notebook.pre-sqlite.json"));
+  store.close();
+});
+
+// What a version that knew one language left in its database.
+async function singleLanguageDatabase(path, data) {
+  const store = createStore(path);
+  const { revision } = await store.save(data, null);
+  store.close();
+  const db = new DatabaseSync(join(path, "notebook.sqlite"));
+  const { value } = db
+    .prepare("SELECT value FROM meta WHERE key = 'skeleton'")
+    .get();
+  db.prepare("UPDATE meta SET value = ? WHERE key = 'skeleton'").run(
+    JSON.stringify(JSON.parse(value).desks.en),
+  );
+  db.close();
+  return revision;
+}
+
+test("a database from before there were several languages opens as English and is copied before it changes", async (t) => {
+  const path = await directory(t);
+  const review = { due: 1_800_000_000_000, interval: 4, repetitions: 3 };
+  const old = notebook([word("a", { review }), word("b")]);
+  const revision = await singleLanguageDatabase(path, old);
+  const store = createStore(path);
+  const loaded = await store.read();
+  assert.deepEqual(loaded, { data: library(old), revision });
+  assert.equal((await store.listSnapshots()).length, 0);
+
+  const german = notebook([word("Haus")]);
+  const saved = await store.save(library(old, { de: german }), revision);
+  const [copy] = await store.listSnapshots();
+  // In the old format, so the older version can still open it.
+  assert.deepEqual(
+    JSON.parse(
+      await readFile(join(path, "backups", `${copy.id}.json`), "utf8"),
+    ),
+    old,
+  );
+  assert.deepEqual((await store.read()).data, library(old, { de: german }));
+
+  // Going back to that copy must not take the German desk away.
+  const restored = await store.restoreSnapshot(copy.id, saved.revision);
+  assert.deepEqual(restored.data, library(old, { de: german }));
+  store.close();
+});
+
+test("each language has its own rows; saving one leaves the others alone", async (t) => {
+  const path = await directory(t);
+  const store = createStore(path);
+  const english = notebook([word("same-id")]);
+  const german = notebook([word("same-id", { word: "Haus" })]);
+  let { revision } = await store.save(library(english, { de: german }), null);
+  const rows = () => {
+    const db = new DatabaseSync(join(path, "notebook.sqlite"));
+    const list = db
+      .prepare("SELECT collection FROM records ORDER BY collection")
+      .all();
+    db.close();
+    return list.map((row) => row.collection);
+  };
+  assert.deepEqual(rows(), ["de:words", "words"]);
+
+  // A page of an older version, still open, knows only the English notebook.
+  const changed = notebook([word("same-id", { meaning: "yeni" })]);
+  ({ revision } = await store.save(changed, revision));
+  assert.deepEqual((await store.read()).data, library(changed, { de: german }));
+
+  await store.save({ version: 2, desks: { de: german } }, revision);
+  assert.deepEqual(rows(), ["de:words"]);
+  assert.deepEqual((await store.read()).data.desks, { de: german });
   store.close();
 });

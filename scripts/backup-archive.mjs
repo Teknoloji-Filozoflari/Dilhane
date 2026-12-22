@@ -6,7 +6,7 @@ import { Transform } from "node:stream";
 import yauzl from "yauzl";
 import yazl from "yazl";
 import crc32 from "crc-32";
-import { parseBackup } from "../src/backup-core.ts";
+import { parseLibraryBackup } from "../src/library-backup.ts";
 
 export const MAX_ARCHIVE_BYTES = 2_000_000_000;
 export const MAX_JSON_BYTES = 20_000_000;
@@ -22,6 +22,12 @@ const JSON_NAMES = [
   "notebook-exams.json",
 ];
 
+export const backupAudioIds = (bundle) =>
+  new Set(
+    Object.values(bundle.desks)
+      .flatMap((desk) => desk.data.stories.map((story) => story.audioId))
+      .filter(Boolean),
+  );
 function checkedStream(entry) {
   let bytes = 0,
     crc = 0;
@@ -140,7 +146,7 @@ export async function readBackupArchive(path, stagingDirectory) {
   if (header[0] !== 0x50 || header[1] !== 0x4b) {
     if (info.size > MAX_JSON_BYTES)
       throw Error("JSON yedeği en fazla 20 MB olabilir.");
-    const bundle = parseBackup(
+    const bundle = parseLibraryBackup(
       JSON.parse((await readFile(path, "utf8")).replace(/^\uFEFF/, "")),
     );
     return { bundle, audioFiles: new Map() };
@@ -156,13 +162,11 @@ export async function readBackupArchive(path, stagingDirectory) {
     const references = entries.has("story-links.json")
       ? await readJsonEntry(zip, entries.get("story-links.json"))
       : [];
-    const bundle = parseBackup(
+    const bundle = parseLibraryBackup(
       await readJsonEntry(zip, entries.get(name)),
       references,
     );
-    const needed = new Set(
-      bundle.data.stories.map((s) => s.audioId).filter(Boolean),
-    );
+    const needed = backupAudioIds(bundle);
     const audioFiles = new Map();
     await mkdir(stagingDirectory, { recursive: true });
     for (const [entryName, entry] of entries) {

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 
 const card = (id, word, extra = {}) => ({
   id,
@@ -26,7 +26,7 @@ test("the graph draws linked words and stories and opens them", async ({
     card("w3", "loud"),
     card("w4", "purple"),
   ];
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   if (info.project.name.startsWith("mobile"))
     await page.setViewportSize({ width: 320, height: 640 });

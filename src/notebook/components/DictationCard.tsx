@@ -4,6 +4,7 @@ import { gradeDictation, type DictationToken } from "../../dictation";
 import type { Word } from "../../model";
 import { speak } from "../../speech";
 import { theme } from "../../theme";
+import { useLanguage } from "../language";
 import { clozeExamples } from "../../word-practice";
 import {
   shortcutsAvailable,
@@ -36,6 +37,7 @@ export function DictationCard({
   disabled: boolean;
   onAnswer: (outcome: PracticeOutcome) => Promise<boolean>;
 }) {
+  const language = useLanguage();
   const sentences = clozeExamples(word);
   const [index, setIndex] = useState(0);
   const sentence = sentences[index] ?? null;
@@ -72,18 +74,23 @@ export function DictationCard({
   );
   if (!sentence) return null;
   const listen = (rate: number) => {
-    speak(sentence.original, rate);
+    speak(sentence.original, rate, language.locale);
     setListened((count) => count + 1);
   };
   const check = () => {
     if (typed.trim() && !disabled)
-      setGraded(gradeDictation(word, sentence.original, typed));
+      setGraded(gradeDictation(word, sentence.original, typed, language.code));
   };
   return (
     <View style={s.panel}>
       <Text style={s.hint}>
         Cümleyi dinle ve duyduğunu yaz. Büyük/küçük harf ve noktalama
-        değerlendirilmez; “3” ile “three” aynı sayılır.
+        değerlendirilmez
+        {language.code === "en"
+          ? "; “3” ile “three” aynı sayılır."
+          : language.code === "de"
+            ? "; “ä” yerine “ae”, “ß” yerine “ss” yazabilirsin."
+            : "."}
       </Text>
       {!graded && sentences.length > 1 && (
         <View style={s.row}>

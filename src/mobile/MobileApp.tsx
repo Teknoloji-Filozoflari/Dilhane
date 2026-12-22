@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
-import { NotebookApp } from "../notebook/NotebookApp";
+import { LibraryRoot } from "../notebook/LibraryRoot";
 import { colors, styles } from "../notebook/styles";
 import { LOCAL, parseConnection, type Connection } from "../server-address";
 import { setConnection } from "../shell";
@@ -42,7 +42,7 @@ export function MobileApp() {
           onConnection={() => setChoosing(true)}
         />
       ) : (
-        <NotebookApp />
+        <LibraryRoot />
       )}
       {choosing && (
         <ConnectionModal

@@ -4,6 +4,7 @@ import { Platform, Text } from "react-native";
 import { tokenize, Token, Word, StoryNote } from "./model";
 import { createWordFinder, rootPieces } from "./word-forms";
 import { inFocus } from "./note-focus";
+import { useLanguage } from "./notebook/language";
 export function ReadingText({
   text,
   savedWords,
@@ -24,9 +25,10 @@ export function ReadingText({
   // reader leaves it out.
   hardWords?: Map<string, string>;
 }) {
+  const { code } = useLanguage();
   const matches = useMemo(
-    () => createWordFinder(savedWords).find(text),
-    [savedWords, text],
+    () => createWordFinder(savedWords, code).find(text),
+    [savedWords, text, code],
   );
   const noteRanges = savedNotes.flatMap((note) => {
     const start = text.indexOf(note.selection);

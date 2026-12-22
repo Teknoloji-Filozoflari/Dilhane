@@ -161,7 +161,7 @@ test("text is searched for saved words, forms and phrases", () => {
     show("I look. At once. Look\n\nat", words),
     "I {[look]}. At once. {[Look]}\n\nat",
   );
-  assert.equal(show("cafés and overlook", words), "cafés and overlook");
+  assert.equal(show("cafés and overlook", words), "{[café]s} and overlook");
 });
 
 test("a card for the exact form beats a card for its base", () => {

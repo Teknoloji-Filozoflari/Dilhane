@@ -13,21 +13,34 @@ import {
   BACKUP_SECTIONS,
   backupCounts,
   sectionLabels,
+  type BackupCounts,
   type BackupSection,
 } from "../../backup-core";
-import type { Notebook } from "../../model";
+import { LANGUAGES, type LanguageCode } from "../../languages";
+import { deskCodes, type Library } from "../../library";
 import type { BackupController } from "../hooks/useBackup";
 import { styles, colors } from "../styles";
 import { Button, PasswordField } from "./ui";
 
 type Props = {
   controller: BackupController;
-  data: Notebook;
+  library: Library;
   disabled: boolean;
 };
-export function BackupModal({ controller: c, data, disabled }: Props) {
+export function BackupModal({ controller: c, library, disabled }: Props) {
   const restoring = c.dialog === "restore";
-  const counts = restoring && c.source ? c.source.counts : backupCounts(data);
+  const all = deskCodes(library);
+  const languages = restoring
+    ? (Object.keys(c.source?.counts ?? {}) as LanguageCode[])
+    : all;
+  const countsOf = (code: LanguageCode) =>
+    restoring ? c.source!.counts[code]! : backupCounts(library.desks[code]!);
+  // What the chosen languages add up to.
+  const total = (key: keyof BackupCounts) =>
+    (restoring ? c.languages : all).reduce(
+      (sum, code) => sum + countsOf(code)[key],
+      0,
+    );
   function checkbox(section: BackupSection) {
     const checked = c.sections.includes(section),
       available = !restoring || c.source?.sections.includes(section);
@@ -52,13 +65,40 @@ export function BackupModal({ controller: c, data, disabled }: Props) {
         <View style={{ flex: 1 }}>
           <Text style={s.label}>{sectionLabels[section]}</Text>
           <Text style={styles.hint}>
-            {available ? `${counts[section]} kayıt` : "Bu yedekte bulunmuyor"}
+            {available ? `${total(section)} kayıt` : "Bu yedekte bulunmuyor"}
             {section === "stories" && available
-              ? ` · ${counts.notes} hikâye notu`
+              ? ` · ${total("notes")} hikâye notu`
               : ""}
             {section === "exams" && available
-              ? ` · ${counts.attempts} oturum`
+              ? ` · ${total("attempts")} oturum`
               : ""}
+          </Text>
+        </View>
+      </Pressable>
+    );
+  }
+  function languageBox(code: LanguageCode) {
+    const checked = c.languages.includes(code);
+    const { words, stories } = countsOf(code);
+    return (
+      <Pressable
+        key={code}
+        accessibilityRole="checkbox"
+        accessibilityLabel={LANGUAGES[code].name}
+        aria-checked={checked}
+        accessibilityState={{ checked, disabled: c.working }}
+        disabled={c.working}
+        onPress={() => c.toggleLanguage(code)}
+        style={[s.section, checked && s.selected]}
+      >
+        <Text style={[s.check, checked && { color: colors.blue }]}>
+          {checked ? "☑" : "☐"}
+        </Text>
+        <View style={{ flex: 1 }}>
+          <Text style={s.label}>{LANGUAGES[code].name}</Text>
+          <Text style={styles.hint}>
+            {words} kelime · {stories} hikâye
+            {library.desks[code] ? "" : " · Defterinde yok, eklenecek"}
           </Text>
         </View>
       </Pressable>
@@ -156,7 +196,9 @@ export function BackupModal({ controller: c, data, disabled }: Props) {
                 <Text style={styles.muted}>
                   {restoring
                     ? "Yedekteki bölümleri ve nasıl yükleneceklerini seç. Kaydetmeden önce hiçbir kayıt değişmez."
-                    : "Tam defterini veya seçtiğin bölümleri yedekle."}
+                    : all.length > 1
+                      ? `Tam defterini veya seçtiğin bölümleri yedekle. Yedek bütün dillerini içerir: ${all.map((code) => LANGUAGES[code].name).join(", ")}.`
+                      : "Tam defterini veya seçtiğin bölümleri yedekle."}
                 </Text>
                 {!restoring && (
                   <View style={s.row}>
@@ -176,6 +218,15 @@ export function BackupModal({ controller: c, data, disabled }: Props) {
                     </Button>
                   </View>
                 )}
+                {restoring && (languages.length > 1 || all.length > 1) && (
+                  <View style={{ gap: 9 }}>
+                    <Text style={styles.label}>Diller</Text>
+                    {languages.map(languageBox)}
+                  </View>
+                )}
+                {(restoring || all.length > 1) && (
+                  <Text style={styles.label}>Bölümler</Text>
+                )}
                 <View style={{ gap: 9 }}>{BACKUP_SECTIONS.map(checkbox)}</View>
                 {!restoring && c.sections.includes("stories") && (
                   <Pressable
@@ -191,7 +242,7 @@ export function BackupModal({ controller: c, data, disabled }: Props) {
                     <View style={{ flex: 1 }}>
                       <Text style={s.label}>Sesleri de ekle</Text>
                       <Text style={styles.hint}>
-                        {counts.audio} ses bağlantısı ·{" "}
+                        {total("audio")} ses bağlantısı ·{" "}
                         {Platform.OS === "web"
                           ? "MP3 dosyaları ZIP içine alınır."
                           : "Sesli ZIP yedeği bilgisayardaki yerel web sürümünde hazırlanır."}
@@ -328,7 +379,7 @@ export function BackupModal({ controller: c, data, disabled }: Props) {
                         {c.sections.includes("stories") && (
                           <Text style={styles.hint}>
                             {c.plan.summary.notes} hikâye notu yüklenecek ·
-                            yedekte {counts.audio} ses dosyası
+                            yedekte {total("audio")} ses dosyası
                           </Text>
                         )}
                         {c.sections.includes("exams") && (
@@ -360,6 +411,11 @@ export function BackupModal({ controller: c, data, disabled }: Props) {
                     Devam etmek için en az bir bölüm seç.
                   </Text>
                 )}
+                {restoring && !c.languages.length && (
+                  <Text style={styles.hint}>
+                    Devam etmek için en az bir dil seç.
+                  </Text>
+                )}
                 {!!c.error && (
                   <Text accessibilityRole="alert" style={styles.errorText}>
                     {c.error}
@@ -386,6 +442,7 @@ export function BackupModal({ controller: c, data, disabled }: Props) {
                     disabled ||
                     c.working ||
                     !c.sections.length ||
+                    (restoring && !c.languages.length) ||
                     (restoring && (!c.plan || c.planning))
                   }
                   onPress={() => {

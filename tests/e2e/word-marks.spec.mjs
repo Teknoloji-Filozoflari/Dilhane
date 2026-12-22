@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction } from "./fixture.mjs";
+import { notebookFixture, storyAction, savedNotebook } from "./fixture.mjs";
 
 const card = (id, word, meaning, type, stories = ["story-test"]) => ({
   id,
@@ -28,7 +28,7 @@ test.beforeEach(async ({ page, request }) => {
     card("w-cat", "cats", "kedi", "noun", []),
     card("w-look", "look", "görünmek", "verb", []),
   ];
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   await request.put("/api/notebook", { data: { data, revision } });
   await page.goto("/");
   await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
@@ -103,8 +103,8 @@ test("the meaning balloon is readable: whole, on screen and off its word", async
   const meaning =
     "çağırmak, seslenmek; birine telefon etmek; bir şeye ad vermek veya onu bir adla anmak";
   const { data, revision } = await (await request(page)).json();
-  data.words[0].meaning = meaning;
-  data.stories[0].text = "Call me. ".repeat(60).trim();
+  data.desks.en.words[0].meaning = meaning;
+  data.desks.en.stories[0].text = "Call me. ".repeat(60).trim();
   await page.request.put("/api/notebook", { data: { data, revision } });
   await page.reload();
   await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();

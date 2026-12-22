@@ -98,8 +98,8 @@ export async function fillExamples(
   onProgress = () => {},
 ) {
   const snapshot = await store.read();
-  if (!snapshot.data) return { added: 0, missing: 0 };
-  const pending = snapshot.data.words.filter(needsExample);
+  if (!snapshot.data?.desks.en) return { added: 0, missing: 0 };
+  const pending = snapshot.data.desks.en.words.filter(needsExample);
   let added = 0,
     completed = 0;
   for (let i = 0; i < pending.length; i += 50) {
@@ -116,7 +116,8 @@ export async function fillExamples(
     if (results.some((item) => item.result?.example))
       for (let attempt = 0; attempt < 3; attempt++) {
         const current = await store.read();
-        const words = current.data.words.map((word) => {
+        const desk = current.data.desks.en;
+        const words = desk.words.map((word) => {
           const item = results.find(
             (item) =>
               item.word.id === word.id &&
@@ -125,12 +126,10 @@ export async function fillExamples(
           );
           return item ? mergeExample(word, item.result) : word;
         });
-        const count = words.filter(
-          (word, j) => word !== current.data.words[j],
-        ).length;
+        const count = words.filter((word, j) => word !== desk.words[j]).length;
         if (!count) break;
         try {
-          await store.save({ ...current.data, words }, current.revision);
+          await store.save({ ...desk, words }, current.revision);
           added += count;
           break;
         } catch (error) {
@@ -142,5 +141,8 @@ export async function fillExamples(
       onProgress({ completed, total: pending.length, added });
   }
   const after = await store.read();
-  return { added, missing: after.data.words.filter(needsExample).length };
+  return {
+    added,
+    missing: after.data.desks.en.words.filter(needsExample).length,
+  };
 }

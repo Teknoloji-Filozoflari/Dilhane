@@ -287,7 +287,7 @@ test("goals and activity survive disk restart and JSON restore; partial backups 
   };
   await createStore(directory).save(notebook, null);
   assert.deepEqual(
-    dailyStudy((await createStore(directory).read()).data, now),
+    dailyStudy((await createStore(directory).read()).data.desks.en, now),
     dailyStudy(notebook, now),
   );
   const bundle = parseBackup(

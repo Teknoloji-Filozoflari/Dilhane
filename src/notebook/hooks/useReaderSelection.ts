@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { LanguageCode } from "../../languages";
 import { sentenceAt, type Story, type Token, type Word } from "../../model";
 import { normalizeWord } from "../../word-enrichment";
 import { createWordFinder } from "../../word-forms";
@@ -9,6 +10,7 @@ export function useReaderSelection({
   story,
   readingText,
   words,
+  language,
   openEditor,
   quickSaveWord,
   setNotice,
@@ -18,6 +20,7 @@ export function useReaderSelection({
   story: Story | undefined;
   readingText: string;
   words: Word[];
+  language: LanguageCode;
   openEditor: (
     kind: Editor["kind"],
     row?: Word,
@@ -130,7 +133,7 @@ export function useReaderSelection({
     }
     // The marks in the text come from this story's cards, so a tap opens the
     // card that is marked: the phrase, or the word this is a form of.
-    const marked = createWordFinder(words.filter(inStory))
+    const marked = createWordFinder(words.filter(inStory), language)
       .find(readingText)
       .find((match) => match.start < end && match.end > start);
     if (marked)
@@ -140,7 +143,13 @@ export function useReaderSelection({
         marked.end,
         marked.word,
       );
-    else openStoryWord(word, start, end, createWordFinder(words).card(word));
+    else
+      openStoryWord(
+        word,
+        start,
+        end,
+        createWordFinder(words, language).card(word),
+      );
   }
   function openChapter(row: Story) {
     setStoryId(row.id);

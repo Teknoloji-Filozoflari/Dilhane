@@ -1,5 +1,6 @@
 import { useState, type RefObject } from "react";
 import { Platform } from "react-native";
+import type { Language } from "../../languages";
 import {
   wordLevel,
   type Grammar,
@@ -21,10 +22,13 @@ import {
 export function useNotebookEditor(
   dataRef: RefObject<Notebook>,
   persist: Persist,
+  language: Language,
   enrichCards: (ids: string[]) => Promise<void>,
   setNotice: (message: string) => void,
   setFormError: (message: string) => void,
 ) {
+  // The dictionary runs on the computer or server behind the web app.
+  const automatic = Platform.OS === "web" && language.dictionary;
   const [editor, setEditor] = useState<Editor | null>(null);
   const [extraSenses, setExtraSenses] = useState<WordSense[]>([]);
   function buildEditor(
@@ -65,6 +69,7 @@ export function useNotebookEditor(
       : {};
     const forms =
       kind === "words" ? (row as Word | undefined)?.verbForms : undefined;
+    const noun = kind === "words" ? (row as Word | undefined)?.noun : undefined;
     return {
       kind,
       id: row?.id,
@@ -80,8 +85,11 @@ export function useNotebookEditor(
               verbPast: forms.past,
               verbParticiple: forms.participle,
               verbRegularity: forms.regularity,
+              verbPresent: forms.present ?? "",
+              verbAuxiliary: forms.auxiliary ?? "",
             }
           : {}),
+        ...(noun ? { nounArticle: noun.article, nounPlural: noun.plural } : {}),
         ...((kind === "storyNotes" || kind === "words") && row
           ? { tags: ((row as StoryNote | Word).tags ?? []).join(", ") }
           : {}),
@@ -119,6 +127,7 @@ export function useNotebookEditor(
         buildEditor("words", undefined, preset),
         [],
         id,
+        language.code,
       );
     } catch (error) {
       setNotice(errorMessage(error));
@@ -127,18 +136,24 @@ export function useNotebookEditor(
     const ok = await persist(() => result.data);
     if (!ok) return false;
     setNotice(
-      Platform.OS === "web"
+      automatic
         ? `“${preset.word}” kartlarına eklendi. Anlamı sözlükten dolduruluyor.`
         : `“${preset.word}” kartlarına eklendi.`,
     );
-    if (Platform.OS === "web") void enrichCards([result.recordId]);
+    if (automatic) void enrichCards([result.recordId]);
     return true;
   }
   async function submitEditor() {
     if (!editor) return;
     let result: ReturnType<typeof applyEditor>;
     try {
-      result = applyEditor(dataRef.current, editor, extraSenses, id);
+      result = applyEditor(
+        dataRef.current,
+        editor,
+        extraSenses,
+        id,
+        language.code,
+      );
     } catch (error) {
       setFormError(errorMessage(error));
       return;
@@ -147,7 +162,7 @@ export function useNotebookEditor(
     if (ok) {
       setEditor(null);
       setNotice("Kaydedildi.");
-      if (editor.kind === "words" && Platform.OS === "web")
+      if (editor.kind === "words" && automatic)
         void enrichCards([result.recordId]);
     }
   }

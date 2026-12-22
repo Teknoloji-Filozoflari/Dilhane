@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, savedNotebook } from "./fixture.mjs";
 test.use({ timezoneId: "Europe/Istanbul" });
 const now = new Date("2026-10-19T12:00:00+03:00");
 const card = {
@@ -16,7 +16,7 @@ const card = {
   memorization: { addedOn: "2026-10-18", learnedOn: "2026-10-18", reviews: [] },
 };
 async function saved(request) {
-  return (await (await request.get("/api/notebook")).json()).data.words[0];
+  return (await savedNotebook(request)).data.words[0];
 }
 
 test("keyboard shortcuts flip a practice card and save the answer", async ({
@@ -24,7 +24,7 @@ test("keyboard shortcuts flip a practice card and save the answer", async ({
   request,
 }, testInfo) => {
   test.skip(testInfo.project.name.includes("mobile"), "desktop keyboard only");
-  const { revision } = await (await request.get("/api/notebook")).json();
+  const { revision } = await savedNotebook(request);
   const data = notebookFixture();
   data.words = [card];
   await request.put("/api/notebook", { data: { data, revision } });

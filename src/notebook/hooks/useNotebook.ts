@@ -1,105 +1,42 @@
-import { useEffect, useRef, useState } from "react";
+import { useMemo } from "react";
+import { LANGUAGES, type LanguageCode } from "../../languages";
+import { emptyDesk, withDesk } from "../../library";
 import type { Notebook } from "../../model";
-import { loadNotebook, saveNotebook, watchNotebook } from "../../storage";
-import { errorMessage } from "../types";
-const empty: Notebook = {
-  version: 1,
-  stories: [],
-  words: [],
-  grammar: [],
-  storyNotes: [],
-};
+import { saveLibrary } from "../../storage";
+import type { LibraryController } from "./useLibrary";
+
+const empty = emptyDesk();
+// One language's desk of the library. A slow operation that ends after another
+// language was opened still saves to the desk it started on.
 export function useNotebook(
-  onNotice: (message: string) => void,
+  controller: LibraryController,
+  language: LanguageCode,
   onSaveError: (message: string) => void,
 ) {
-  const [data, setData] = useState<Notebook>(empty);
-  const dataRef = useRef<Notebook>(empty);
-  const [ready, setReady] = useState(false);
-  const [storageError, setStorageError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const busyRef = useRef(false);
-  useEffect(() => {
-    let active = true;
-    loadNotebook()
-      .then((value) => {
-        if (active) {
-          dataRef.current = value;
-          setData(value);
-        }
-      })
-      .catch((error) => {
-        if (active)
-          setStorageError(
-            `Kayıtlar okunamadı: ${errorMessage(error)} Mevcut verilerin üzerine yazılmadı. Otomatik kopyalardan veya yedekten geri dönebilirsin.`,
-          );
-      })
-      .finally(() => {
-        if (active) setReady(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-  // Follow what other devices save to the same notebook. A change being saved
-  // from here comes first; the next check picks the newer copy up again.
-  const checkRef = useRef<() => Promise<void>>(async () => {});
-  const noticeRef = useRef(onNotice);
-  useEffect(() => {
-    noticeRef.current = onNotice;
-  });
-  useEffect(() => {
-    if (!ready || storageError) return;
-    const watcher = watchNotebook((accept) => {
-      if (busyRef.current) return;
-      const newer = accept();
-      if (!newer) return;
-      dataRef.current = newer;
-      setData(newer);
-      noticeRef.current("Başka cihazda yapılan değişiklikler yüklendi.");
-    });
-    checkRef.current = watcher.check;
-    return watcher.stop;
-  }, [ready, storageError]);
-  async function commit(
-    operation: (current: Notebook) => Promise<Notebook>,
-    recovery = false,
-  ) {
-    if (busyRef.current) return false;
-    if (storageError && !recovery) {
-      onNotice(
-        "Kayıt sorunu giderilene kadar düzenleme kapalı. Önce yedeğini geri yükle.",
-      );
-      return false;
-    }
-    busyRef.current = true;
-    setBusy(true);
-    let failed = false;
-    try {
-      const next = await operation(dataRef.current);
-      dataRef.current = next;
-      setData(next);
-      setStorageError("");
-      return true;
-    } catch (error) {
-      failed = true;
-      const message = `Kaydedilemedi: ${errorMessage(error)}`;
-      onNotice(message);
-      onSaveError(message);
-      return false;
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-      // After a conflict the screen must show what the server really has.
-      if (failed) void checkRef.current();
-    }
-  }
+  const { library, libraryRef, commit } = controller;
+  const data = library.desks[language] ?? empty;
+  const dataRef = useMemo(
+    () => ({
+      get current(): Notebook {
+        return libraryRef.current.desks[language] ?? empty;
+      },
+    }),
+    [libraryRef, language],
+  );
   function persist(update: (current: Notebook) => Notebook, recovery = false) {
-    return commit(async (current) => {
-      const next = update(current);
-      if (next === current) return current;
-      return saveNotebook(next, current);
-    }, recovery);
+    return commit(
+      async (current) => {
+        const desk = current.desks[language];
+        if (!desk)
+          throw Error(
+            `${LANGUAGES[language].name} başka bir yerde kaldırıldı.`,
+          );
+        const next = update(desk);
+        if (next === desk) return current;
+        return saveLibrary(withDesk(current, language, next), current);
+      },
+      { recovery, onError: onSaveError },
+    );
   }
-  return { data, dataRef, ready, storageError, busy, persist, commit };
+  return { data, dataRef, persist };
 }

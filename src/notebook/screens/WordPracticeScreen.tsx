@@ -12,7 +12,9 @@ import {
   PRACTICE_MODES,
   clozeExample,
   clozeExamples,
+  articleSlip,
   evaluateAnswer,
+  practiceLabel,
   practiceSnapshot,
   type Direction,
   type Evaluation,
@@ -28,6 +30,8 @@ import { Blank, Button } from "../components/ui";
 import { WordCardBack } from "../components/WordCardBack";
 import { theme } from "../../theme";
 import type { Persist } from "../types";
+import { useLanguage } from "../language";
+import { withArticle } from "../../german";
 
 export function WordPracticeScreen({
   data,
@@ -38,6 +42,7 @@ export function WordPracticeScreen({
   persist: Persist;
   disabled: boolean;
 }) {
+  const language = useLanguage();
   const [mode, setMode] = useState<PracticeMode>("classic");
   const [direction, setDirection] = useState<Direction>("en-tr");
   const [handled, setHandled] = useState<string[]>([]);
@@ -90,7 +95,7 @@ export function WordPracticeScreen({
         kelimeler gösterilmez.
       </Text>
       <View style={s.row}>
-        {PRACTICE_MODES.map(([key, label]) => (
+        {PRACTICE_MODES.map(([key]) => (
           <Pressable
             key={key}
             accessibilityRole="tab"
@@ -103,7 +108,7 @@ export function WordPracticeScreen({
             }}
           >
             <Text style={[s.hint, mode === key && { color: theme.onAccent }]}>
-              {label}
+              {practiceLabel(key, language.name)}
             </Text>
           </Pressable>
         ))}
@@ -113,7 +118,7 @@ export function WordPracticeScreen({
           {(
             [
               ["en-tr", "Türkçe cevap yaz"],
-              ["tr-en", "İngilizce cevap yaz"],
+              ["tr-en", `${language.name} cevap yaz`],
             ] as const
           ).map(([key, label]) => (
             <Button
@@ -168,7 +173,7 @@ export function WordPracticeScreen({
             }
             description={
               mode === "dictation" && !speechAvailable
-                ? "Bu cihazda İngilizce okuma sesi bulunamadı, bu yüzden dikte kapalı. Linux'ta speech-dispatcher ve espeak-ng paketlerini, Windows'ta İngilizce konuşma dilini kurup uygulamayı yeniden aç."
+                ? `Bu cihazda ${language.name} okuma sesi bulunamadı, bu yüzden dikte kapalı. Linux'ta speech-dispatcher ve espeak-ng paketlerini, Windows'ta ${language.name} konuşma dilini kurup uygulamayı yeniden aç.`
                 : mode === "cloze"
                   ? "Kayıtlı örnek cümlede hedef kelimenin kendisi bulunmalı. Kartına uygun bir örnek ekleyebilir veya başka bir mod seçebilirsin."
                   : mode === "dictation"
@@ -197,6 +202,7 @@ function PracticeCard({
   disabled: boolean;
   onAnswer: (outcome: PracticeOutcome) => Promise<boolean>;
 }) {
+  const language = useLanguage();
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState<Evaluation | "revealed" | null>(
     null,
@@ -213,8 +219,11 @@ function PracticeCard({
         ? direction
         : "en-tr";
   const written = mode === "written" || mode === "cloze";
+  const slip =
+    written && actualDirection === "tr-en" ? articleSlip(word, answer) : null;
   const prompt =
-    cloze?.sentence ?? (actualDirection === "tr-en" ? word.meaning : word.word);
+    cloze?.sentence ??
+    (actualDirection === "tr-en" ? word.meaning : withArticle(word));
   const ready = !disabled && !saving;
   useKeyboardShortcuts(
     feedback === null
@@ -251,7 +260,7 @@ function PracticeCard({
           ? "Kelimeyi hatırla, sonra kartı çevir."
           : actualDirection === "en-tr"
             ? "Türkçe anlamını hafızandan bul."
-            : "İngilizce kelimeyi hafızandan üret."}
+            : `${language.name} kelimeyi hafızandan üret.`}
       </Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Text
@@ -262,7 +271,7 @@ function PracticeCard({
           {prompt}
         </Text>
         {actualDirection === "en-tr" && !cloze && (
-          <SpeakButton text={word.word} />
+          <SpeakButton text={withArticle(word)} />
         )}
       </View>
       {mode === "cloze" && !feedback && contexts.length > 1 && (
@@ -303,6 +312,7 @@ function PracticeCard({
                         answer,
                         actualDirection,
                         mode === "cloze",
+                        language.code,
                       ),
                     );
                 }}
@@ -316,6 +326,7 @@ function PracticeCard({
                       answer,
                       actualDirection,
                       mode === "cloze",
+                      language.code,
                     ),
                   )
                 }
@@ -344,9 +355,11 @@ function PracticeCard({
               ? "Doğru cevap."
               : feedback === "incorrect"
                 ? "Cevap kayıtlı karşılıkla eşleşmedi."
-                : feedback === "uncertain"
-                  ? "Bu cevap belirsiz. Kayıtlı bilgilerle karşılaştırıp kendin değerlendir."
-                  : "Cevabını kayıtlı bilgilerle karşılaştır."}
+                : slip
+                  ? `Kelime doğru, artikel yanlış: ${slip}.`
+                  : feedback === "uncertain"
+                    ? "Bu cevap belirsiz. Kayıtlı bilgilerle karşılaştırıp kendin değerlendir."
+                    : "Cevabını kayıtlı bilgilerle karşılaştır."}
           </Text>
           {written && <Text style={s.hint}>Cevabın: {answer}</Text>}
           <Text style={s.hint}>
@@ -358,7 +371,7 @@ function PracticeCard({
                 ]
                   .filter(Boolean)
                   .join("; ")
-              : word.word}
+              : withArticle(word)}
           </Text>
           <WordCardBack word={word} />
           {!!cloze?.meaning && (

@@ -4,6 +4,9 @@ import { Text, View } from "react-native";
 import type { Word } from "../../model";
 import { styles } from "../styles";
 import { wordContexts } from "../../word-context";
+import { useLanguage } from "../language";
+import { withArticle } from "../../german";
+import { germanVerbLine } from "../../german";
 export function WordCardBack({
   word,
   showWord = true,
@@ -11,14 +14,15 @@ export function WordCardBack({
   word: Word;
   showWord?: boolean;
 }) {
+  const { inflection } = useLanguage();
   return (
     <View style={{ gap: 10 }}>
       {showWord && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <Text selectable style={styles.h2}>
-            {word.word}
+            {withArticle(word)}
           </Text>
-          <SpeakButton text={word.word} />
+          <SpeakButton text={withArticle(word)} />
         </View>
       )}
       <Text selectable style={styles.h2}>
@@ -72,11 +76,17 @@ export function WordCardBack({
           Zıt anlamlılar: {word.antonyms}
         </Text>
       )}
-      {!!word.verbForms && (
+      {!!word.noun?.plural && (
+        <Text style={styles.hint}>Çoğul: die {word.noun.plural}</Text>
+      )}
+      {inflection === "en" && !!word.verbForms && (
         <Text style={styles.hint}>
           Fiil halleri: {word.verbForms.base} · {word.verbForms.past} ·{" "}
           {word.verbForms.participle}
         </Text>
+      )}
+      {inflection === "de" && !!germanVerbLine(word) && (
+        <Text style={styles.hint}>Fiil halleri: {germanVerbLine(word)}</Text>
       )}
       {!!word.type && (
         <Text style={styles.hint}>
