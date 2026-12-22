@@ -42,7 +42,19 @@ Kaynak koddan masaüstü paketi üretmek için `npm ci` ve ardından `npm run de
 ## Yeni sürüm yayımlama
 
 1. `package.json`, `package-lock.json` ve `app.json` sürümünü birlikte artır; `app.json` içindeki `versionCode` da büyümeli.
-2. `CHANGELOG.md` içinde **Yayınlanmamış** kayıtlarını yeni sürümün başlığına taşı ve başına kısa bir özet yaz. Yayın metni buradan üretilir: `node scripts/release-notes.mjs v0.3.0`.
-3. `main` yeşilken GitHub'da **Actions → Release → Run workflow** düğmesine bas. Etiketi (`v0.3.0`) paketler hazır olunca workflow oluşturur. Komut satırından `git tag v0.3.0 && git push origin v0.3.0` de aynı işi görür.
+2. `CHANGELOG.md` içinde **Yayınlanmamış** kayıtlarını yeni sürümün başlığına taşı ve başına kısa bir özet yaz. Yayın metni buradan üretilir: `node scripts/release-notes.mjs v0.3.1`.
+3. `main` yeşilken GitHub'da **Actions → Release → Run workflow** düğmesine bas. Etiketi (`v0.3.1`) paketler hazır olunca workflow oluşturur. Komut satırından `git tag v0.3.1 && git push origin v0.3.1` de aynı işi görür.
 
 **Release** workflow'u bütün denetimleri çalıştırır ve paketleri derleyip dener. Hepsi geçerse tek seferde yayımlar; biri geçmezse hiçbir şey yayımlanmaz. Dosya adlarında sürüm yoktur, böylece `releases/latest/download/…` bağlantıları her zaman en yeni sürümü verir. Bu yüzden başka bir yayını **latest** olarak işaretleme: masaüstü uygulaması da güncellemeyi oradan bulur.
+
+## Android imza anahtarı
+
+Android bir güncellemeyi yalnız eskisiyle aynı anahtarla imzalıysa kurar. Anahtar bir kez, kendi bilgisayarında üretilir:
+
+```bash
+bash scripts/android-key.sh
+```
+
+Betik `Dilhane-Android-Anahtari` klasörünü ev dizininde oluşturur. İçindeki `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` ve `ANDROID_KEY_ALIAS` dosyalarının içeriğini aynı adlarla [repo gizli değerlerine](https://github.com/Teknoloji-Filozoflari/Dilhane/settings/secrets/actions) ekle; `gh` ile giriş yaptıysan betik bunu senin için yapabilir.
+
+Klasörü güvenli bir yere yedekle, repoya ekleme ve kimseyle paylaşma. GitHub kayıtlı değeri geri göstermez; klasör kaybolursa ve kayıtlar silinirse kurulu uygulamalar bir daha güncellenemez.

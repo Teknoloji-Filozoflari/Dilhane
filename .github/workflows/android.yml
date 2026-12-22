@@ -64,8 +64,16 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           signing=()
+          certificate=
           if [ -n "$KEYSTORE" ]; then
-            base64 -d <<<"$KEYSTORE" > "$RUNNER_TEMP/release.keystore"
+            # A pasted secret may end with a line break.
+            KEYSTORE_PASSWORD=$(tr -d '[:space:]' <<<"$KEYSTORE_PASSWORD")
+            KEY_ALIAS=$(tr -d '[:space:]' <<<"$KEY_ALIAS")
+            tr -d '[:space:]' <<<"$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            # Stops here, before the long build, when the secrets do not fit together.
+            keytool -exportcert -keystore "$RUNNER_TEMP/release.keystore" \
+              -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" -file "$RUNNER_TEMP/release.cer"
+            certificate=$(sha256sum "$RUNNER_TEMP/release.cer" | cut -d' ' -f1)
             signing=(
               "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/release.keystore"
               "-Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD"
@@ -77,6 +85,11 @@ jobs:
           fi
           (cd android && ./gradlew assembleRelease --no-daemon --build-cache \
             -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 "${signing[@]}")
+          if [ -n "$certificate" ]; then
+            apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+            "$apksigner" verify --print-certs android/app/build/outputs/apk/release/*.apk | tee certs.txt
+            grep -qi "$certificate" certs.txt
+          fi
           mkdir -p installers
           cp android/app/build/outputs/apk/release/*.apk installers/Dilhane-Android.apk
           ls -lh installers

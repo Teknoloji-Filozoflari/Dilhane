@@ -75,7 +75,7 @@ Betik parolayı üretir ve bağlanacağın adresi yazar. Ayrıntılar: [Kendi su
 Güncellemeden önce **Yedeği indir → Tam yedek** ile bir yedek almanı öneririz.
 
 - **Windows ve Linux:** Uygulama açılınca yeni sürüm olup olmadığına bakar; varsa sorar, sen onaylamadan hiçbir şey indirmez. **Alt** tuşuyla açılan menüde **Yardım → Güncellemeleri denetle** elle bakar, **Açılışta güncellemeleri denetle** bunu kapatır. `ENGLISH_DESK_DISABLE_UPDATES=1` ortam değişkeni ve **Çevrimdışı mod** da kapatır. NixOS'ta güncelleme Nix'e bırakılır.
-- **Android:** Yeni APK'yı eskisinin üstüne kur.
+- **Android:** Yeni APK'yı eskisinin üstüne kur. Yalnız 0.3.0 sürümünden geçerken imza değiştiği için bu olmaz: menüden yedek al, eski uygulamayı kaldır, yenisini kur ve yedeği geri yükle.
 - **Docker (kaynak koddan):** `git pull --ff-only`, ardından `docker compose up -d --build --wait`.
 
 `docker compose down -v` kayıtları siler; güncellerken kullanma.

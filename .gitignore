@@ -38,3 +38,8 @@ resources/WNdb-3.0.tar.gz
 server-bundle/
 
 release/
+
+# Android signing key, see docs/GELISTIRME.md
+*.p12
+*.keystore
+ANDROID_KEYSTORE_*

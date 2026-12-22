@@ -14,7 +14,7 @@ COPY assets/ ./assets/
 RUN npm run build:web
 
 FROM node:24-bookworm-slim AS runtime
-ARG VERSION=0.3.0
+ARG VERSION=0.3.1
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="Dilhane" \
       org.opencontainers.image.description="Personal language study notebook" \

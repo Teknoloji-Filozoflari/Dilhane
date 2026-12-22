@@ -141,7 +141,8 @@ telefonda test yapılmadı. iOS paketi üretilmedi.
 
 APK, GitHub'daki `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` ve
 `ANDROID_KEY_ALIAS` gizli değerleri tanımlıysa onlarla, yoksa herkese açık test
-anahtarıyla imzalanır. Android bir güncellemeyi yalnız aynı anahtarla imzalıysa
+anahtarıyla imzalanır; yayımlanan sürüm için üçü de zorunludur
+([kurulumu](GELISTIRME.md#android-imza-anahtarı)). Android bir güncellemeyi yalnız aynı anahtarla imzalıysa
 kurar; anahtar değiştirilecekse eski uygulama kaldırılmadan önce telefondaki
 defterin yedeği alınmalıdır.
 

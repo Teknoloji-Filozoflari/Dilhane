@@ -6,6 +6,20 @@ aynı kayıtlar kullanılır.
 
 ## [Yayınlanmamış]
 
+## [0.3.1] - 2026-12-22
+
+Android uygulaması artık projenin kendi anahtarıyla imzalanır.
+
+**Telefonunda 0.3.0 varsa** bu sürüm üstüne kurulmaz: önce menüden yedek al,
+eski uygulamayı kaldır, yenisini kur ve yedeği geri yükle. Sonraki sürümler
+yeniden üstüne kurulur. Windows, Linux ve Docker'da bir şey yapman gerekmez.
+
+### Güvenlik
+
+- APK, herkese açık test anahtarı yerine projeye ait anahtarla imzalanır;
+  böylece başkasının hazırladığı bir paket güncelleme gibi kurulamaz. Anahtar
+  eksikse sürüm yayımlanmaz.
+
 ## [0.3.0] - 2026-12-22
 
 Dilhane adıyla ilk sürüm. English Desk artık birden çok dil öğreniyor: her
@@ -295,5 +309,6 @@ açamaz.
 - Kapsamlı ve bölümlü yedekleme, kalıcı Docker kurulumu, GPL-3.0-or-later
   lisansı.
 
-[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/Dilhane/compare/v0.3.0...main
+[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/Dilhane/compare/v0.3.1...main
+[0.3.1]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.0

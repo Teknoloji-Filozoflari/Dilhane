@@ -28,6 +28,20 @@ jobs:
         with:
           node-version: 24
 
+      # An app signed with the public test key could not be updated later.
+      - name: Check that the Android key is set
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          for name in KEYSTORE KEYSTORE_PASSWORD KEY_ALIAS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Android imza anahtarı eksik ($name). docs/GELISTIRME.md, Android imza anahtarı bölümüne bak."
+              exit 1
+            fi
+          done
+
       - name: Choose the version
         id: version
         run: |
