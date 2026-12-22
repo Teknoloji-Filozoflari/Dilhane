@@ -39,6 +39,8 @@ Paketle kurduğunda uygulama menüde **English Desk** adıyla görünür; termin
 
 **İkon.** `.deb`, `.rpm` ve `.pacman` paketleri uygulamayı ikonuyla menüye ekler. AppImage kurulum yapmadığı için menüye kendiliğinden girmez, ama açılan pencere ve görev çubuğu ikonu gösterir.
 
+**Ses.** Kelimeleri okuyan 🔊 düğmesi bilgisayarındaki İngilizce sesi kullanır; ses yoksa düğme gösterilmez. Linux'ta bunun için `speech-dispatcher` ve `espeak-ng` gerekir: Debian/Ubuntu paketi bunları birlikte önerir (`sudo apt install speech-dispatcher speech-dispatcher-espeak-ng`), Fedora'da `sudo dnf install speech-dispatcher speech-dispatcher-espeak-ng`, Arch'ta `sudo pacman -S speech-dispatcher espeak-ng`, NixOS'ta `services.speechd.enable = true;`. Kurduktan sonra uygulamayı yeniden aç.
+
 **Güncellemeler.** Paketle kurulan masaüstü uygulaması açıldıktan kısa süre sonra GitHub Releases'ta yeni sürüm olup olmadığına bakar; bunun için yalnızca sürüm bilgisi istenir. Yeni sürüm varsa sorar, sen onaylamadan hiçbir şey indirmez; defterin, yedeklerin ve seslerin güncellemeden etkilenmez. Windows kurulumu, AppImage, `.deb`, `.rpm` ve `.pacman` bu yolla güncellenebilir; NixOS paketi güncellemeyi Nix'e bırakır. **Alt** tuşuyla açılan menüde **Yardım → Güncellemeleri denetle** elle denetler, **Açılışta güncellemeleri denetle** seçeneği bunu kapatır (`ENGLISH_DESK_DISABLE_UPDATES=1` ortam değişkeni de kapatır). **Sistem ve gizlilik → Çevrimdışı mod** açıkken güncelleme denetimi de yapılmaz.
 
 **Sorun raporu.** **Yardım → Sorun raporu paketini kaydet** sürüm, sistem, dosya boyutları ve kayıt sayılarını içeren bir JSON dosyası oluşturur. Kelime, hikâye ve not metni ile klasör yolları rapora girmez; bir sorun bildirirken ekleyebilirsin.

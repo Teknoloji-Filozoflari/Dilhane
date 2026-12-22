@@ -142,6 +142,14 @@ içinde ayrıca tutulur.
 
 ### Düzeltildi
 
+- Linux uygulamasında 🔊 düğmesi ve dikte ses çıkarmıyordu: uygulama sistemin
+  konuşma servisine (speech-dispatcher) bağlanması için gereken ayar olmadan
+  açılıyordu ve her okuma isteği hata veriyordu. Ayar eklendi; `.deb` paketi
+  gereken ses paketlerini önerir. İngilizce ses bulunamayan cihazda düğme artık
+  gösterilmez, dikte de nedenini söyler.
+- Masaüstü uygulaması her açılışta, çevrimdışı modda bile, kullanılmayan bir
+  yazım denetimi sözlüğünü Google sunucusundan istemeye çalışıyordu; artık
+  istemez.
 - Hikâyede kelimenin üzerine gelince çıkan anlam balonu okunmuyordu: koyu
   temada açık zeminde beyaz yazı vardı, tarayıcının kendi balonu da üstüne
   biniyordu. Artık tek ve okunaklı bir balon çıkar, metin sütununa sığar,

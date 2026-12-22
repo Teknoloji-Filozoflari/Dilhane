@@ -30,7 +30,12 @@
     "description": "Kişisel İngilizce çalışma masası: hikâyeler, kelime defteri, tekrar ve sınav hazırlığı."
   },
   "deb": {
-    "packageName": "english-desk"
+    "packageName": "english-desk",
+    "recommends": [
+      "libappindicator3-1",
+      "speech-dispatcher",
+      "speech-dispatcher-espeak-ng"
+    ]
   },
   "win": {
     "target": [

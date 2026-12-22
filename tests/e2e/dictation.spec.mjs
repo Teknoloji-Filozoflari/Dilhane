@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, stubVoices } from "./fixture.mjs";
 
 test.use({ timezoneId: "Europe/Istanbul" });
 const now = new Date("2026-10-19T12:00:00+03:00");
@@ -40,13 +40,7 @@ test.beforeEach(async ({ page, request }) => {
   expect(
     (await request.put("/api/notebook", { data: { data, revision } })).ok(),
   ).toBeTruthy();
-  // A browser in the test has no voice: record what would have been spoken.
-  await page.addInitScript(() => {
-    window.__spoken = [];
-    window.speechSynthesis.cancel = () => {};
-    window.speechSynthesis.speak = (utterance) =>
-      window.__spoken.push({ text: utterance.text, rate: utterance.rate });
-  });
+  await stubVoices(page);
   await page.clock.install({ time: now });
 });
 
@@ -60,11 +54,10 @@ test("the sentence is read aloud, normally and slowly, and a right answer is sav
   await expect(page.getByText(SENTENCE, { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "▶ Cümleyi dinle" }).click();
   await page.getByRole("button", { name: "Yavaş dinle" }).click();
-  // An utterance stores its rate as a 32-bit float, so compare approximately.
   const heard = await spoken(page);
   expect(heard.map((item) => item.text)).toEqual([SENTENCE, SENTENCE]);
-  expect(heard[0].rate).toBeCloseTo(0.9, 5);
-  expect(heard[1].rate).toBeCloseTo(0.6, 5);
+  expect(heard[0].rate).toBe(0.9);
+  expect(heard[1].rate).toBe(0.6);
 
   // Case and punctuation do not matter.
   await typeAnswer(page, "HE will never GIVE UP on his dream");
@@ -141,4 +134,15 @@ test("a spelling slip in the word leaves the verdict to the learner", async ({
     "Hatırladım · Kaydet",
   ])
     await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+});
+
+test("without an English voice nothing offers to speak", async ({ page }) => {
+  await stubVoices(page, ["tr-TR"]);
+  await open(page);
+  await expect(page.getByText(/İngilizce okuma sesi bulunamadı/)).toBeVisible();
+  await page.getByRole("tab", { name: "Klasik kart", exact: true }).click();
+  await expect(page.getByLabel("Test sorusu")).toHaveText("give up");
+  await expect(
+    page.getByRole("button", { name: /telaffuzunu dinle/ }),
+  ).toHaveCount(0);
 });

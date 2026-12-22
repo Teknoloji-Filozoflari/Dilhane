@@ -1,6 +1,6 @@
 import { SpeakButton } from "../components/SpeakButton";
 import { DictationCard } from "../components/DictationCard";
-import { speechAvailable } from "../../speech";
+import { useSpeechAvailable } from "../../speech";
 import {
   shortcutsAvailable,
   useKeyboardShortcuts,
@@ -42,12 +42,13 @@ export function WordPracticeScreen({
   const [direction, setDirection] = useState<Direction>("en-tr");
   const [handled, setHandled] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
+  const speechAvailable = useSpeechAvailable();
   const now = useStudyClock();
   const eligible = data.words.filter((word) => practiceAvailability(word, now));
   // Cloze and dictation both need a saved sentence that contains the word;
   // dictation also needs a voice to read it.
   const usable =
-    mode === "dictation" && !speechAvailable()
+    mode === "dictation" && !speechAvailable
       ? []
       : mode === "cloze" || mode === "dictation"
         ? eligible.filter((word) => clozeExample(word))
@@ -166,11 +167,13 @@ export function WordPracticeScreen({
                 : "Bu modda çalışılacak kelime yok"
             }
             description={
-              mode === "cloze"
-                ? "Kayıtlı örnek cümlede hedef kelimenin kendisi bulunmalı. Kartına uygun bir örnek ekleyebilir veya başka bir mod seçebilirsin."
-                : mode === "dictation"
-                  ? "Dikte için kelimenin kayıtlı bir örnek cümlesinde kendisi geçmeli ve bu cihazda İngilizce sesli okuma bulunmalı. Kartına uygun bir örnek ekleyebilir veya başka bir mod seçebilirsin."
-                  : "Anlamı kayıtlı yeni kelimeler ve tekrar zamanı gelenler burada görünür. İşlenen kart sayısı, başarılı tekrar sayısı değildir."
+              mode === "dictation" && !speechAvailable
+                ? "Bu cihazda İngilizce okuma sesi bulunamadı, bu yüzden dikte kapalı. Linux'ta speech-dispatcher ve espeak-ng paketlerini, Windows'ta İngilizce konuşma dilini kurup uygulamayı yeniden aç."
+                : mode === "cloze"
+                  ? "Kayıtlı örnek cümlede hedef kelimenin kendisi bulunmalı. Kartına uygun bir örnek ekleyebilir veya başka bir mod seçebilirsin."
+                  : mode === "dictation"
+                    ? "Dikte için kelimenin kayıtlı bir örnek cümlesinde kendisi geçmeli. Kartına uygun bir örnek ekleyebilir veya başka bir mod seçebilirsin."
+                    : "Anlamı kayıtlı yeni kelimeler ve tekrar zamanı gelenler burada görünür. İşlenen kart sayısı, başarılı tekrar sayısı değildir."
             }
           />
           <Button secondary onPress={reset}>

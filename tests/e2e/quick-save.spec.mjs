@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture, storyAction } from "./fixture.mjs";
+import { notebookFixture, storyAction, stubVoices } from "./fixture.mjs";
 
 async function notebook(request) {
   return (await (await request.get("/api/notebook")).json()).data;
@@ -14,6 +14,7 @@ test.beforeEach(async ({ page, request }) => {
   await page.route("**/api/words/lookup", (route) =>
     route.fulfill({ status: 503, json: { error: "Sözlük kapalı." } }),
   );
+  await stubVoices(page);
   await page.goto("/");
   await page.getByRole("tab", { name: /01.*Hikâyeler/ }).click();
   await page
@@ -49,11 +50,6 @@ test("without quick save the form still opens", async ({ page }) => {
 test("the speaker button reads a word aloud with an English voice", async ({
   page,
 }) => {
-  await page.evaluate(() => {
-    window.__spoken = [];
-    window.speechSynthesis.speak = (utterance) =>
-      window.__spoken.push([utterance.text, utterance.lang]);
-  });
   await storyAction(page, "⚡ Tek tıkla kaydet");
   await page
     .getByRole("button", { name: "garden kelimesini seç", exact: true })
@@ -68,6 +64,6 @@ test("the speaker button reads a word aloud with an English voice", async ({
     .first()
     .click();
   expect(await page.evaluate(() => window.__spoken)).toEqual([
-    ["garden", "en-US"],
+    { text: "garden", lang: "en-US", rate: 0.9 },
   ]);
 });

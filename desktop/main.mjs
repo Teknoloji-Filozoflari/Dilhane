@@ -20,6 +20,11 @@ const WINDOW_ICON = fileURLToPath(
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
+// Chromium speaks through speech-dispatcher on Linux, but only when it is told
+// to. Without this there is no voice at all and the listen buttons stay mute.
+if (process.platform === "linux")
+  app.commandLine.appendSwitch("enable-speech-dispatcher");
+
 let server;
 let window;
 let origin;
@@ -219,6 +224,9 @@ app.on("second-instance", () => {
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   try {
+    // The window has spell checking off, but Chromium would still download its
+    // dictionary at start, even in offline mode.
+    session.defaultSession.setSpellCheckerLanguages([]);
     origin = await startServer();
     createWindow();
     updater = createUpdater({

@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, Text } from "react-native";
-import { speak, speechAvailable } from "../../speech";
+import { speak, useSpeechAvailable } from "../../speech";
 import { colors } from "../styles";
 
 export function SpeakButton({ text }: { text: string }) {
-  if (!text.trim() || !speechAvailable()) return null;
+  const available = useSpeechAvailable();
+  if (!text.trim() || !available) return null;
   return (
     <Pressable
       accessibilityRole="button"
