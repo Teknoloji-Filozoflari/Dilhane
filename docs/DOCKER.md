@@ -7,8 +7,8 @@ Docker kurulumu bilgisayarda Node.js, npm veya Python yüklemeni gerektirmez. Wi
 Depoyu klonla veya GitHub’daki **Code → Download ZIP** seçeneğiyle indirip arşivi aç. Proje klasöründe:
 
 ```sh
-git clone https://github.com/Teknoloji-Filozoflari/English-Desk.git
-cd English-Desk
+git clone https://github.com/Teknoloji-Filozoflari/Dilhane.git
+cd Dilhane
 docker compose up -d --build --wait
 ```
 
@@ -34,14 +34,14 @@ Ardından `docker compose up -d --build --wait` çalıştır ve **http://127.0.0
 
 ## 2. Hazır Docker imajını GitHub’dan indir
 
-[Docker sürümlerinden](https://github.com/Teknoloji-Filozoflari/English-Desk/releases) kurmak istediğin sürümün `english-desk-linux-amd64.tar.gz` ve `SHA256SUMS` dosyalarını indir. `0.2.0` öğrenme özelliklerini içeren yeni yayındır; eski `docker-v0.1.0` imajı bu geliştirmeleri içermez. Yeni arşiv container testleri başarılı olduğunda yayımlanır. Bu hazır imaj Linux amd64 içindir; Windows/macOS x86_64 üzerinde Docker Desktop ile de çalışır. ARM cihazlarda yukarıdaki kaynak kodundan derleme yolunu kullan.
+[En yeni sürümden](https://github.com/Teknoloji-Filozoflari/Dilhane/releases/latest) `Dilhane-Docker.tar.gz` ve `SHA256SUMS` dosyalarını indir. İmaj container testleri geçince yayımlanır ve Linux amd64 içindir; Windows/macOS x86_64 üzerinde Docker Desktop ile de çalışır. ARM cihazlarda yukarıdaki kaynak kodundan derleme yolunu kullan.
 
-Linux'ta `sha256sum -c SHA256SUMS` ile indirilen arşivi doğrulayabilirsin. Windows PowerShell'de `Get-FileHash .\english-desk-linux-amd64.tar.gz -Algorithm SHA256` sonucunu `SHA256SUMS` içindeki değerle karşılaştır.
+Linux'ta `sha256sum -c SHA256SUMS --ignore-missing` ile indirilen arşivi doğrulayabilirsin. Windows PowerShell'de `Get-FileHash .\Dilhane-Docker.tar.gz -Algorithm SHA256` sonucunu `SHA256SUMS` içindeki değerle karşılaştır.
 
 İndirdiğin dosyayı Docker’a yükle:
 
 ```sh
-docker load -i english-desk-linux-amd64.tar.gz
+docker load -i Dilhane-Docker.tar.gz
 ```
 
 Başlat:
@@ -173,6 +173,6 @@ npm run test:docker -- --image english-desk:ci
 
 Docker testi ayrı bir Compose proje adı, 18081 portu ve geçici volume’ler kullanır. Başlangıç, root olmadan çalışma, Host/Origin kontrolleri, ZIP ve ses geri yükleme, container yeniden oluşturulunca verilerin korunması, otomatik yedek ve ZIP indirme doğrulanır. Test sonunda yalnızca bu test projesinin volume’leri temizlenir.
 
-GitHub’daki **Docker** workflow'u aynı kontrolleri otomatik çalıştırır. `main` güncellemesinde testler başarılıysa ve uygulama sürümüne ait yayın henüz yoksa `docker-v<SÜRÜM>` adıyla amd64 arşivi ve `SHA256SUMS` dosyası yayımlanır. **Run workflow → publish_release** aynı işlemi `main` dalında elle başlatabilir. Yayımlanmış sürümün imajı üzerine yazılmaz; yeni yayın için `package.json`, `package-lock.json` ve `app.json` sürümlerini birlikte artır.
+GitHub’daki **Docker** workflow'u aynı kontrolleri otomatik çalıştırır. Yeni sürümün etiketi gönderildiğinde **Release** workflow'u doğrulanan imajı öbür paketlerle birlikte yayımlar. Adımlar [geliştirme rehberindedir](GELISTIRME.md#yeni-sürüm-yayımlama).
 
 İmajın OCI etiketlerinde uygulama sürümü, kaynak commit ve lisans bulunur. Container testi yeni kelime bağlamlarını, ezber/cevap geçmişini, günlük/haftalık hedefleri ve gramer alıştırmalarını da kalıcı volume ve ZIP gidiş-dönüşünde doğrular. Çalışan bir Docker servisi olmadan container testleri çalıştırılamaz.

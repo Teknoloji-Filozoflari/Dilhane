@@ -4,6 +4,8 @@
 //   node desktop/build.mjs --win      → Windows installer (.exe)
 // The staged app folder holds only what the app runs: the web build,
 // the bundled server, dictionary resources and the Electron main file.
+// File names carry no version, so that the download links in the README always
+// give the latest release; the app and the packages know their own version.
 import { spawnSync } from "node:child_process";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";

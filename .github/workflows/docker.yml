@@ -5,12 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # release.yml builds the image of a new version.
+  workflow_call:
   workflow_dispatch:
-    inputs:
-      publish_release:
-        description: Publish the verified version as a downloadable Linux amd64 image
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -22,8 +19,6 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -61,33 +56,14 @@ jobs:
           ghcr.io/aquasecurity/trivy:latest image
           --severity HIGH --ignore-unfixed --exit-code 0 --no-progress
           english-desk:docker
-      - name: Decide whether this version needs a release
-        id: release
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          VERSION: ${{ steps.version.outputs.value }}
-        run: |
-          TAG="docker-v$VERSION"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; keeping its image unchanged. Bump the application version for a new release."
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          fi
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-      - name: Export verified image and checksum
-        if: steps.release.outputs.publish == 'true'
-        run: |
-          docker save english-desk:docker | gzip > english-desk-linux-amd64.tar.gz
-          sha256sum english-desk-linux-amd64.tar.gz > SHA256SUMS
-      - name: Publish Docker download
-        if: steps.release.outputs.publish == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ steps.release.outputs.tag }}
-          VERSION: ${{ steps.version.outputs.value }}
-        run: |
-          gh release create "$RELEASE_TAG" english-desk-linux-amd64.tar.gz SHA256SUMS --target "$GITHUB_SHA" --title "Dilhane $VERSION · Docker" --notes-file docs/docker-release-notes.md
+      - name: Export the verified image
+        if: startsWith(github.ref, 'refs/tags/')
+        run: docker save english-desk:docker | gzip > Dilhane-Docker.tar.gz
+      - name: Upload the image
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: english-desk-docker
+          path: Dilhane-Docker.tar.gz
+          compression-level: 0
+          if-no-files-found: error

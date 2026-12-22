@@ -15,8 +15,8 @@ Bağlanmak zorunlu değildir: masaüstü uygulaması **bilgisayardaki**, Android
 Sunucuda Docker (Compose ile) ve Git kurulu olmalı:
 
 ```sh
-git clone https://github.com/Teknoloji-Filozoflari/English-Desk.git
-cd English-Desk
+git clone https://github.com/Teknoloji-Filozoflari/Dilhane.git
+cd Dilhane
 sh Sunucu-Kur.sh
 ```
 
@@ -49,7 +49,7 @@ Masaüstünde **⇄ Sunucu bağlantısı**, Android uygulamasında **Menü → S
 
 ### Android uygulaması
 
-APK'yı sürüm yayımlandığında [GitHub Releases](https://github.com/Teknoloji-Filozoflari/English-Desk/releases) sayfasından, ara sürümleri ise GitHub'a giriş yapıp **Actions → Android app → son başarılı çalışma → english-desk-android** bölümünden indir (ZIP içindedir). APK dosyasını telefonunda aç ve kurulumu onayla; tarayıcın veya dosya yöneticin için **bilinmeyen uygulamaları yükle** izni istenir. Android 7 ve üzeri gerekir. Uygulama telefondaki defterle açılır. Telefondaki defterde kelime, ezber, test, gramer, sınav ve metin hikâyeleri çalışır; PDF, ZIP yedeği, hikâye sesi ve otomatik sözlük sunucu ister ve sunucuya bağlanınca hepsi kullanılır.
+[Dilhane-Android.apk](https://github.com/Teknoloji-Filozoflari/Dilhane/releases/latest/download/Dilhane-Android.apk) dosyasını indir. APK dosyasını telefonunda aç ve kurulumu onayla; tarayıcın veya dosya yöneticin için **bilinmeyen uygulamaları yükle** izni istenir. Android 7 ve üzeri gerekir. Uygulama telefondaki defterle açılır. Telefondaki defterde kelime, ezber, test, gramer, sınav ve metin hikâyeleri çalışır; PDF, ZIP yedeği, hikâye sesi ve otomatik sözlük sunucu ister ve sunucuya bağlanınca hepsi kullanılır.
 
 ## Birden çok cihaz açıkken
 

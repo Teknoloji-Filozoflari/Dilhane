@@ -1,8 +1,9 @@
 name: Android app
 
 on:
+  # release.yml builds the APK of a new version.
+  workflow_call:
   push:
-    tags: ["v*"]
     branches: ["claude/**"]
     paths: &paths
       - "src/**"
@@ -76,8 +77,7 @@ jobs:
           (cd android && ./gradlew assembleRelease --no-daemon --build-cache \
             -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 "${signing[@]}")
           mkdir -p installers
-          version=$(node -p "require('./package.json').version")
-          cp android/app/build/outputs/apk/release/*.apk "installers/Dilhane-$version-android.apk"
+          cp android/app/build/outputs/apk/release/*.apk installers/Dilhane-Android.apk
           ls -lh installers
 
       - name: Upload the APK
@@ -136,27 +136,3 @@ jobs:
         with:
           name: android-screenshots
           path: test-results/android
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: emulator
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download the APK
-        uses: actions/download-artifact@v4
-        with:
-          name: english-desk-android
-          path: installers
-
-      # The desktop workflow creates the release for the same tag.
-      - name: Attach the APK to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for attempt in $(seq 60); do
-            gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && break
-            sleep 30
-          done
-          gh release upload "$GITHUB_REF_NAME" installers/*.apk --repo "$GITHUB_REPOSITORY" --clobber

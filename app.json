@@ -2,7 +2,7 @@
   "expo": {
     "name": "Dilhane",
     "slug": "english-desk",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android", "web"],
@@ -18,7 +18,7 @@
     "plugins": ["expo-sharing", "./plugins/android-network.cjs"],
     "android": {
       "package": "com.teknolojifilozoflari.englishdesk",
-      "versionCode": 200,
+      "versionCode": 300,
       "icon": "./assets/app-icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/app-foreground.png",

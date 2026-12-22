@@ -53,7 +53,7 @@ let offlineNow = () => false;
 // other programs (or other users) on the same computer cannot read the notebook
 // through the open port. The window gets it as a cookie; nothing is stored.
 let accessToken = "";
-const PROJECT_PAGE = "https://github.com/Teknoloji-Filozoflari/English-Desk";
+const PROJECT_PAGE = "https://github.com/Teknoloji-Filozoflari/Dilhane";
 
 // Use a fixed port when free, so browser storage (theme choice) stays the same
 // between launches; otherwise let the system pick one.

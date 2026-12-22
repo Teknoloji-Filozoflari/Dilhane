@@ -2,10 +2,27 @@
 
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenini ve
 [anlamsal sürümlemeyi](https://semver.org/lang/tr/) izler. Yayın notları için
-aynı kayıtlar kullanılır; Docker yayın metni `docs/docker-release-notes.md`
-içinde ayrıca tutulur.
+aynı kayıtlar kullanılır.
 
 ## [Yayınlanmamış]
+
+## [0.3.0] - 2026-12-22
+
+Dilhane adıyla ilk sürüm. English Desk artık birden çok dil öğreniyor: her
+dilin kendi masası, baştan tasarlanan telefon görünümü, Android uygulaması ve
+istersen her cihazdan ulaştığın kendi sunucun.
+
+- **Birden çok dil.** İngilizce ve Almanca hazır sözlükle gelir; sekiz dil daha
+  tek dokunuşla eklenir.
+- **Android uygulaması.** Hesapsız ve sunucusuz çalışır.
+- **Kendi sunucun.** Aynı deftere her bilgisayardan ve telefondan ulaş.
+- **Kelime ailesi ve bağlantı grafiği.** Kelimelerinin birbirine nasıl
+  bağlandığını gör.
+- **Hazır kelime paketleri, konu anlatımları, dikte** ve sana uygun sıradaki
+  hikâye.
+
+Güncellemeden önce tam yedek al: eski sürüm, bu sürümün kaydettiği defteri
+açamaz.
 
 ### Eklendi
 
@@ -278,6 +295,5 @@ içinde ayrıca tutulur.
 - Kapsamlı ve bölümlü yedekleme, kalıcı Docker kurulumu, GPL-3.0-or-later
   lisansı.
 
-[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/English-Desk/compare/main...HEAD
-[0.2.0]: https://github.com/Teknoloji-Filozoflari/English-Desk/releases
-[0.1.0]: https://github.com/Teknoloji-Filozoflari/English-Desk/releases
+[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/Dilhane/compare/v0.3.0...main
+[0.3.0]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.0

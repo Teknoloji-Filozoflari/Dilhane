@@ -1,10 +1,10 @@
 # NixOS package for Dilhane, wrapped from the release AppImage.
-# Build: nix-build packaging/nix --arg appimage ./Dilhane-0.2.0-linux-x86_64.AppImage
+# Build: nix-build packaging/nix --arg appimage ./Dilhane-Linux.AppImage
 {
   lib,
   appimageTools,
   appimage,
-  version ? "0.2.0",
+  version ? "0.3.0",
 }:
 let
   pname = "english-desk";
@@ -26,7 +26,7 @@ appimageTools.wrapType2 {
   '';
   meta = {
     description = "Kişisel dil çalışma masası";
-    homepage = "https://github.com/Teknoloji-Filozoflari/English-Desk";
+    homepage = "https://github.com/Teknoloji-Filozoflari/Dilhane";
     license = lib.licenses.gpl3Plus;
     platforms = [ "x86_64-linux" ];
     mainProgram = "english-desk";

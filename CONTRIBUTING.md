@@ -44,7 +44,8 @@ düşürmek çözüm değildir.
   takvimi) eski kayıtlarla uyumlu kalmalı. Şemayı değiştirirsen `validate*`
   işlevlerini ve yedek testlerini de güncelle.
 - Harici bir ağ çağrısı eklemeden önce çevrimdışı modda nasıl davranacağını
-  düşün ve README'deki gizlilik bölümünü güncelle.
+  düşün ve [Güvenlik ve veri](docs/SECURITY-AND-DATA.md)
+  belgesini güncelle.
 - Sabit tarih veya saat dilimi varsayma; testlerde saati sabitle.
 - Bir ESLint kuralını kapatman gerekiyorsa satır bazında kapat ve nedenini
   yorumla yaz.
@@ -56,7 +57,8 @@ düşürmek çözüm değildir.
 - Kullanıcıya görünen her değişikliği `CHANGELOG.md` içindeki
   **Yayınlanmamış** bölümüne ekle.
 - Sürüm yükseltirken `package.json` ve `app.json` sürümleri aynı olmalıdır
-  (Docker iş akışı bunu denetler).
+  (yayın iş akışı bunu denetler;
+  adımlar: [Geliştirme](docs/GELISTIRME.md#yeni-sürüm-yayımlama)).
 
 ## Güvenlik
 

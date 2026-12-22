@@ -14,11 +14,11 @@ COPY assets/ ./assets/
 RUN npm run build:web
 
 FROM node:24-bookworm-slim AS runtime
-ARG VERSION=0.2.0
+ARG VERSION=0.3.0
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="Dilhane" \
       org.opencontainers.image.description="Personal language study notebook" \
-      org.opencontainers.image.source="https://github.com/Teknoloji-Filozoflari/English-Desk" \
+      org.opencontainers.image.source="https://github.com/Teknoloji-Filozoflari/Dilhane" \
       org.opencontainers.image.version=$VERSION \
       org.opencontainers.image.revision=$REVISION \
       org.opencontainers.image.licenses="GPL-3.0-or-later"

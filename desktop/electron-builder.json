@@ -11,12 +11,11 @@
     "scripts/translate_worker.py",
     "scripts/translation-requirements.txt"
   ],
-  "artifactName": "Dilhane-${version}-${os}-${arch}.${ext}",
   "publish": [
     {
       "provider": "github",
       "owner": "Teknoloji-Filozoflari",
-      "repo": "English-Desk",
+      "repo": "Dilhane",
       "releaseType": "release"
     }
   ],
@@ -29,7 +28,11 @@
     "synopsis": "Kişisel dil çalışma masası",
     "description": "Kişisel dil çalışma masası: hikâyeler, kelime defteri, tekrar ve sınav hazırlığı."
   },
+  "appImage": {
+    "artifactName": "Dilhane-Linux.${ext}"
+  },
   "deb": {
+    "artifactName": "Dilhane-Debian-Ubuntu.${ext}",
     "packageName": "english-desk",
     "recommends": [
       "libappindicator3-1",
@@ -47,6 +50,7 @@
     "icon": "desktop/icon.png"
   },
   "nsis": {
+    "artifactName": "Dilhane-Windows.${ext}",
     "oneClick": false,
     "perMachine": false,
     "allowToChangeInstallationDirectory": true,
@@ -55,10 +59,12 @@
     "language": "1055"
   },
   "rpm": {
+    "artifactName": "Dilhane-Fedora.${ext}",
     "packageName": "english-desk",
     "fpm": ["--rpm-rpmbuild-define=_build_id_links none"]
   },
   "pacman": {
+    "artifactName": "Dilhane-Arch.${ext}",
     "packageName": "english-desk",
     "depends": ["gtk3", "nss", "alsa-lib", "libxss", "libnotify", "xdg-utils"]
   }
