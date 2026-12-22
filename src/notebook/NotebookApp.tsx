@@ -116,6 +116,14 @@ export function NotebookApp() {
     const timer = setTimeout(() => setNotice(""), 6000);
     return () => clearTimeout(timer);
   }, [notice]);
+  function openStory(id: string) {
+    openedFromStoryList.current = false;
+    setPage("stories");
+    setStoryId(id);
+    setPhraseMode(false);
+    setPhraseStart(null);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }
   function go(next: Page) {
     const returningToStoryList =
       next === "stories" &&
@@ -525,6 +533,7 @@ export function NotebookApp() {
               enrichCards={enrichCards}
               openEditor={openEditor}
               onOpenWord={setSelectedWordId}
+              onOpenStory={openStory}
             />
           )}
           {page === "grammar" && (
@@ -580,14 +589,7 @@ export function NotebookApp() {
         refreshTurkishMeaning={refreshTurkishMeaning}
         openEditor={openEditor}
         deleteItem={deleteItem}
-        onOpenStory={(id) => {
-          openedFromStoryList.current = false;
-          setPage("stories");
-          setStoryId(id);
-          setPhraseMode(false);
-          setPhraseStart(null);
-          scrollRef.current?.scrollTo({ y: 0, animated: false });
-        }}
+        onOpenStory={openStory}
       />
       <Modal
         visible={wordStatus !== null}

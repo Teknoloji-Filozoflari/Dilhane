@@ -80,3 +80,18 @@ mobil tarayıcı görünümü kapsanır; native cihaz testi yapılmamıştır.
 Faz 4 doğrulama sonucu: 147 birim/entegrasyon testi ve 90 tarayıcı senaryosu
 başarılı. Son düzenlemelerden sonra dört bağlam senaryosu iki ekran boyutunda
 yeniden geçti. `npm run typecheck` ve `npm run build:web` başarılı.
+
+## Bağlantı grafiği
+
+**Kelimelerim → Bağlantı grafiği** kelimeleri daire, hikâyeleri kare olarak
+çizer. Çizgiler: eş anlamlı (düz), zıt anlamlı (kesikli), kelime ailesi
+(noktalı) ve hikâyede geçme (ince gri). **Hikâyeler** seçeneği, kelimenin
+geçtiği bütün hikâyeleri (çekimli hâller dahil), yalnızca kaydedildiği hikâyeyi
+veya hiçbirini gösterir. Hiç bağlantısı olmayan kelimeler çizilmez, sayısı
+grafiğin altında yazar.
+
+Sürükleyerek gezilir; düğmelerle, `Ctrl` + tekerlekle, iki parmakla ya da
+grafik odaktayken `+`, `-`, `0` ve ok tuşlarıyla yakınlaşıp kaydırılır. Aynı
+bağlantılar yandaki listede de vardır; çizim olmadan da kullanılabilir. Aynı
+kayıtlar hep aynı haritayı verir. Yerleşim `src/word-graph.ts` içinde kısa
+parçalar hâlinde hesaplanır, büyük defterlerde sayfa donmaz.

@@ -37,6 +37,11 @@ const light = {
   quoteLine: "#D9B66F",
   noteInk: "#B3261E",
   noteFocus: "#1F4FB8",
+  // Checked together for colour-blind readers, against this surface.
+  graphStory: "#5D7FC0",
+  graphSynonym: "#0F9A84",
+  graphAntonym: "#A8321F",
+  graphFamily: "#5A4FCF",
 };
 export type Palette = typeof light;
 const dark: Palette = {
@@ -74,6 +79,10 @@ const dark: Palette = {
   quoteLine: "#8E7640",
   noteInk: "#F28B8B",
   noteFocus: "#8AB8FF",
+  graphStory: "#5B8DE0",
+  graphSynonym: "#1FA6A0",
+  graphAntonym: "#E0672F",
+  graphFamily: "#8F6BE8",
 };
 export type ThemePreference = "system" | "light" | "dark";
 export const THEME_KEY = "english-desk-theme";

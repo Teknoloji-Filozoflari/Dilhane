@@ -9,6 +9,11 @@ içinde ayrıca tutulur.
 
 ### Eklendi
 
+- **Kelimelerim → Bağlantı grafiği**: birbirine bağlı kelimeleri ve geçtikleri
+  hikâyeleri tek haritada gösterir (eş/zıt anlamlı, kelime ailesi, hikâye).
+  Bir noktaya dokununca bağlantıları parlar ve yanda listelenir; oradan kart
+  veya hikâye açılır. Ayrı kayıt tutulmaz, kartlardan ve metinlerden hesaplanır
+  (`src/word-graph.ts`, yerleşim `d3-force` ile).
 - Kelime kartında, kendi kartı olan eş ve zıt anlamlılar düğme olur ve o kartı
   açar; **← … kartına dön** geri götürür. Bağ iki yönlüdür: "consecutive"
   kartında "successive" yazıyorsa "successive" kartı da "consecutive"i gösterir
