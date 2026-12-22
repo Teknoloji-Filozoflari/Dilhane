@@ -181,6 +181,9 @@ const words = (data) => (data?.words ?? []).map((item) => item.word);
 try {
   // A connected keyboard keeps the on-screen one from covering the forms.
   shell("settings", "put", "secure", "show_ime_with_hard_keyboard", "0");
+  // On a slow emulator the launcher may hang and cover the app with a dialog.
+  // If the app itself hangs or crashes, its screens are missing below.
+  shell("settings", "put", "global", "hide_error_dialogs", "1");
   adb("install", "-r", process.argv[2]);
 
   console.log("1. Telefondaki defter");
