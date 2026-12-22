@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, storyAction } from "./fixture.mjs";
 async function read(request) {
   return (await (await request.get("/api/notebook")).json()).data;
 }
@@ -64,9 +64,7 @@ test("phrase selection preserves two sources, contextual meanings, type and tags
   await page
     .getByRole("button", { name: "Second source", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "Kelime/ifade kaydet", exact: true })
-    .click();
+  await storyAction(page, "Kelime/ifade kaydet");
   await page
     .getByRole("button", { name: "give kelimesini seç", exact: true })
     .click();

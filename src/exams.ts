@@ -169,10 +169,13 @@ export function pendingWrongQuestions(attempts: ExamAttempt[]) {
   }
   return [...groups.values()].reverse();
 }
-const record = (value: unknown): Record<string, any> => {
+// Untrusted input: each field is validated by the caller right after.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type LooseRecord = Record<string, any>;
+const record = (value: unknown): LooseRecord => {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw Error("Sınav verisi geçersiz.");
-  return value as Record<string, any>;
+  return value as LooseRecord;
 };
 const text = (value: unknown, max = 20000, required = false): string => {
   if (

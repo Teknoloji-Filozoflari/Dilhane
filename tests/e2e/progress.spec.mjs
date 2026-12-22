@@ -411,3 +411,51 @@ test("the answer chart and a weak-word mini quiz work without changing review da
   await expect(page.getByText("Mini sınav bitti: 1/1 doğru")).toBeVisible();
   expect((await read(request)).words).toEqual(before.words);
 });
+test("weekly summary and heat map show the recorded days and fit a narrow phone", async ({
+  page,
+}) => {
+  await progress(page);
+  // Monday 19 Oct: two missed word reviews and two grammar answers (one right).
+  for (const [label, value] of [
+    ["Haftalık özet: çalışılan gün", "1 / 1"],
+    ["Haftalık özet: ilk öğrenilen", "0"],
+    ["Haftalık özet: tekrar", "4"],
+    ["Haftalık özet: cevap başarısı", "%25 · 1/4"],
+  ])
+    await expect(page.getByLabel(label, { exact: true })).toHaveText(value);
+  await expect(
+    page.getByText("Geçen hafta aynı günlerde: 0 (+1).", { exact: false }),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel("2026-10-19 çalışma yoğunluğu: 4 kayıt", { exact: true }),
+  ).toBeVisible();
+  // Sunday: only a first-learning date was stored, no individual answer.
+  await expect(
+    page.getByLabel(
+      "2026-10-18 çalışma yoğunluğu: çalışıldı, ayrıntılı cevap kaydı yok",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel("2026-10-17 çalışma yoğunluğu: kayıt yok", { exact: true }),
+  ).toBeVisible();
+  // Days after today are blank cells without a label.
+  await expect(
+    page.getByLabel("2026-10-20 çalışma yoğunluğu: kayıt yok", { exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText(
+      /2 gün çalışıldı · 4 kayıt · En yoğun gün: 2026-10-19 \(4 kayıt\)\./,
+    ),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 700 });
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  const box = await page
+    .getByLabel("2026-10-19 çalışma yoğunluğu: 4 kayıt", { exact: true })
+    .boundingBox();
+  expect(box.width).toBeGreaterThanOrEqual(8);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+});

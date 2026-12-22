@@ -35,6 +35,15 @@ const light = {
   infoDashed: "#C7D3E3",
   storyTop: "#5D7FC0",
   quoteLine: "#D9B66F",
+  noteInk: "#B3261E",
+  noteFocus: "#1F4FB8",
+  // Checked together for colour-blind readers, against this surface.
+  graphStory: "#5D7FC0",
+  graphSynonym: "#0F9A84",
+  graphAntonym: "#A8321F",
+  graphFamily: "#5A4FCF",
+  // The part added to a root: re- in replace.
+  affix: "#0B7261",
 };
 export type Palette = typeof light;
 const dark: Palette = {
@@ -70,6 +79,13 @@ const dark: Palette = {
   infoDashed: "#3B4A5F",
   storyTop: "#7E9FDB",
   quoteLine: "#8E7640",
+  noteInk: "#F28B8B",
+  noteFocus: "#8AB8FF",
+  graphStory: "#5B8DE0",
+  graphSynonym: "#1FA6A0",
+  graphAntonym: "#E0672F",
+  graphFamily: "#8F6BE8",
+  affix: "#3FB8AE",
 };
 export type ThemePreference = "system" | "light" | "dark";
 export const THEME_KEY = "english-desk-theme";

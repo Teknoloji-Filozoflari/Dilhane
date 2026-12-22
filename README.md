@@ -37,6 +37,14 @@ English Desk, React Native ve Expo ile geliştirilen kişisel İngilizce çalı�
 
 Paketle kurduğunda uygulama menüde **English Desk** adıyla görünür; terminalden `english-desk` ile de açılır.
 
+**İkon.** `.deb`, `.rpm` ve `.pacman` paketleri uygulamayı ikonuyla menüye ekler. AppImage kurulum yapmadığı için menüye kendiliğinden girmez, ama açılan pencere ve görev çubuğu ikonu gösterir.
+
+**Ses.** Kelimeleri okuyan 🔊 düğmesi bilgisayarındaki İngilizce sesi kullanır; ses yoksa düğme gösterilmez. Linux'ta bunun için `speech-dispatcher` ve `espeak-ng` gerekir: Debian/Ubuntu paketi bunları birlikte önerir (`sudo apt install speech-dispatcher speech-dispatcher-espeak-ng`), Fedora'da `sudo dnf install speech-dispatcher speech-dispatcher-espeak-ng`, Arch'ta `sudo pacman -S speech-dispatcher espeak-ng`, NixOS'ta `services.speechd.enable = true;`. Kurduktan sonra uygulamayı yeniden aç.
+
+**Güncellemeler.** Paketle kurulan masaüstü uygulaması açıldıktan kısa süre sonra GitHub Releases'ta yeni sürüm olup olmadığına bakar; bunun için yalnızca sürüm bilgisi istenir. Yeni sürüm varsa sorar, sen onaylamadan hiçbir şey indirmez; defterin, yedeklerin ve seslerin güncellemeden etkilenmez. Windows kurulumu, AppImage, `.deb`, `.rpm` ve `.pacman` bu yolla güncellenebilir; NixOS paketi güncellemeyi Nix'e bırakır. **Alt** tuşuyla açılan menüde **Yardım → Güncellemeleri denetle** elle denetler, **Açılışta güncellemeleri denetle** seçeneği bunu kapatır (`ENGLISH_DESK_DISABLE_UPDATES=1` ortam değişkeni de kapatır). **Sistem ve gizlilik → Çevrimdışı mod** açıkken güncelleme denetimi de yapılmaz.
+
+**Sorun raporu.** **Yardım → Sorun raporu paketini kaydet** sürüm, sistem, dosya boyutları ve kayıt sayılarını içeren bir JSON dosyası oluşturur. Kelime, hikâye ve not metni ile klasör yolları rapora girmez; bir sorun bildirirken ekleyebilirsin.
+
 Defter ve yedekler uygulama veri klasöründe tutulur: Windows'ta `%APPDATA%\English Desk\data`, Linux'ta `~/.config/English Desk/data`. Daha önce web sürümünü veya Docker'ı kullandıysan eski uygulamadan **Yedeği indir → Tam yedek** ile ZIP al, masaüstü uygulamasında **Yedekten geri yükle** ile aktar.
 
 Kaynak koddan paket üretmek için: `npm ci` ve ardından `npm run desktop:build` (Linux'ta AppImage, .deb, .rpm ve .pacman, Windows'ta .exe; .rpm için `rpm`, .pacman için `bsdtar` ve `zstd` kurulu olmalı; çıktı `release/` klasöründe). Geliştirme sırasında `npm run desktop` uygulamayı derleyip açar.
@@ -102,20 +110,25 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 | Alan                | Neler yapabilirsin?                                                                                                                                |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Bugün**           | Bekleyen ve tamamlanan tekrarları gör; günlük yeni kelime hedefini değiştir; çalışma ekranlarına doğrudan geç.                                     |
-| **Hikâyeler**       | PDF, TXT veya Markdown ekle; seviyeye göre ara/filtrele; okundu işaretle; kayıtlı ses ve cümle zamanlamalarıyla çalış.                             |
+| **Hikâyeler**       | PDF, TXT veya Markdown ekle; seviyeye göre ara/filtrele; okundu işaretle; bildiğin kelime oranına göre sıradaki uygun hikâyeyi öğren; kayıtlı ses ve cümle zamanlamalarıyla çalış. |
 | **Kelimelerim**     | Hikâyeden kelime ve ifade kaydet; çoklu anlam, özgün kaynak cümle, kendi örneklerin, etiket ve fiil çekimlerini aynı kartta tut.                   |
+| **Bağlantı grafiği** | **Kelimelerim** içinde: eş/zıt anlamlı kelimeleri, kelime ailelerini ve kelimelerin geçtiği hikâyeleri tek haritada gör; bir noktaya dokunup bağlantılarını, kartını veya hikâyesini aç. |
+| **Kelime ailesi**   | place → replace → replacement gibi aynı kökten kelimeleri kartta aile ağacı olarak gör; önerilen bağı onayla ya da reddet, eksik üyeleri tek tıkla ekle. |
 | **Ezber**           | Seçtiğin kelimeleri ilk öğrenme tarihine bağlı **1, 3, 7, 14, 30 ve 60. günlerde** tekrar et.                                                      |
-| **Kelime testleri** | Klasik kart, İngilizce→Türkçe, Türkçe→İngilizce, yazılı cevap ve cümleden boşluk doldurma modlarıyla çalış.                                        |
-| **Gramer**          | Tense, Modality ve kişisel başlıklarda not tut; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap.                                 |
+| **Kelime testleri** | Klasik kart, İngilizce→Türkçe, Türkçe→İngilizce, yazılı cevap, cümleden boşluk doldurma ve dikte (dinle ve yaz) modlarıyla çalış.                  |
+| **Gramer**          | Tense, Modality ve kişisel başlıklarda not tut; koşul cümleleri, edilgen çatı, dolaylı anlatım, edatlar ve tanımlıklar için hazır Türkçe konu anlatımlarını oku ve özetini notuna kopyala; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap. |
 | **Sınavlar**        | Test hazırla, çalışma/deneme modunu kullan, yarım oturuma devam et; yanlışlarını yeniden çöz ve haftalık karma mini sınav yap.                     |
-| **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; son 14 günün doğru/yanlış grafiğini, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör; sık unuttuğun kelimelerle tekrar tarihlerini değiştirmeyen mini sınav çöz. |
+| **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; haftalık özeti (geçen haftanın aynı günleriyle) ve son 16 haftanın çalışma yoğunluğu haritasını, son 14 günün doğru/yanlış grafiğini, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör; sık unuttuğun kelimelerle tekrar tarihlerini değiştirmeyen mini sınav çöz; kartlarının kanıtladığı kelime sayısını ve 64 kelimelik evet/hayır testiyle (uydurma kelimelerle düzeltilmiş, aralıklı) kelime dağarcığı tahminini gör. |
+| **Hazır paketler**  | Altı hazır kelime paketinden (günlük hayat, seyahat, iş hayatı, öbek fiiller, fikir ve tartışma, deyimler) birini önizle, tek tıkla ekle; defterinde olan kelimeler atlanır. |
 | **Aktarım**         | CSV/TSV ya da Anki .apkg dosyasını önizle ve sütunları eşleştir; onayla içe aktar; CSV, TSV, Anki metni veya Anki paketi olarak dışa aktar.                                      |
 
 ### Tek tıkla kelime ve telaffuz
 
-Okurken **⚡ Tek tıkla kaydet** açıkken bir kelimeye dokunmak onu cümlesiyle birlikte hemen kartlarına ekler; bilgisayardaki sürümde anlamı sözlükten doldurulur. Kartlardaki 🔊 düğmesi kelimeyi cihazın kendi İngilizce sesiyle okur (tarayıcıda Web Speech, telefonda expo-speech).
+Okuma işlemleri hikâye kartının sağ üstündeki **Menü** düğmesinde toplanır: kelime/ifade kaydetme, ifade veya cümleye not, okundu işareti, okuma görünümü, düzenleme ve silme. Menüden **⚡ Tek tıkla kaydet** açıkken bir kelimeye dokunmak onu cümlesiyle birlikte hemen kartlarına ekler; bilgisayardaki sürümde anlamı sözlükten doldurulur. Kartlardaki 🔊 düğmesi kelimeyi cihazın kendi İngilizce sesiyle okur (tarayıcıda Web Speech, telefonda expo-speech).
 
-Hikâye açıldığında metnin **tahmini CEFR seviyesi** gösterilir: kelimeler CEFR-J, Octanove ve Words-CEFR-Dataset listelerinden (çekimli hâlleri kök kelimeye indirilerek) eşleştirilir; metnin en az %95'ini kapsayan en düşük seviye tahmin olarak seçilir. Özel isimler ve listede olmayan kelimeler hesaba katılmaz. **Zor kelimeleri göster** seçilen seviyenin üstünde olup defterinde bulunmayan kelimelerin altını noktalı çizgiyle çizer; seviyen bu bilgisayarda hatırlanır.
+Bu hikâyeden kaydettiğin kelimeler metinde, çekimli hâlleriyle birlikte işaretlenir: "call" kartı "called" içinde **call** kısmını renklendirir, ek normal kalır. "look at" gibi ifadeler tek parça işaretlenir. İşaretli yere dokunmak kartı açar; çekimli hâli ayrı kart yapmak için **Menü → Kelime/ifade kaydet** ile aynı kelimeye iki kez dokun.
+
+Hikâye açıldığında metnin **tahmini CEFR seviyesi** gösterilir: kelimeler CEFR-J, Octanove ve Words-CEFR-Dataset listelerinden (çekimli hâlleri kök kelimeye indirilerek) eşleştirilir; metnin en az %95'ini kapsayan en düşük seviye tahmin olarak seçilir. Özel isimler ve listede olmayan kelimeler hesaba katılmaz. **Zor kelimeleri göster** seçilen seviyenin üstünde olup defterinde bulunmayan kelimelerin altını noktalı çizgiyle çizer; seviyen bu bilgisayarda hatırlanır. Kutu **×** ile kapatılır ve bütün hikâyelerde kapalı kalır; **Menü → Tahmini seviyeyi göster** geri getirir.
 
 ### Tema ve kısayollar
 
@@ -129,6 +142,13 @@ Sol menüdeki **Tema** bağlantısı Sistem, Açık ve Koyu arasında geçiş ya
 4. **Bugün → İlerlemem · İstatistikleri aç** ile kaydedilmiş çalışma geçmişini incele.
 
 Gecikmiş ezber tekrarlarında gerçek cevap günü saklanır; ilk öğrenme gününe bağlı takvim kaymaz ve günde bir adım tamamlanır. Ezber dışındaki **Tekrar et** alanı FSRS aralıklı tekrar algoritmasını kullanır: her kelimenin ne kadar zor olduğunu ve ne kadar sağlam hatırlandığını cevaplarından öğrenir, kartı unutmak üzereyken tekrar sorar. FSRS öncesinden kalan kartlar bir kez sıfırdan başlar: hepsi tekrar sırasına girer ve ilk cevaptan itibaren yeniden planlanır. **Bugün** sayfasındaki **Çalışma serisi** art arda kelime çalıştığın günleri sayar.
+
+**Bugün → Tekrar ayarların** ile tekrarı kendine göre ayarlarsın:
+
+- **Hedef hatırlama oranı** (%80–%95, önerilen %90): yüksek oran daha sık, düşük oran daha seyrek tekrar demektir.
+- **Günlük tekrar sınırı**: zamanı gelen kelime çoksa en çok unutulanlar önce gelir, kalanlar sonraki günleri bekler; yeni kelime hedefinden ayrıdır.
+- **Geride kaldım**: bir günden fazla gecikmiş kelime sayısı 10'a ulaşınca çıkar. Yığılmayı günde 10/20/30/50 kelimeyle günlere yayar; kelimelerin hafıza bilgisi değişmez, yalnız tekrar günleri ileri alınır.
+- **Parametreleri cevaplarına göre uyarla**: yeterli geçmişin (en az 300 tekrar ve 50 kelime) olunca zamanlayıcının sayılarını kendi cevaplarına göre bu cihazda ayarlar. Kelimelerin beşte biri hesaptan ayrı tutulur; yeni sayılar yalnızca bu kelimelerde belirgin biçimde daha iyi tahmin ediyorsa önerilir. **Varsayılana dön** ile geri alınır.
 
 Hikâyeden kaydedilen ifadenin özgün cümlesi korunur. Aynı ifade farklı hikâyelerde geçtiğinde kaynaklar birlikte saklanır. Phrasal verbs, collocations, farklı anlamlara ait örnekler ve kişisel cümleler desteklenir.
 
@@ -152,7 +172,13 @@ Hikâyeden kaydedilen ifadenin özgün cümlesi korunur. Aynı ifade farklı hik
 
 Defter `data/notebook.sqlite` SQLite veritabanında tutulur; her kayıtta yalnız değişen kartlar yazılır. Önceki sürümden kalan `notebook.json` ilk kayıtta otomatik taşınır ve `notebook.pre-sqlite.json` adıyla korunur. Defter değişmeden önce en fazla 10 dakikada bir (geri yüklemelerden önce her zaman) JSON kopyası alınır; son 50 kopya ve son 30 günün her günü için bir kopya saklanır. **Otomatik kopyalar** bağlantısından istediğin kopyaya dönebilirsin; defter dosyası bozulursa da aynı ekran açılır ve bozuk dosya `backups/corrupt-…` adıyla korunur.
 
-CSV/TSV kelime aktarımı tam yedek değildir; çalışma geçmişi, sınav sonuçları ve sesler için JSON/ZIP kullan. ZIP sınırı 2 GB, JSON içeriği sınırı 20 MB'dır. Yedekler şifrelenmez. İçe aktarma önizleme ve onay olmadan mevcut kayıtları topluca değiştirmez.
+CSV/TSV kelime aktarımı tam yedek değildir; çalışma geçmişi, sınav sonuçları ve sesler için JSON/ZIP kullan. ZIP sınırı 2 GB, JSON içeriği sınırı 20 MB'dır. İçe aktarma önizleme ve onay olmadan mevcut kayıtları topluca değiştirmez.
+
+**Parola ile şifreli yedek.** **Yedeği indir** penceresinde **Parola ile şifrele**yi seçersen yedek AES-256-GCM ile şifrelenir (`.zip.enc`); geri yüklerken parola sorulur. Parolayı unutursan yedek açılamaz.
+
+**Klasöre otomatik yedek.** **Sistem ve gizlilik → Klasöre otomatik yedek** tam yedeği (isteğe bağlı sesleriyle) seçtiğin klasöre düzenli yazar ve eskileri siler; harici disk veya eşitlenen bir klasör seçebilirsin. Bu yedekler şifresizdir. Uygulama ya da sunucu açıkken çalışır.
+
+Gizlilik, parola koruması, çevrimdışı mod ve yedeklerin ayrıntıları: [Güvenlik ve veri](docs/SECURITY-AND-DATA.md).
 
 ### Güncelleme ve durdurma
 
@@ -176,10 +202,10 @@ ZIP ile kurduysan yeni kaynak arşivini ayrı klasöre açıp Docker rehberindek
 ## Çevrimdışı kullanım ve platformlar
 
 - Yerel sunucu açıkken kayıtlı içerik ve çalışma akışları internet gerektirmez. Sunucusuz PWA, bulut hesabı veya otomatik cihaz senkronizasyonu yoktur.
-- Docker imajında temel yerel kaynaklar vardır. Argos Türkçe çeviri modeli ayrıca kurulur; bazı sözlük sorguları kelimeyi internet servislerine gönderir. PDF metin çıkarma cihazda yapılır.
+- Docker imajında temel yerel kaynaklar vardır. Argos Türkçe çeviri modeli ayrıca kurulur; bazı sözlük sorguları kelimeyi internet servislerine gönderir. PDF metin çıkarma cihazda yapılır. **Sistem ve gizlilik → Çevrimdışı mod** internet sözlüklerini, çeviri kurulumunu ve güncelleme denetimini tamamen kapatır; uygulamanın hangi durumda hangi adrese bağlandığı [Güvenlik ve veri](docs/SECURITY-AND-DATA.md#internete-ne-zaman-bağlanır) belgesinde tablo olarak yer alır.
 - **Desteklenen platform Linux ve Windows bilgisayardaki yerel web uygulamasıdır.** Android/iOS kaynakları deneysel olarak duruyor ve yalnız JavaScript derlemesinin bozulmadığı denetlenir; **hazır APK/IPA bulunmaz, mobil sürüm desteklenmez ve yeni özellik almaz**. Native sürümde JSON paylaşımı vardır; PDF, ZIP/ses aktarımı, ses oynatımı ve sözlük yalnız bilgisayarda çalışır.
 - Anki `.apkg` paketlerinden not alanları ve etiketler alınır; ses, resim, cloze ve Anki tekrar takvimi aktarılmaz. Dışa aktarılan paket kelimeleri yeni kart olarak “English Desk” destesine ekler.
-- Uygulamada hesap/giriş sistemi yoktur. Varsayılan Docker portu yalnız `127.0.0.1` üzerinden açılır; kişisel yerel kullanım içindir.
+- Hesap sistemi yoktur. Varsayılan kurulum yalnız bu bilgisayardan (`127.0.0.1`) erişilir ve parola istemez. Uygulamayı yerel ağa açacaksan `ENGLISH_DESK_ACCESS_TOKEN` ile erişim parolası belirle; Docker için [ağdan erişim adımları](docs/DOCKER.md#yerel-ağdan-erişim-isteğe-bağlı) ve güvenlik notları belgededir. Masaüstü uygulaması her açılışta rastgele bir anahtar kullanır.
 
 İki pencere aynı defteri değiştirirse eski revizyonla yazma reddedilir; sayfayı yenileyip güncel kayıttan devam et. Dosya okunamayacak kadar bozulduysa uygulama içi geri yükleme de revizyonu okuyamaz: bozuk dosyayı ve yedekleri koruyarak ayrı dosya kurtarma gerekir.
 
@@ -205,8 +231,9 @@ npm run preview
 
 ```sh
 npm ci
+npm run lint
 npm run typecheck
-npm test
+npm run test:coverage
 npm run build:web
 npx playwright install chromium
 npm run test:e2e
@@ -215,26 +242,32 @@ npm run check:native
 
 Derleme ve uçtan uca testleri sırayla çalıştır. Kurulu Chrome için PowerShell'de `$env:PLAYWRIGHT_CHANNEL = 'chrome'` ayarla. `check:native` yalnız deneysel Android/iOS JavaScript çıktılarının bozulmadığını denetler; kurulabilir paket üretmez.
 
-8 Aralık 2026 son kalite kontrolünde **228 birim/entegrasyon ve 169 masaüstü/mobil tarayıcı testi geçti** (yalnız masaüstüne özgü 1 klavye testi mobilde atlanır). TypeScript, web ve native JavaScript derlemeleri başarılıydı. Fiziksel cihaz testi yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
+22 Aralık 2026 son kalite kontrolünde **446 birim/entegrasyon ve 262 masaüstü/mobil tarayıcı testi geçti** (yalnız masaüstüne özgü 2 test mobilde atlanır). TypeScript, web ve native JavaScript derlemeleri başarılıydı. Fiziksel cihaz testi yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
 
-GitHub **CI** workflow'u tip, birim, web/native derleme ve tarayıcı kontrollerini çalıştırır. **Docker** workflow'u imajı derler; yerel API, veri volume'ü, yeniden oluşturma ve yedekleme testlerinden sonra yeni sürümün amd64 arşivini yayımlar. Yayımlanan sürüm tekrar yazılmaz; yeni yayın için uygulama sürümü artırılır.
+GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native derleme ve tarayıcı kontrollerini çalıştırır; **Security** workflow'u çalışma zamanı bağımlılıklarını haftalık denetler. **Docker** workflow'u imajı derler; yerel API, veri volume'ü, yeniden oluşturma ve yedekleme testlerinden sonra yeni sürümün amd64 arşivini yayımlar. Yayımlanan sürüm tekrar yazılmaz; yeni yayın için uygulama sürümü artırılır.
 
 ## Belgeler
 
 | Rehber                                                      | Kapsam                                                     |
 | ----------------------------------------------------------- | ---------------------------------------------------------- |
 | [Docker](docs/DOCKER.md)                                    | Kurulum, hazır imaj, port, taşıma, çeviri ve sorun giderme |
+| [Güvenlik ve veri](docs/SECURITY-AND-DATA.md)               | Veri konumu, internet bağlantıları, parola, şifreli yedek  |
 | [Günlük panel](docs/DAILY-STUDY.md)                         | Hedefler, sayaçlar ve süre tahmini                         |
 | [Tekrar sistemi](docs/REPETITION-INTEGRITY.md)              | Sabit takvim, kalıcılık ve veri bütünlüğü                  |
 | [Kelime testleri](docs/WORD-PRACTICE.md)                    | Modlar, cevap değerlendirme ve tekrar kaydı                |
-| [Bağlam ve ifadeler](docs/CONTEXT-LEARNING.md)              | Kaynak cümleleri, çoklu anlam ve kişisel örnekler          |
+| [Bağlam ve ifadeler](docs/CONTEXT-LEARNING.md)              | Kaynak cümleleri, çoklu anlam, kelime ailesi ve bağlantı grafiği |
 | [Gramer ve sınav tekrarları](docs/GRAMMAR-EXAM-LEARNING.md) | Yanlışlar, gramer alıştırmaları ve haftalık karma          |
+| [Gramer konu anlatımları](docs/GRAMMAR-LESSONS.md)          | Hazır anlatımlar, kalite kuralları ve notuma ekleme        |
 | [İstatistikler](docs/LEARNING-PROGRESS.md)                  | Gerçek geçmiş, tekilleştirme ve ölçüm sınırları            |
+| [İlerleme içgörüleri](docs/STUDY-INSIGHTS.md)               | Haftalık özet, yoğunluk, hikâye önerisi, kelime tahmini    |
 | [Kelime aktarımı](docs/WORD-TRANSFER.md)                    | CSV/TSV, eşleştirme, yinelenenler ve Anki metni            |
+| [Hazır kelime paketleri](docs/WORD-PACKS.md)                | Paket içeriği, ekleme kuralları ve yeni paket hazırlama    |
 | [Arayüz](docs/UI-POLISH.md)                                 | Mevcut tema korunarak yapılan iyileştirmeler               |
 
 ## Lisans ve katkı
 
 Copyright © 2026 English Desk contributors. Kaynak kodu [GNU GPL 3.0 veya sonraki sürümleri](LICENSE) altında sunulur (`GPL-3.0-or-later`). Yerel dil kaynakları kendi lisanslarını korur: [WordNet](resources/WORDNET-LICENSE.txt), [CEFR-J / Octanove](resources/cefr/README.md), [Words-CEFR-Dataset](resources/cefr/Words-CEFR-Dataset-LICENSE.txt).
+
+Katkı vermek için [CONTRIBUTING.md](CONTRIBUTING.md), değişiklikler için [CHANGELOG.md](CHANGELOG.md), güvenlik bildirimleri için [SECURITY.md](SECURITY.md) dosyasına bak.
 
 Bir sorun bildirirken ekranı, beklediğin davranışı ve tekrar etme adımlarını [Issues](https://github.com/Teknoloji-Filozoflari/English-Desk/issues) üzerinden paylaşabilirsin. Kişisel defterini veya yedeklerini eklemene gerek yoktur.

@@ -1,0 +1,251 @@
+# Değişiklik günlüğü
+
+Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenini ve
+[anlamsal sürümlemeyi](https://semver.org/lang/tr/) izler. Yayın notları için
+aynı kayıtlar kullanılır; Docker yayın metni `docs/docker-release-notes.md`
+içinde ayrıca tutulur.
+
+## [Yayınlanmamış]
+
+### Eklendi
+
+- Kelime ailesi: içinde başka bir kelime geçen kelimeler (place → replace →
+  replacement, displace, misplace) kartta **Aile ağacı** olarak görünür.
+  Uygulama olası bağı sorar, **Aileye ekle** ya da **İlgisiz** ile sen karar
+  verirsin; onaylanan bağlar grafikte de çizilir. Ön ek ve son ekin anlamı
+  **Nasıl oluşmuş?** bölümünde yazar. Bağ `Word.rootWord`, reddedilenler
+  `Word.notRoots` alanında durur ve yedeklerde taşınır.
+- **Kelimelerim → Bağlantı grafiği**: birbirine bağlı kelimeleri ve geçtikleri
+  hikâyeleri tek haritada gösterir (eş/zıt anlamlı, kelime ailesi, hikâye).
+  Bir noktaya dokununca bağlantıları parlar ve yanda listelenir; oradan kart
+  veya hikâye açılır. Ayrı kayıt tutulmaz, kartlardan ve metinlerden hesaplanır
+  (`src/word-graph.ts`, yerleşim `d3-force` ile).
+- Kelime kartında, kendi kartı olan eş ve zıt anlamlılar düğme olur ve o kartı
+  açar; **← … kartına dön** geri götürür. Bağ iki yönlüdür: "consecutive"
+  kartında "successive" yazıyorsa "successive" kartı da "consecutive"i gösterir
+  (`src/word-links.ts`; kartların metni değiştirilmez).
+- Örnek cümlelerde kartın kendi kelimesi renkli gösterilir: kelime kartında,
+  tekrar ve testlerde kartın arkasında, bağlam cümlelerinde ve ekleme formunda.
+  Çekimli hâli ve uzun kelimelerde küçük yazım hatası da bulunur.
+- Hikâye notunda asıl konunun işaretlenmesi: **Seçilen metin** içindeki
+  kelimelere dokununca o kısım ("Tomiko likes London" içinde "likes") hikâyede
+  ve notta mavi, cümlenin geri kalanı kırmızı görünür. İsteğe bağlıdır
+  (`StoryNote.focus`) ve yedeklerde taşınır.
+- ESLint (TypeScript ve React Hooks kuralları) ve `npm run lint` komutu; CI'da
+  uyarısız geçmesi gerekir.
+- `npm run test:coverage` ile birim test kapsamı ve alt sınırlar (satır %80,
+  dal %85, işlev %85). CI özeti kapsamı gösterir.
+- Haftalık Dependabot güncellemeleri (npm, GitHub Actions, Docker) ve
+  çalışma zamanı bağımlılıkları için ayrı `Security` iş akışı.
+- Docker iş akışında imaj güvenlik taraması (düzeltilebilir kritik açıklar
+  yayını durdurur).
+- `CHANGELOG.md`, `CONTRIBUTING.md` ve `SECURITY.md`.
+- Masaüstü uygulamasında isteğe bağlı otomatik güncelleme (electron-updater):
+  yeni sürüm bulunursa sorar, onaysız indirmez. Yardım menüsünden elle
+  denetlenebilir veya kapatılabilir; NixOS paketinde kapalıdır.
+- Sorun raporu paketi: `GET /api/system/diagnostics` ve masaüstü **Yardım**
+  menüsü. Rapor yalnızca sürüm, sistem, boyut ve kayıt sayısı içerir; kelime,
+  hikâye, not metni ve klasör yolları girmez.
+- Sunucu, 4xx/5xx API yanıtlarını (yol ve durum kodu olarak) bellekte kısa bir
+  günlükte tutar; rapor bunları gösterir.
+- Parolalı yedek: yedek, indirirken isteğe bağlı olarak parolayla şifrelenir
+  (AES-256-GCM, scrypt ile türetilen anahtar; `.zip.enc`). Şifreli dosya
+  geri yüklenirken önce parola sorulur; yanlış parola birkaç denemeden sonra
+  oturumu kapatır. Parola hiçbir yerde saklanmaz.
+- Çevrimdışı mod (`ENGLISH_DESK_OFFLINE=1` ile de zorlanabilir): açıkken
+  uygulama internete hiç bağlanmaz. Dış sözlükler (dictionaryapi.dev,
+  Datamuse, Wiktionary), örnek cümle araması, çeviri kurulumu ve masaüstü
+  güncelleme denetimi durur; kayıtlı önbellek ve yerleşik sözlükler çalışır.
+- Otomatik yedek: seçilen klasöre 1–168 saatte bir tam ZIP yedeği yazılır.
+  Dosya önce geçici adla yazılıp yeniden adlandırılır, en eski yedekler
+  yalnızca `english-desk-auto-*.zip` adlı dosyalar arasından silinir ve
+  klasör kaydedilmeden önce yazılabilirliği denenir. Sunucu yöneticisi
+  `ENGLISH_DESK_BACKUP_ROOT` ile klasörü tek bir dizinle sınırlayabilir.
+- `GET/PUT /api/system/settings` ve `POST /api/system/auto-backup/run`.
+- İsteğe bağlı erişim parolası (`ENGLISH_DESK_ACCESS_TOKEN`, en az 8 karakter):
+  ayarlandığında `/api/health` dışındaki her istek, uygulamanın kendi sayfaları
+  dahil, giriş yapılana kadar reddedilir. Giriş sayfası betiksiz de çalışır;
+  oturum 30 gün geçerli, imzalı, `HttpOnly` ve `SameSite=Strict` bir çerezdir.
+  Hatalı denemeler istemci başına ve genel olarak sınırlanır; betikler
+  `Authorization: Bearer` kullanabilir. Parola ayarlı ama geçersizse sunucu
+  açılmaz; ağdan erişilecek adreste parola yoksa uyarı verir.
+- Masaüstü uygulaması her açılışta rastgele bir gizli anahtar üretir ve
+  pencereye çerez olarak verir; bilgisayardaki diğer programlar açık porttan
+  defteri okuyamaz.
+- Oturum süresi dolarsa sayfa kendiliğinden giriş ekranına döner.
+- Yedek ZIP'i için güvenlik testleri: dizin dışına çıkan ya da sembolik bağlantı
+  içeren girdiler, yinelenen adlar, ZIP bombası ve yalan söyleyen boyut
+  alanları.
+- **Sistem ve gizlilik** penceresi (kenar çubuğunun altı): çevrimdışı mod,
+  klasöre otomatik yedek (klasör, sıklık, saklanacak yedek sayısı, sesler,
+  **Şimdi yedekle**, son yedek ve hata durumu), erişim durumu ve **Oturumu
+  kapat**, sorun raporu indirme.
+- `docs/SECURITY-AND-DATA.md`: veri konumu, uygulamanın internete bağlandığı
+  her yer (sunucu, gönderilen bilgi, ne zaman), erişim parolası, şifreli yedek,
+  otomatik yedek, içe aktarma sınırları ve güvenlik modelinin sınırları.
+- Docker Compose ile ağdan erişim: `ENGLISH_DESK_BIND`,
+  `ENGLISH_DESK_PUBLIC_ORIGINS` ve `ENGLISH_DESK_ACCESS_TOKEN` `.env`
+  dosyasından verilebilir (varsayılan yalnızca `127.0.0.1`). Docker imajında
+  otomatik yedek klasörü `/app/data/auto-backups` ile sınırlıdır; Docker
+  doğrulaması bu yolu da dener.
+- **Bugün → Tekrar ayarların**: hedef hatırlama oranı (%70–%97, varsayılan %90;
+  FSRS aralıklarını buna göre ölçekler), günlük tekrar sınırı (1–1000; en çok
+  unutulan kartlar önce gelir, kalanlar bekler, tekrar ekranında "10 tekrar
+  daha çalış" ile aşılabilir) ve kişisel FSRS parametreleri.
+- **Geride kaldım**: bir günden fazla gecikmiş 10 ve üzeri kelimede, birikimi
+  günde 10/20/30/50 kelimeyle sonraki günlere yayar. Yalnızca tekrar günü
+  ileri alınır; hafıza bilgisi ve son cevap anı korunur, günlük sınır aynı
+  kayıtla ayarlanır.
+- FSRS parametre eniyileme (`src/fsrs-optimizer.ts`): cevap geçmişinden 17
+  ağırlığı cihazda ayarlar (varsayılana çekimli, kartların beşte biri ayrı
+  tutulur); yeni ağırlıklar yalnızca ayrı tutulan kartlarda belirgin biçimde
+  daha iyi tahmin ediyorsa önerilir. En az 300 tekrar ve 50 kelime gerekir.
+  Sabit tohumlu sentetik öğrenciyle sınanır.
+- `tests/helpers/fsrs-learner.mjs`: sabit tohumlu sentetik öğrenci (birim ve
+  tarayıcı testlerinde ortak).
+- Kelime testlerinde **Dikte** modu: kayıtlı cümle cihazın sesiyle (normal ve
+  yavaş) okunur, duyduğun yazılır; sözcük sözcük doğru / yazımı yakın / yanlış /
+  eksik olarak işaretlenir. Karar hedef kelimeye bağlıdır; yanlışta yalnızca
+  “sonraki kart” sunulur. Ses kaydı veya dış servis kullanılmaz.
+- **Hazır kelime paketleri** (Kelimelerim → Hazır kelime paketleri): altı çevrimdışı
+  paket (günlük hayat A1, seyahat A2, iş hayatı B1, öbek fiiller B1, fikir ve
+  tartışma B2, deyimler B2; her biri 40 kelime). İçerik bu proje için yazıldı,
+  dışarıdan liste alınmadı. Paket önizlenir; yalnızca defterinde olmayan
+  kelimeler etiketli ve seviyeli yeni kart olarak eklenir. Mevcut kartlar (türü
+  henüz boş olanlar dahil) hiç değişmez; her örnek cümlede kelimenin kendisi
+  geçtiği için kartlar boşluk doldurma ve dikte modlarında hemen kullanılabilir.
+- **Gramer → Konu anlatımları**: koşul cümleleri, edilgen çatı, dolaylı anlatım,
+  edatlar ve tanımlıklar için salt okunur, çevrimdışı Türkçe anlatımlar
+  (kalıplar, örnekler ve çevirileri, sık yapılan hatalar). **Notuma ekle**, kısa
+  bir özeti normal gramer notu düzenleyicisinde açar; kaydedersen kendi notun
+  olur. Anlatımların kendisi deftere kaydedilmez ve veri modeli değişmez.
+- **Haftalık özet** (İlerlemem): çalışılan gün, ilk öğrenilen, tekrar ve cevap
+  başarısı; geçen haftanın aynı günleriyle karşılaştırılır. Sayılar panelin
+  diğer bölümleriyle aynı kayıtlardan gelir.
+- **Çalışma yoğunluğu** haritası (İlerlemem): son 16 haftanın gün gün kayıt
+  sayısı. Uygulama cevabın saatini saklamadığı için saat değil gün gösterir ve
+  çalışma süresi iddia etmez.
+- **Sana uygun sıradaki hikâyeler** (Hikâyeler): okunmamış hikâyeler, metindeki
+  sözcüklerin ne kadarını bildiğine (öğrenme kaydı olan kartlar, çekimleri ve
+  temel sözcükler; özel adlar hariç) göre %96,5 hedefine yakınlıkla sıralanır;
+  yeni sözcükler listelenir. Öğrenilmiş kart yoksa sıralama yapılmaz.
+- **Kelime dağarcığı tahmini** (İlerlemem): kartlarının kanıtladığı tek kelime
+  sayısı (alt sınır) ve 64 kelimelik evet/hayır testi. Test her CEFR
+  seviyesinden sekiz gerçek ve toplam on altı uydurma kelime sorar; uydurmalara
+  verilen “Biliyorum” cevapları tahmini düzeltir, oranları %40'ı aşarsa sayı
+  üretilmez. Sonuç, uygulamanın ~8.500 kelimelik CEFR listesinden yaklaşık %80
+  aralıkla verilir ve yalnızca **Sonucu kaydet** denirse
+  `studyPreferences.vocabularyTests` içinde (en çok 12) saklanır.
+
+### Değişti
+
+- Hikâyeler sayfasında **Tümü** seçiliyken hikâyeler, Kelimelerim'deki gibi
+  seviye başlıkları altında (A1, A2, B1…) gruplanır; önceden seviyeler
+  karışık sıralanıyordu.
+- Hikâyedeki **Tahmini seviye** kutusu × ile kapatılabilir. Tercih bu
+  bilgisayarda hatırlanır; menüdeki **Tahmini seviyeyi göster** geri açar.
+- Hikâyede kayıtlı kelimenin çekimli hâlleri de (calls, called, calling,
+  children, went, bigger…) işaretlenir: kök renkli, ek normal görünür.
+  Kaydedilen ifadeler ("look at") ve çekimli hâlleri ("looked at") metinde tek
+  parça işaretlenir. İşaretli kelimeye dokununca kökün kartı açılır; ayrı kart
+  için **Menü → Kelime/ifade kaydet** kullanılır. Kurallar yazıma bakar,
+  yanıltan benzerler (new/news, even/evening) listeyle ayıklanır.
+- Fiil hâlleri tablosu yaklaşık 140 düzensiz fiile genişledi.
+- Hikâye üstündeki düğmeler (Kelime/ifade kaydet, Tek tıkla kaydet, İfade seç,
+  Cümleyi seç, Okudum, Okuma görünümü, Düzenle, Sil) kartın sağ üstündeki tek
+  **Menü** düğmesinde toplandı. Menü klavyeyle de gezilir; açık seçim modu
+  metnin üstündeki kutudan kapatılabilir, okunan hikâyede "✓ Okundu" yazar.
+- `Choices` seçim satırı `ui.tsx` içine taşındı (Sistem ve gizlilik ile
+  Tekrar ayarları ortak kullanır).
+- Zamanlayıcı artık `src/review.ts` içindeki `reviewWord(word, sonuç, an,
+  ayarlar)` ile hedef oranı ve kişisel ağırlıkları alır; ayar yoksa önceki
+  davranış ve aralıklar aynıdır.
+- Çekimli sözcükleri köke indiren kod `src/lemma.ts` içine taşındı; metin
+  seviyesi analizi ve hikâye önerileri aynı kuralları kullanır (davranış
+  değişmedi). Öğrenilmiş kartlardan bilinen sözcük kümesi `src/known-words.ts`
+  içine taşındı; hikâye önerisi ve kelime tahmini ortak kullanır.
+
+### Düzeltildi
+
+- Çalışma zamanı bağımlılık denetimindeki yüksek önemli uyarılar: Expo'nun iOS
+  proje aracındaki `plist`, `package.json` içindeki `overrides` ile 5.x
+  sürümüne alındı (GHSA-rwwr-mcmf-whxp); `semver` güncellendi. `simple-plist`
+  yeni `plist` sürümünü kendisi isteyince `overrides` kaydı kaldırılabilir.
+- Kelime formundaki **Fiilin halleri** etiketlerinde bozuk Türkçe karakterler
+  ("D?zenli") düzeltildi.
+- Linux uygulamasında 🔊 düğmesi ve dikte ses çıkarmıyordu: uygulama sistemin
+  konuşma servisine (speech-dispatcher) bağlanması için gereken ayar olmadan
+  açılıyordu ve her okuma isteği hata veriyordu. Ayar eklendi; `.deb` paketi
+  gereken ses paketlerini önerir. İngilizce ses bulunamayan cihazda düğme artık
+  gösterilmez, dikte de nedenini söyler.
+- Masaüstü uygulaması her açılışta, çevrimdışı modda bile, kullanılmayan bir
+  yazım denetimi sözlüğünü Google sunucusundan istemeye çalışıyordu; artık
+  istemez.
+- Hikâyede kelimenin üzerine gelince çıkan anlam balonu okunmuyordu: koyu
+  temada açık zeminde beyaz yazı vardı, tarayıcının kendi balonu da üstüne
+  biniyordu. Artık tek ve okunaklı bir balon çıkar, metin sütununa sığar,
+  yukarıda yer yoksa kelimenin altında açılır; Esc ile kapanır.
+- Linux uygulamasının ikonu menüde ve görev çubuğunda görünmüyordu: paketler
+  yalnızca 1024×1024 boyutlu ikonu kuruyordu, masaüstü ortamları ise bu
+  klasöre hiç bakmıyor. Paketler artık 16–512 piksel arası bütün standart
+  boyutları kurar; pencere de kendi ikonunu taşır, böylece AppImage görev
+  çubuğunda ikonuyla görünür.
+- Anki `.apkg` içe aktarma: alan metnini temizleyen düzenli ifadeler özel
+  hazırlanmış girdilerde saniyelerce kilitlenebiliyordu (ReDoS). Temizleme
+  doğrusal zamanlı yazıldı ve rastgele girdilerle eski sonuçla birebir aynı
+  çıktı verdiği doğrulandı.
+- Anki koleksiyonu açılırken zstd çıktısı sınırsızdı; artık üst sınırı aşan
+  koleksiyon "çok büyük" hatasıyla reddediliyor.
+- Otomatik yedek durumu başka bir klasörün son yedeğini ve hatasını
+  gösterebiliyordu; durum artık seçili klasöre aittir ve klasör değişince
+  sıfırlanır.
+- Sunucu yöneticisinin yedek kökü dışındaki bir klasör seçilirse klasör
+  oluşturulmadan önce reddedilir (önceden önce oluşturulup sonra
+  reddediliyordu); eski bir ayar kökün dışını gösteriyorsa zamanlanmış çalışma
+  da bu sınıra uyar.
+
+### Değişti
+
+- `npm audit fix` ile geçişli bağımlılıklardaki kritik ve yüksek riskli
+  açıklar giderildi (`cross-spawn`, `shell-quote`, `node-forge`, `ws`, `zod`
+  ve diğerleri). Kalan uyarılar yalnızca derleme araçlarındadır.
+- `word-transfer.ts` (dosya okuma / içe aktarma planı) ve `backup-core.ts`
+  (türler / yedek oluşturma / geri yükleme planı) davranışı değiştirmeden
+  modüllere bölündü; dışa açık adlar aynı kaldı.
+- Kullanılmayan `onEdit` özelliği `StoryLibrary` bileşeninden kaldırıldı; hata
+  zincirleri artık `cause` ile korunuyor.
+
+## [0.2.0] - 2026-12-08
+
+### Eklendi
+
+- Electron masaüstü uygulaması: Windows kurulumu, Linux AppImage, `.deb`,
+  `.rpm`, `.pacman` ve NixOS paketi.
+- Uygulama içinden Türkçe çeviri kurulumu.
+- FSRS aralıklı tekrar ve çalışma serisi.
+- Hikâyenin tahmini CEFR seviyesi ve muhtemelen bilinmeyen kelimelerin
+  işaretlenmesi.
+- Anki `.apkg` paketlerini içe ve dışa aktarma.
+- Defterin SQLite'ta saklanması; her kayıtta yalnız değişen kartlar yazılır.
+- Koyu tema, çalışma kartı klavye kısayolları, tek tıkla kelime kaydı ve sesli
+  telaffuz, istatistiklerde günlük cevap grafiği ve zayıf kelime mini testi.
+- Otomatik defter kopyaları sınırlandı ve geri yüklenebilir hâle geldi.
+
+### Değişti
+
+- Uygulama adresi tek yerden okunur; 8081 sabit kodlanmadı.
+- Tüm kod Prettier ile biçimlendirildi ve CI'da denetleniyor.
+- Android ve iOS kaynakları deneysel olarak işaretlendi.
+
+## [0.1.0] - 2026-10-20
+
+### Eklendi
+
+- Hikâye, kelime, ezber, gramer ve sınav çalışma alanları.
+- 1, 3, 7, 14, 30 ve 60. gün ezber takvimi.
+- Kapsamlı ve bölümlü yedekleme, kalıcı Docker kurulumu, GPL-3.0-or-later
+  lisansı.
+
+[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/English-Desk/compare/main...HEAD
+[0.2.0]: https://github.com/Teknoloji-Filozoflari/English-Desk/releases
+[0.1.0]: https://github.com/Teknoloji-Filozoflari/English-Desk/releases

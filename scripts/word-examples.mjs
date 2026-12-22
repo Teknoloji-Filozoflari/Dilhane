@@ -7,6 +7,7 @@ import { lookupOffline } from "./offline-dictionary.mjs";
 import { dictionaryEntry } from "./dictionary.mjs";
 import { normalizePos } from "./cefr.mjs";
 import { lookupStudyExample } from "./study-examples.mjs";
+import { readOfflineMode } from "./settings.mjs";
 const directory = join(dataDirectory(), "example-cache");
 export function needsExample(word) {
   return (
@@ -34,6 +35,10 @@ export function createExampleLookup({
   offline = lookupOffline,
   fetcher = fetch,
   cacheDirectory = directory,
+  // Offline mode: use saved answers only and never contact the internet.
+  allowNetwork = fetcher === fetch
+    ? () => !readOfflineMode({ directory: dataDirectory() })
+    : () => true,
 } = {}) {
   let blockedUntil = 0;
   return async (word) => {
@@ -57,7 +62,7 @@ export function createExampleLookup({
       const saved = JSON.parse(await readFile(file, "utf8"));
       if (saved.example || saved.retryAfter > Date.now()) return saved;
     } catch {}
-    if (Date.now() < blockedUntil) return null;
+    if (!allowNetwork() || Date.now() < blockedUntil) return null;
     try {
       const response = await fetcher(
         `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.word.toLowerCase())}`,

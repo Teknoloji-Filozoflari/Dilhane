@@ -2,7 +2,7 @@ import { SpeakButton } from "./notebook/components/SpeakButton";
 import React, { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Word } from "./model";
-import { isDue } from "./review";
+import { reviewQueue } from "./review-queue";
 import { theme } from "./theme";
 import { useStudyClock } from "./notebook/hooks/useStudyClock";
 import { WordCardBack } from "./notebook/components/WordCardBack";
@@ -13,10 +13,13 @@ import {
 
 export function WordReview({
   words,
+  limit = null,
   disabled,
   onReview,
 }: {
   words: Word[];
+  // Most scheduled words to show today; null for no limit.
+  limit?: number | null;
   disabled: boolean;
   onReview: (
     id: string,
@@ -27,8 +30,10 @@ export function WordReview({
   const [revealed, setRevealed] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
+  const [extra, setExtra] = useState(0);
   const now = useStudyClock();
-  const due = words.filter((word) => isDue(word, now));
+  const queue = reviewQueue(words, now, limit === null ? null : limit + extra);
+  const due = queue.cards;
   const current = due[0];
   const key = current
     ? JSON.stringify([current.id, current.review ?? null])
@@ -66,6 +71,8 @@ export function WordReview({
       <Text style={styles.hint}>
         {due.length} kelime tekrar bekliyor. Anlamı kayıtlı kelimeler burada
         sırayla görünür.
+        {queue.waiting > 0 &&
+          ` Günlük sınır nedeniyle ${queue.waiting} kelime sonraya kaldı; en çok unutulanlar önce gelir.`}
       </Text>
       {current ? (
         <View style={styles.card}>
@@ -113,6 +120,20 @@ export function WordReview({
             </>
           )}
         </View>
+      ) : queue.waiting > 0 ? (
+        <>
+          <Text style={styles.hint}>
+            Bugünkü tekrar sınırına ulaştın. {queue.waiting} kelime sıranı
+            bekliyor; en çok unutulanlar yarın ilk gelir.
+          </Text>
+          <Pressable
+            style={styles.button}
+            accessibilityRole="button"
+            onPress={() => setExtra((value) => value + 10)}
+          >
+            <Text style={styles.buttonText}>10 tekrar daha çalış</Text>
+          </Pressable>
+        </>
       ) : (
         <Text style={styles.hint}>
           Şimdilik tekrar edilecek kelime yok. Yeni kelimeler eklediğinde veya

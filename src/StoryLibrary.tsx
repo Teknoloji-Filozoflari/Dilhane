@@ -19,12 +19,13 @@ type Props = {
   stories: Story[];
   wide: boolean;
   onRead: (story: Story) => void;
-  onEdit: (story: Story) => void;
   onAdd: (level?: Level) => void;
   onImport: () => void;
   disabled: boolean;
   browserState: BrowserState;
   onBrowserStateChange: (state: BrowserState) => void;
+  // Shown between the reading progress and the story list.
+  recommendations?: React.ReactNode;
 };
 function Action({
   label,
@@ -58,12 +59,12 @@ export function StoryLibrary({
   stories,
   wide,
   onRead,
-  onEdit,
   onAdd,
   onImport,
   disabled,
   browserState,
   onBrowserStateChange,
+  recommendations,
 }: Props) {
   const [seriesOpen, setSeriesOpen] = useState(false);
   return (
@@ -121,6 +122,7 @@ export function StoryLibrary({
           />
         </View>
       </View>
+      {recommendations}
       <CollectionBrowser
         kind="stories"
         wide={wide}

@@ -30,6 +30,63 @@ durumu olmayan her kart hemen tekrar sırasına girer ve sonraki cevabı ilk cev
 gibi planlanır. Cevap sayısı ve geçmişi korunur.
 `review` ile `memorization` birbirinin geçmişini değiştirmez.
 
+### Tekrar ayarları (`studyPreferences`)
+
+**Bugün → Tekrar ayarların** bölümünden değişen her şey `studyPreferences`
+içinde saklanır ve `validateStudyPreferences` ile doğrulanır; bilinmeyen
+anahtarlar atılır, geçersiz değer yedekten geri yüklemede reddedilir:
+
+- `desiredRetention` (0,70–0,97; yoksa 0,90): aralık, `intervalDays(stability,
+  retention)` ile hesaplanır. Yalnızca bundan sonra verilen cevapların yeni
+  `due` değerini etkiler; kayıtlı tarihler yerinde kalır. %80 hedef, ilk Bildim
+  cevabında 3 yerine 8 gün verir.
+- `dailyReviewLimit` (1–1000; yoksa sınırsız): `src/review-queue.ts` zamanı
+  gelen kartları unutulma olasılığına göre (en çok unutulan önce) sıralar ve
+  `sınır − bugün cevaplanan` kadarını gösterir. Aynı gün **Tekrar** denilen
+  kart ve hiç cevaplanmamış yeni kartlar sınıra girmez. Sınırın bıraktığı
+  kartlar `due` değerini korur; sıra ertesi gün yine unutulma olasılığına göre
+  kurulur. **Tekrar et** ekranı "10 tekrar daha çalış" ile o günlük sınırı
+  yalnızca ekran açıkken artırır, kayda yazmaz.
+- `fsrsWeights` (19 sayı) ve `fsrsFit`: kişisel parametre kümesi. Her ağırlık
+  `WEIGHT_BOUNDS` aralığında olmalıdır (3. ve 16. ağırlık "kolay" cevap için
+  olduğundan hiç değişmez). Kümenin ne zaman ve kaç tekrardan ayarlandığı, ayrı
+  tutulan kelimelerdeki hata (`before` / `after`, log kaybı) ile birlikte tutulur.
+  **Varsayılana dön** ikisini birden siler.
+- `vocabularyTests` (en çok 12 kayıt): kaydedilmiş kelime dağarcığı testi
+  sonuçları. Tekrar zamanlamasını etkilemez; **Varsayılana dön** onlara
+  dokunmaz. Ayrıntı için [İlerleme içgörüleri](STUDY-INSIGHTS.md).
+
+**Geride kaldım** (`src/catch-up.ts`): bir günden fazla gecikmiş kart sayısı 10'a
+ulaşınca **Bugün** sayfasında önerilir. `spreadBacklog`, en çok unutulan kartları
+bugüne, kalanları sırayla ertesi günlerin yerel gece yarısına (günde en çok
+seçilen sayıda) dağıtır. Yalnızca `review.due` değişir: `stability`,
+`difficulty`, `repetitions` ve `lastReview` aynı kalır, böylece sonraki cevap
+gerçekte geçen süreye göre değerlendirilir (eski kartlarda `lastReview` o ana
+kadarki aralıktan hesaplanıp sabitlenir). Yeni kartlar, bugün tekrarlanan
+kartlar ve FSRS durumu olmayan kartlar yerinde kalır. Yayma 180 günü aşıyorsa
+reddedilir. İşlem tek bir `persist` çağrısıdır; günlük tekrar sınırı da
+aynı kayıtla seçilen sayıya ayarlanır.
+
+**Parametre eniyileme** (`src/fsrs-optimizer.ts`) tarayıcıda/cihazda çalışır;
+hiçbir veri dışarı gitmez. `answerHistory` içindeki `legacy` (FSRS) cevaplarından
+kart başına bir dizi çıkarılır (cevaplar arasındaki takvim günü; aynı gün
+tekrarlar kısa vadeli kuralı kullanır, kayıp hesabına girmez). Zamanlayıcının
+kendi modeli her kart için baştan oynatılır ve bir günden uzun aralıklarda
+"hatırladı mı?" tahmini gerçek sonuçla karşılaştırılır (log kaybı). 17 ağırlık
+Adam ile varsayılana doğru Gauss önsel çekimiyle eniyilenir. Kartların beşte
+biri (kimliğinin sabit özetine göre) hiç kullanılmadan ayrılır; yeni ağırlıklar
+yalnızca bu kartlarda varsayılandan hem en az %1 hem de kartlar arası
+değişkenliğe göre ~%95 güvenle daha iyi tahmin ediyorsa önerilir, aksi hâlde
+varsayılan korunur. En az 300 tekrar ve 50 kelime gerekir; 12.000 cevabı aşan
+geçmiş sabit bir kart örneğine indirilir ve hesap 25 saniyede durur.
+
+İlgili testler: `tests/review-settings.test.mjs` (hedef oran, ağırlık
+doğrulama, kuyruk, günlük sınır, tercih güncelleme), `tests/catch-up.test.mjs`,
+`tests/fsrs-optimizer.test.mjs` (sabit tohumlu sentetik öğrenci: model
+zamanlayıcıyla birebir, varsayılandan farklı öğrenicide iyileşme, varsayılana
+uyan öğrenicide öneri çıkmaması, iptal, ilerleme, zaman sınırı) ve
+`tests/e2e/review-settings.spec.mjs`.
+
 Eski kelimelerde bu iki alanın bulunması zorunlu değildir. Hatalı kayıtlar
 geçerli eski kayıtlar gibi değerlendirilmez; doğrulama hatası görünür olur ve
 mevcut dosyanın üzerine boş defter yazılmaz.
@@ -52,6 +109,8 @@ kaydı ezmesini engeller.
   başarısız kayıt, yenileme ve gece yarısı geçişi.
 - `tests/e2e/word-review.spec.mjs`: eski tekrar ekranının üç cevap seçeneği,
   çift tıklama, başarısız kayıt ve yeniden açılış.
+- `tests/e2e/review-settings.spec.mjs`: hedef oran ve günlük sınır, yığılmayı
+  günlere yayma, sınırın tekrar ekranında uygulanması ve parametre eniyileme.
 
 Dosya testleri geçici klasörler, tarayıcı testleri ayrı 8082 test sunucusu
 kullanır. Kişisel `data/notebook.json` test verisi olarak kullanılmaz.

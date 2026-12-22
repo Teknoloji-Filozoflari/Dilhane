@@ -9,6 +9,7 @@ import {
   type Word,
   type WordSense,
 } from "../../model";
+import { formatFocus } from "../../note-focus";
 import { applyEditor } from "../services/editor";
 import {
   errorMessage,
@@ -42,6 +43,7 @@ export function useNotebookEditor(
               type: "",
               synonyms: "",
               antonyms: "",
+              rootWord: "",
               example: "",
               translation: "",
               storyId: "",
@@ -82,6 +84,9 @@ export function useNotebookEditor(
           : {}),
         ...((kind === "storyNotes" || kind === "words") && row
           ? { tags: ((row as StoryNote | Word).tags ?? []).join(", ") }
+          : {}),
+        ...(kind === "storyNotes" && row
+          ? { focus: formatFocus((row as StoryNote).focus) }
           : {}),
         ...preset,
       } as Record<string, string>,

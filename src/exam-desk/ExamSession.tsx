@@ -44,6 +44,9 @@ export function ExamSession({
       lastCheckpoint.current = elapsed;
       void onUpdate({ elapsed });
     }
+    // Runs once per elapsed second on purpose; the attempt and the callback
+    // are read fresh each time but must not restart the checkpoint cadence.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [elapsed, disabled, a.finished]);
   const q = a.test.questions[position],
     answer = a.answers[q.id] ?? "",

@@ -53,11 +53,17 @@ export async function chooseBackup(): Promise<BackupImport | null> {
     warnings: [],
   };
 }
+export async function unlockBackup(
+  _source: BackupImport,
+  _password: string,
+): Promise<BackupImport> {
+  throw Error("Şifreli yedekler yalnız bilgisayardaki sürümde açılır.");
+}
 export async function previewRestore(
   source: BackupImport,
   options: RestoreOptions,
   current: Notebook,
-  signal?: AbortSignal,
+  _signal?: AbortSignal,
 ): Promise<{ summary: RestoreSummary; warnings: string[] }> {
   if (!source.bundle) throw Error("Yedek bulunamadı.");
   const plan = planRestore(current, source.bundle, options, []);
@@ -74,4 +80,4 @@ export async function applyBackup(
   return plan.data;
 }
 
-export async function discardBackup(source: BackupImport): Promise<void> {}
+export async function discardBackup(_source: BackupImport): Promise<void> {}

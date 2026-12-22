@@ -50,3 +50,29 @@ export function notebookFixture() {
     },
   };
 }
+
+// The reader keeps its actions in one menu at the top right of the story.
+export async function storyAction(page, name) {
+  await page
+    .getByRole("button", { name: "Hikâye menüsü", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+}
+
+// The test browser has no voices. This adds some and records what would have
+// been spoken in window.__spoken.
+export async function stubVoices(page, langs = ["en-US"]) {
+  await page.addInitScript((list) => {
+    window.__spoken = [];
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+    window.speechSynthesis.getVoices = () =>
+      list.map((lang) => ({ name: lang, lang, localService: true }));
+    window.speechSynthesis.cancel = () => {};
+    window.speechSynthesis.speak = ({ text, lang, rate }) =>
+      window.__spoken.push({ text, lang, rate });
+  }, langs);
+}

@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, expect } from "@playwright/test";
-import { notebookFixture } from "./fixture.mjs";
+import { notebookFixture, storyAction } from "./fixture.mjs";
 
 async function savedNotebook(request) {
   const response = await request.get("/api/notebook");
@@ -80,7 +80,7 @@ test("hikâyeden kelime kaydetme, düzenleme ve yenileme sonrası koruma", async
   ).toBeHidden();
   await openWords(page);
   await page.getByRole("button", { name: "quiet", exact: true }).click();
-  await expect(page.getByText("sakin", { exact: true })).toBeVisible();
+  await expect(page.getByText("sakin", { exact: true }).first()).toBeVisible();
   await expect(
     page.getByText("Making little noise.", { exact: true }),
   ).toBeVisible();
@@ -99,7 +99,7 @@ test("hikâyeden kelime kaydetme, düzenleme ve yenileme sonrası koruma", async
   await openWords(page);
   await page.getByRole("button", { name: "quiet", exact: true }).click();
   await expect(
-    page.getByText("sessiz ve sakin", { exact: true }),
+    page.getByText("sessiz ve sakin", { exact: true }).first(),
   ).toBeVisible();
   await expect(page.getByText("2. huzurlu", { exact: true })).toBeVisible();
   const { data } = await savedNotebook(request);
@@ -264,7 +264,7 @@ test("hikâye notları ve gramer konuları doğru bölümlerde saklanır", async
   await page
     .getByRole("button", { name: "A quiet morning", exact: true })
     .click();
-  await page.getByRole("button", { name: "Cümleyi seç", exact: true }).click();
+  await storyAction(page, "Cümleyi seç");
   await page
     .getByRole("button", { name: "quiet kelimesini seç", exact: true })
     .click();
@@ -319,9 +319,7 @@ test("ekran değiştirirken okuma görünümü ve not filtreleri korunur", async
   await page
     .getByRole("button", { name: "A quiet morning", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "Okuma görünümü", exact: true })
-    .click();
+  await storyAction(page, "Okuma görünümü");
   await page.getByRole("button", { name: "Yazı büyüt", exact: true }).click();
   await expect(page.getByText("24 px", { exact: true })).toBeVisible();
   await page

@@ -16,6 +16,9 @@ import { isVerbType } from "../../word-types";
 import { WordTypePicker } from "../../WordTypePicker";
 import { styles } from "../styles";
 import { storyNoteLabels, type Editor } from "../types";
+import { formatFocus, parseFocus } from "../../note-focus";
+import { ExampleText } from "./ExampleText";
+import { NoteFocusPicker } from "./NoteSelection";
 import { Button, Field } from "./ui";
 type Props = {
   editor: Editor | null;
@@ -53,9 +56,12 @@ export function EditorModal({
         !!editor.values.example && (
           <View style={styles.quote}>
             <Text style={styles.label}>Hikâyedeki cümle</Text>
-            <Text selectable style={styles.quoteText}>
-              {editor.values.example}
-            </Text>
+            <ExampleText
+              word={{ word: editor.values.word, type: editor.values.type }}
+              sentence={editor.values.example}
+              selection={editor.values.sourceSelection}
+              style={styles.quoteText}
+            />
           </View>
         )}
       <Field
@@ -277,9 +283,9 @@ export function EditorModal({
                     <View style={styles.levels}>
                       {(
                         [
-                          ["", "Belirlenmemi?"],
-                          ["regular", "D?zenli"],
-                          ["irregular", "D?zensiz"],
+                          ["", "Belirlenmemiş"],
+                          ["regular", "Düzenli"],
+                          ["irregular", "Düzensiz"],
                         ] as const
                       ).map(([value, label]) => (
                         <Pressable
@@ -320,9 +326,9 @@ export function EditorModal({
                         </Pressable>
                       ))}
                     </View>
-                    {field("verbBase", "V1 ? Mastar (bo?sa karttaki kelime)")}
-                    {field("verbPast", "V2 ? Ge?mi? zaman")}
-                    {field("verbParticiple", "V3 ? ???nc? h?l")}
+                    {field("verbBase", "V1 · Mastar (boşsa karttaki kelime)")}
+                    {field("verbPast", "V2 · Geçmiş zaman")}
+                    {field("verbParticiple", "V3 · Üçüncü hâl")}
                   </View>
                 )}
                 {field("synonyms", "Eş anlamlılar (virgülle ayır)")}
@@ -331,14 +337,21 @@ export function EditorModal({
                   Yalnızca bu alanlara yazdığın kelimeler için kart oluşturulur.
                   Boş bırakırsan ek kart oluşmaz.
                 </Text>
+                {field("rootWord", "Kök kelime (örneğin replace için place)")}
                 {field("example", "İlk anlamın örnek cümlesi", true)}
                 {field("tags", "Kelime etiketleri (virgülle ayır)")}
                 {!!editor.values.sourceSentence && (
                   <View style={styles.quote}>
                     <Text style={styles.label}>Kaydedilecek özgün cümle</Text>
-                    <Text selectable style={styles.quoteText}>
-                      {editor.values.sourceSentence}
-                    </Text>
+                    <ExampleText
+                      word={{
+                        word: editor.values.word,
+                        type: editor.values.type,
+                      }}
+                      sentence={editor.values.sourceSentence}
+                      selection={editor.values.sourceSelection}
+                      style={styles.quoteText}
+                    />
                     {field(
                       "sourceMeaning",
                       "Bu bağlamdaki anlam (isteğe bağlı)",
@@ -469,11 +482,26 @@ export function EditorModal({
             {editor?.kind === "storyNotes" && (
               <>
                 <Text style={styles.label}>Seçilen metin</Text>
-                <View style={styles.quote}>
-                  <Text selectable style={styles.quoteText}>
-                    “{editor.values.selection}”
-                  </Text>
-                </View>
+                <NoteFocusPicker
+                  selection={editor.values.selection}
+                  focus={parseFocus(
+                    editor.values.focus,
+                    editor.values.selection,
+                  )}
+                  onChange={(focus) =>
+                    setEditor((current) =>
+                      current
+                        ? {
+                            ...current,
+                            values: {
+                              ...current.values,
+                              focus: formatFocus(focus),
+                            },
+                          }
+                        : null,
+                    )
+                  }
+                />
                 <Text style={styles.hint}>
                   Bu not yalnızca hikâyenin altında saklanır; Kelimelerim
                   bölümüne eklenmez.

@@ -1,5 +1,4 @@
 import {
-  copyFile,
   mkdir,
   readFile,
   readdir,
@@ -385,7 +384,9 @@ export function createStore(
           throw Object.assign(new Error("Otomatik kopya bulunamadı."), {
             status: 404,
           });
-        throw new Error("Bu otomatik kopya okunamıyor; başka bir kopya seç.");
+        throw new Error("Bu otomatik kopya okunamıyor; başka bir kopya seç.", {
+          cause: error,
+        });
       }
       let current;
       try {

@@ -10,8 +10,10 @@ import { styles } from "../styles";
 import { type Editor, type Persist } from "../types";
 import { MemorizationScreen } from "./MemorizationScreen";
 import { enrollMemorization, recordWordReview } from "../services/repetition";
+import { WordGraphScreen } from "./WordGraphScreen";
 import { WordPracticeScreen } from "./WordPracticeScreen";
 import { useState } from "react";
+import { WordPackModal } from "../components/WordPackModal";
 import { WordTransferModal } from "../components/WordTransferModal";
 type Props = {
   wordReview: StudyView["wordReview"];
@@ -30,6 +32,7 @@ type Props = {
     preset?: Record<string, string>,
   ) => void;
   onOpenWord: (id: string) => void;
+  onOpenStory: (id: string) => void;
 };
 export function WordsScreen({
   wordReview,
@@ -44,11 +47,21 @@ export function WordsScreen({
   enrichCards,
   openEditor,
   onOpenWord,
+  onOpenStory,
 }: Props) {
   const { wordSection, setWordSection } = wordReview;
   const [transfer, setTransfer] = useState(false);
+  const [packs, setPacks] = useState(false);
   return (
     <>
+      {packs && (
+        <WordPackModal
+          data={data}
+          persist={persist}
+          disabled={busy || !!storageError}
+          onClose={() => setPacks(false)}
+        />
+      )}
       {transfer && (
         <WordTransferModal
           data={data}
@@ -126,8 +139,31 @@ export function WordsScreen({
             Ezber
           </Text>
         </Pressable>
+        <Pressable
+          accessibilityRole="tab"
+          aria-selected={wordSection === "graph"}
+          accessibilityState={{ selected: wordSection === "graph" }}
+          onPress={() => setWordSection("graph")}
+          style={[styles.level, wordSection === "graph" && styles.activeNav]}
+        >
+          <Text
+            style={wordSection === "graph" ? styles.activeText : styles.meta}
+          >
+            Bağlantı grafiği
+          </Text>
+        </Pressable>
       </View>
-      {wordSection === "practice" ? (
+      {wordSection === "graph" ? (
+        <WordGraphScreen
+          data={data}
+          wide={desktop}
+          busy={busy || !!storageError}
+          persist={persist}
+          enrichCards={enrichCards}
+          onOpenWord={onOpenWord}
+          onOpenStory={onOpenStory}
+        />
+      ) : wordSection === "practice" ? (
         <WordPracticeScreen
           data={data}
           persist={persist}
@@ -150,6 +186,7 @@ export function WordsScreen({
               ? data.words.filter((word) => !!word.review)
               : data.words
           }
+          limit={data.studyPreferences?.dailyReviewLimit ?? null}
           disabled={busy || !!storageError}
           onReview={(wordId, result, expected) =>
             persist((current) =>
@@ -193,6 +230,14 @@ export function WordsScreen({
                 maxWidth: "100%",
               }}
             >
+              <Button
+                small
+                secondary
+                disabled={busy || !!storageError}
+                onPress={() => setPacks(true)}
+              >
+                Hazır kelime paketleri
+              </Button>
               <Button
                 small
                 secondary

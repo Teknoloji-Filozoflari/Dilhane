@@ -42,7 +42,13 @@ await mkdir(join(app, "desktop"), { recursive: true });
 await mkdir(join(app, "scripts"), { recursive: true });
 for (const folder of ["dist", "resources", "server-bundle"])
   await cp(join(root, folder), join(app, folder), { recursive: true });
-await cp(join(root, "desktop/main.mjs"), join(app, "desktop/main.mjs"));
+for (const file of [
+  "main.mjs",
+  "updater.mjs",
+  "update-settings.mjs",
+  "icons/256x256.png",
+])
+  await cp(join(root, "desktop", file), join(app, "desktop", file));
 for (const file of ["translate_worker.py", "translation-requirements.txt"])
   await cp(join(root, "scripts", file), join(app, "scripts", file));
 await cp(join(root, "LICENSE"), join(app, "LICENSE"));

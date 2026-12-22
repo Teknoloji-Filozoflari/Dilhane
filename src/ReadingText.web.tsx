@@ -1,6 +1,13 @@
 import { theme } from "./theme";
-import React from "react";
+import React, { useMemo, useRef } from "react";
 import { tokenize, Token, Word, StoryNote } from "./model";
+import { createWordFinder, rootPieces } from "./word-forms";
+import { inFocus } from "./note-focus";
+import {
+  WordTooltip,
+  type TooltipContent,
+  type TooltipHandle,
+} from "./WordTooltip";
 
 export function ReadingText({
   text,
@@ -22,20 +29,41 @@ export function ReadingText({
   /** Lowercased words to mark as likely unknown, with their CEFR level. */
   hardWords?: Map<string, string>;
 }) {
-  const saved = new Map(
-    savedWords.map((word) => [word.word.toLocaleLowerCase("en"), word]),
+  const matches = useMemo(
+    () => createWordFinder(savedWords).find(text),
+    [savedWords, text],
   );
+  const matchAt = (start: number, end: number) =>
+    matches.find((match) => match.start < end && match.end > start);
   const noteRanges = savedNotes.flatMap((note) => {
     const start = text.indexOf(note.selection);
     return start < 0
       ? []
       : [{ start, end: start + note.selection.length, note }];
   });
+  const noteAt = (start: number, end: number) =>
+    noteRanges.find((range) => start < range.end && end > range.start);
+  // A note with a focus colours its text: the focus and the words around it.
+  const noteInk = (start: number, end: number) => {
+    const marked = noteRanges.filter(
+      ({ note, ...range }) =>
+        note.focus?.length && start < range.end && end > range.start,
+    );
+    if (!marked.length) return undefined;
+    return marked.some((range) =>
+      inFocus(range.note.focus, start - range.start, end - range.start),
+    )
+      ? theme.noteFocus
+      : theme.noteInk;
+  };
+  const tooltip = useRef<TooltipHandle>(null);
   let offset = 0;
   return (
     <div
       lang="en"
       style={{
+        position: "relative",
+        zIndex: 2,
         fontFamily: "Georgia, serif",
         fontSize,
         lineHeight,
@@ -48,7 +76,7 @@ export function ReadingText({
         hyphens: "none",
       }}
     >
-      <style>{`.reading-saved-word[data-meaning]:hover::after,.reading-saved-word[data-meaning]:focus-visible::after{content:attr(data-meaning);position:absolute;z-index:10;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);padding:7px 11px;border-radius:8px;background:${theme.ink};color:${theme.onAccent};font:14px/1.35 system-ui,sans-serif;white-space:normal;width:max-content;max-width:min(300px,80vw);box-shadow:0 5px 18px #252B3540;pointer-events:none}`}</style>
+      <WordTooltip ref={tooltip} />
       {text.split(/(\n\n+)/).map((part, index) => {
         const start = offset;
         offset += part.length;
@@ -59,7 +87,20 @@ export function ReadingText({
         return part.split(/(\s+)/).map((chunk, chunkIndex) => {
           const chunkStart = cursor;
           cursor += chunk.length;
-          if (/^\s+$/.test(chunk)) return " ";
+          if (/^\s+$/.test(chunk)) {
+            // A saved phrase is marked as one piece, spaces included.
+            const phrase = matchAt(chunkStart, cursor);
+            return phrase ? (
+              <span
+                key={`${index}-${chunkIndex}`}
+                style={{ background: theme.accentSoft }}
+              >
+                {" "}
+              </span>
+            ) : (
+              " "
+            );
+          }
           return (
             <span
               key={`${index}-${chunkIndex}`}
@@ -71,39 +112,66 @@ export function ReadingText({
                   start: token.start + chunkStart,
                   end: token.end + chunkStart,
                 };
-                const savedWord = saved.get(token.text.toLocaleLowerCase("en"));
+                const match = token.isWord
+                  ? matchAt(absolute.start, absolute.end)
+                  : undefined;
+                const savedWord = match?.word;
+                const phrase = !!match && match.roots.length > 1;
                 const meaning = savedWord?.meaning.trim();
+                // "called (call)": the card behind another form or a phrase.
+                const name =
+                  !savedWord ||
+                  savedWord.word.trim().toLocaleLowerCase("en") ===
+                    token.text.toLocaleLowerCase("en")
+                    ? token.text
+                    : `${token.text} (${savedWord.word.trim()})`;
                 const hardLevel = savedWord
                   ? undefined
                   : hardWords?.get(token.text.toLocaleLowerCase("en"));
-                const note = noteRanges.find(
-                  (range) =>
-                    absolute.start < range.end && absolute.end > range.start,
-                )?.note;
+                const note = noteAt(absolute.start, absolute.end)?.note;
+                const ink = noteInk(absolute.start, absolute.end);
+                const tip: TooltipContent = [];
+                if (meaning)
+                  tip.push({
+                    title:
+                      name === token.text ? undefined : savedWord?.word.trim(),
+                    text: meaning,
+                  });
+                if (note) tip.push({ title: note.title, text: note.body });
+                if (hardLevel)
+                  tip.push({ text: `${hardLevel} seviyesinde kelime` });
                 return token.isWord ? (
                   <span
                     key={tokenIndex}
                     role="button"
                     tabIndex={0}
-                    className={savedWord ? "reading-saved-word" : undefined}
-                    data-meaning={meaning || undefined}
-                    title={
-                      meaning ||
-                      (note ? `${note.title}: ${note.body}` : undefined) ||
-                      (hardLevel
-                        ? `${hardLevel} seviyesinde kelime`
-                        : undefined)
-                    }
+                    onPointerEnter={(event) => {
+                      // A tap opens the card; the balloon is for pointing.
+                      if (event.pointerType !== "touch" && tip.length)
+                        tooltip.current?.show(event.currentTarget, tip);
+                    }}
+                    onPointerLeave={() => tooltip.current?.hide()}
+                    onFocus={(event) => {
+                      if (
+                        tip.length &&
+                        event.currentTarget.matches(":focus-visible")
+                      )
+                        tooltip.current?.show(event.currentTarget, tip);
+                    }}
+                    onBlur={() => tooltip.current?.hide()}
                     aria-label={
                       meaning
-                        ? `${token.text}: ${meaning}`
+                        ? `${name}: ${meaning}`
                         : note
                           ? `${token.text}: ${note.title}`
                           : hardLevel
                             ? `${token.text}, ${hardLevel} seviyesinde kelime. Seç`
                             : `${token.text} kelimesini seç`
                     }
-                    onClick={() => onPick(absolute)}
+                    onClick={() => {
+                      tooltip.current?.hide();
+                      onPick(absolute);
+                    }}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
@@ -112,17 +180,18 @@ export function ReadingText({
                     }}
                     style={{
                       cursor: "pointer",
+                      color: ink,
+                      fontWeight: ink === theme.noteFocus ? 700 : undefined,
                       position: "relative",
                       borderRadius: 3,
                       background:
                         selectedStart === absolute.start
                           ? theme.amber
-                          : savedWord
+                          : phrase
                             ? theme.accentSoft
-                            : note
+                            : !savedWord && note && !ink
                               ? theme.highlight
                               : undefined,
-                      color: savedWord ? theme.accent : undefined,
                       ...(hardLevel
                         ? {
                             textDecorationLine: "underline",
@@ -134,6 +203,31 @@ export function ReadingText({
                         : {}),
                     }}
                   >
+                    {rootPieces(token.text, absolute.start, match).map(
+                      (piece, pieceIndex) =>
+                        piece.root ? (
+                          <span
+                            key={pieceIndex}
+                            className="reading-root"
+                            style={{
+                              color:
+                                ink === theme.noteFocus ? ink : theme.accent,
+                              borderRadius: 3,
+                              background:
+                                phrase || selectedStart === absolute.start
+                                  ? undefined
+                                  : theme.accentSoft,
+                            }}
+                          >
+                            {piece.text}
+                          </span>
+                        ) : (
+                          piece.text
+                        ),
+                    )}
+                  </span>
+                ) : ink ? (
+                  <span key={tokenIndex} style={{ color: ink }}>
                     {token.text}
                   </span>
                 ) : (

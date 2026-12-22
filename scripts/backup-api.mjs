@@ -14,17 +14,25 @@ import { randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 import busboy from "busboy";
 import {
-  makeBackup,
   backupCounts,
   planRestore,
   emptyNotebook,
 } from "../src/backup-core.ts";
+import { collectBackup } from "./backup-export.mjs";
 import {
   MAX_ARCHIVE_BYTES,
   readBackupArchive,
   writeBackupArchive,
 } from "./backup-archive.mjs";
+import {
+  ENCRYPTED_SUFFIX,
+  checkPassword,
+  decryptBackupFile,
+  encryptBackupFile,
+  isEncryptedBackup,
+} from "./backup-crypto.mjs";
 const TTL = 30 * 60_000;
+const MAX_PASSWORD_ATTEMPTS = 5;
 async function readBody(req) {
   const chunks = [];
   let size = 0;
@@ -47,7 +55,7 @@ async function upload(req, file) {
     failure;
   const done = new Promise((resolve, reject) => {
     parser.on("file", (name, stream, info) => {
-      if (name !== "backup" || !/\.(zip|json)$/i.test(info.filename)) {
+      if (name !== "backup" || !/\.(zip|json|enc)$/i.test(info.filename)) {
         failure = Error("ZIP veya JSON yedeği seç.");
         stream.resume();
         return;
@@ -161,7 +169,9 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
         );
         const info = await stat(session.file);
         res.writeHead(200, {
-          "Content-Type": "application/zip",
+          "Content-Type": session.encrypted
+            ? "application/octet-stream"
+            : "application/zip",
           "Content-Length": info.size,
           "Content-Disposition": `attachment; filename="${session.name}"`,
           "Cache-Control": "private, no-store",
@@ -190,6 +200,25 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
           temporary = await mkdtemp(join(tmpdir(), "english-desk-backup-"));
           const file = join(temporary, "upload");
           await upload(req, file);
+          if (await isEncryptedBackup(file)) {
+            // The password comes in a second request, so it never travels in
+            // the multipart upload and a wrong guess does not need a re-upload.
+            const token = register({
+              kind: "locked",
+              directory: temporary,
+              file,
+              attempts: 0,
+            });
+            temporary = undefined;
+            json(res, 200, {
+              token,
+              locked: true,
+              sections: [],
+              counts: backupCounts(emptyNotebook(), []),
+              warnings: [],
+            });
+            return true;
+          }
           const source = await readBackupArchive(
             file,
             join(temporary, "audio"),
@@ -222,6 +251,43 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
         json(res, 200, { ok: true });
         return true;
       }
+      if (pathname === "/api/backups/unlock") {
+        const session = get(body.token, "locked");
+        if (session.attempts >= MAX_PASSWORD_ATTEMPTS) {
+          await dispose(body.token);
+          throw Error("Çok fazla hatalı deneme; yedek dosyasını yeniden seç.");
+        }
+        session.busy = true;
+        try {
+          const plain = join(session.directory, "plain.zip");
+          try {
+            await decryptBackupFile(session.file, plain, body.password);
+          } catch (error) {
+            if (error.code === "BAD_PASSWORD") session.attempts++;
+            throw error;
+          }
+          const source = await readBackupArchive(
+            plain,
+            join(session.directory, "audio"),
+          );
+          await rm(plain, { force: true });
+          await rm(session.file, { force: true });
+          delete session.file;
+          delete session.attempts;
+          Object.assign(session, { kind: "import", ...source });
+          json(res, 200, {
+            token: body.token,
+            sections: source.bundle.sections,
+            counts: backupCounts(source.bundle.data, source.bundle.sections, [
+              ...source.audioFiles.keys(),
+            ]),
+            warnings: [],
+          });
+        } finally {
+          session.busy = false;
+        }
+        return true;
+      }
       if (pathname === "/api/backups/export") {
         if (active >= 2 || sessions.size >= 8) {
           json(res, 429, {
@@ -231,46 +297,34 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
         }
         active++;
         try {
+          // Fail on a bad password before spending time on the archive.
+          const protectedWithPassword =
+            body.password !== undefined && body.password !== "";
+          if (protectedWithPassword) checkPassword(body.password);
           const current = await assertRevision(body.revision);
-          const bundle = makeBackup(current.data ?? emptyNotebook(), body);
-          const files = new Map();
-          let total = 0;
-          if (bundle.includeAudio)
-            for (const id of new Set(
-              bundle.data.stories.map((s) => s.audioId).filter(Boolean),
-            )) {
-              const file = join(directory, "story-audio", id + ".mp3");
-              let info;
-              try {
-                info = await stat(file);
-              } catch {
-                throw Error(
-                  "Bir hikâyenin ses dosyası bulunamadı. Sesleri hariç tutarak yeniden dene.",
-                );
-              }
-              if (!info.isFile() || !info.size || info.size > 512_000_000)
-                throw Error("Bir hikâyenin ses dosyası boş veya okunamıyor.");
-              total += info.size;
-              files.set(id, file);
-            }
-          if (Buffer.byteLength(JSON.stringify(bundle)) > 20_000_000)
-            throw Error(
-              "JSON içeriği 20 MB sınırını aşıyor; bölümleri ayrı aktar.",
-            );
-          if (
-            total + Buffer.byteLength(JSON.stringify(bundle)) >
-            MAX_ARCHIVE_BYTES
-          )
-            throw Error("Yedek 2 GB sınırını aşıyor; bölümleri ayrı aktar.");
+          const { bundle, files } = await collectBackup({
+            directory,
+            data: current.data,
+            sections: body.sections,
+            includeAudio: body.includeAudio,
+          });
           temporary = await mkdtemp(join(tmpdir(), "english-desk-backup-"));
-          const file = join(temporary, "backup.zip");
+          let file = join(temporary, "backup.zip");
           await writeBackupArchive(file, bundle, files);
-          const name = `english-desk-${bundle.sections.length === 4 ? "tam" : bundle.sections.join("-")}-${new Date().toISOString().slice(0, 10)}.zip`;
+          let name = `english-desk-${bundle.sections.length === 4 ? "tam" : bundle.sections.join("-")}-${new Date().toISOString().slice(0, 10)}.zip`;
+          if (protectedWithPassword) {
+            const sealed = file + ".enc";
+            await encryptBackupFile(file, sealed, body.password);
+            await rm(file, { force: true });
+            file = sealed;
+            name = name.slice(0, -4) + ENCRYPTED_SUFFIX;
+          }
           const token = register({
             kind: "export",
             directory: temporary,
             file,
             name,
+            encrypted: protectedWithPassword,
           });
           temporary = undefined;
           json(res, 200, {

@@ -6,6 +6,7 @@ export const PRACTICE_MODES = [
   ["tr-en", "Türkçe → İngilizce"],
   ["written", "Yazılı cevap"],
   ["cloze", "Boşluk doldurma"],
+  ["dictation", "Dikte"],
 ] as const;
 export type PracticeMode = (typeof PRACTICE_MODES)[number][0];
 export type Direction = "en-tr" | "tr-en";

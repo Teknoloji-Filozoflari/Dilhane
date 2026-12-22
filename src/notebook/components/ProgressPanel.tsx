@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import type { Grammar, Notebook, Word } from "../../model";
 import { progressReport, DEFAULT_WEEKLY_REVIEW_GOAL } from "../../progress";
+import { heatmap, weeklySummary } from "../../study-insights";
 import {
   validateStudyPreferences,
   DEFAULT_NEW_WORD_GOAL,
@@ -10,6 +11,10 @@ import type { Persist } from "../types";
 import { Button, Field } from "./ui";
 import { styles } from "../styles";
 import { TrendChart } from "./TrendChart";
+import { StudyHeatmap } from "./StudyHeatmap";
+import { WeeklySummaryCard } from "./WeeklySummaryCard";
+import { VocabularyEstimateCard } from "./VocabularyEstimateCard";
+import { metric } from "./metric";
 import { WeakWordQuiz } from "./WeakWordQuiz";
 export function ProgressPanel({
   data,
@@ -27,6 +32,7 @@ export function ProgressPanel({
   onGrammar: (note: Grammar) => void;
 }) {
   const report = progressReport(data, now),
+    heat = heatmap(report.daily, report.today),
     [weeklyGoal, setWeeklyGoal] = useState(String(report.weeklyGoal)),
     [notice, setNotice] = useState("");
   const lock = useRef(false);
@@ -61,20 +67,6 @@ export function ProgressPanel({
     } finally {
       lock.current = false;
     }
-  }
-  function metric(label: string, value: string, hint: string) {
-    return (
-      <View
-        key={label}
-        style={[styles.quote, { flex: 1, minWidth: 145, gap: 6 }]}
-      >
-        <Text style={styles.label}>{label}</Text>
-        <Text accessibilityLabel={label} style={styles.h2}>
-          {value}
-        </Text>
-        <Text style={styles.hint}>{hint}</Text>
-      </View>
-    );
   }
   function accuracy(value: {
     percent: number | null;
@@ -127,6 +119,23 @@ export function ProgressPanel({
           `${report.grammarPending} gramer kartı ve ${report.mistakePending} sınav yanlışı da çalışılabilir.`,
         )}
       </View>
+      <Text style={styles.h2}>Haftalık özet</Text>
+      <WeeklySummaryCard summary={weeklySummary(report.daily, report.today)} />
+      <Text style={styles.h2}>Çalışma yoğunluğu</Text>
+      <Text style={styles.hint}>
+        Son 16 haftada gün gün kaydedilen cevap ve tekrar sayısı. Koyu renk, bu
+        aralıktaki en yoğun güne göre daha çok kayıt demektir. Uygulama cevabın
+        yalnızca gününü saklar, saatini saklamaz; bu yüzden harita saat değil
+        gün gösterir ve çalışma süresi sayılmaz.
+      </Text>
+      <StudyHeatmap map={heat} />
+      <Text style={styles.hint}>
+        {heat.from} – {heat.to} · {heat.activeDays} gün çalışıldı · {heat.total}{" "}
+        kayıt
+        {heat.busiest
+          ? ` · En yoğun gün: ${heat.busiest.day} (${heat.busiest.count} kayıt).`
+          : "."}
+      </Text>
       <Text style={styles.h2}>Günlük ve haftalık çalışma</Text>
       <View style={[styles.actions, { alignItems: "stretch" }]}>
         {metric(
@@ -213,6 +222,13 @@ export function ProgressPanel({
         geçmişi bu sürümden sonraki cevaplarda oluşur; bilinmeyen geçmiş
         tamamlanmaz.
       </Text>
+      <Text style={styles.h2}>Kelime dağarcığı tahmini</Text>
+      <VocabularyEstimateCard
+        data={data}
+        today={report.today}
+        disabled={disabled}
+        persist={persist}
+      />
       <Text style={styles.h2}>Sık unutulan kelimeler</Text>
       <Text style={styles.hint}>
         En az iki kayıtlı “tekrar/hatırlamadım” cevabı olan öğeler. Yanlış

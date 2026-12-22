@@ -105,7 +105,6 @@ test("CSV to memorization, next-day recall, live reports, fresh browser session 
   // Fresh context: no old React state, cookies, localStorage or browser clock.
   const context = await browser.newContext({
     ...info.project.use,
-    baseURL: "http://127.0.0.1:8082",
     timezoneId: "Europe/Istanbul",
   });
   const reopened = await context.newPage();

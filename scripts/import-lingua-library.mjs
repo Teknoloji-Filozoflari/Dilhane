@@ -1,4 +1,4 @@
-import { appAddress } from "./server-config.mjs";
+import { appAddress, appFetch } from "./server-config.mjs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
@@ -97,7 +97,7 @@ console.log("Extracted", stories.length, "Errors", JSON.stringify(errors));
 if (process.argv.includes("--save")) {
   if (errors.length) throw Error("Review extraction errors before saving");
   const endpoint = appAddress() + "api/notebook";
-  const current = await (await fetch(endpoint)).json();
+  const current = await (await appFetch(endpoint)).json();
   const normalized = (s) => s.replace(/\s+/g, " ").trim().toLowerCase();
   const additions = [];
   for (const story of stories) {
@@ -115,13 +115,13 @@ if (process.argv.includes("--save")) {
     ...current.data,
     stories: [...current.data.stories, ...additions],
   });
-  const r = await fetch(endpoint, {
+  const r = await appFetch(endpoint, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ revision: current.revision, data }),
   });
   if (!r.ok) throw Error(await r.text());
-  const check = await (await fetch(endpoint)).json();
+  const check = await (await appFetch(endpoint)).json();
   for (const s of additions) {
     const saved = check.data.stories.find((x) => x.id === s.id);
     if (saved?.text !== s.text || saved?.level !== s.level)

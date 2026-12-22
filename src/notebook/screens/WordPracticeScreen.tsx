@@ -1,4 +1,6 @@
 import { SpeakButton } from "../components/SpeakButton";
+import { DictationCard } from "../components/DictationCard";
+import { useSpeechAvailable } from "../../speech";
 import {
   shortcutsAvailable,
   useKeyboardShortcuts,
@@ -40,15 +42,45 @@ export function WordPracticeScreen({
   const [direction, setDirection] = useState<Direction>("en-tr");
   const [handled, setHandled] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
+  const speechAvailable = useSpeechAvailable();
   const now = useStudyClock();
   const eligible = data.words.filter((word) => practiceAvailability(word, now));
+  // Cloze and dictation both need a saved sentence that contains the word;
+  // dictation also needs a voice to read it.
   const usable =
-    mode === "cloze" ? eligible.filter((word) => clozeExample(word)) : eligible;
+    mode === "dictation" && !speechAvailable
+      ? []
+      : mode === "cloze" || mode === "dictation"
+        ? eligible.filter((word) => clozeExample(word))
+        : eligible;
   const current = usable.find((word) => !handled.includes(word.id));
   const reset = () => {
     setHandled([]);
     setNotice("");
   };
+  async function answer(word: Word, outcome: PracticeOutcome) {
+    let status: "saved" | "retry" | "stale" = "stale";
+    const expected = practiceSnapshot(word);
+    const ok = await persist((latest) => {
+      const result = recordPractice(latest, word.id, expected, outcome);
+      status = result.status;
+      return result.data;
+    });
+    if (!ok) return false;
+    if (status === "stale") {
+      setNotice(
+        "Kart değişmiş veya bu adım zaten işlenmiş. Güncel kartla devam et.",
+      );
+      return false;
+    }
+    setHandled((ids) => [...new Set([...ids, word.id])]);
+    setNotice(
+      status === "retry"
+        ? "Bu kelime yeniden çalışılacak. Ezber tarihi ve tekrar adımı ilerletilmedi."
+        : "Cevap kaydedildi. Tekrar tarihi güncellendi.",
+    );
+    return true;
+  }
   return (
     <View style={s.stack}>
       <Text style={s.title}>Aktif hatırlama</Text>
@@ -99,7 +131,7 @@ export function WordPracticeScreen({
       )}
       <Text style={s.hint}>
         {usable.length} uygun kelime · {handled.length} kart işlendi
-        {mode === "cloze"
+        {mode === "cloze" || mode === "dictation"
           ? ` · ${eligible.length - usable.length} kelimede hedefi içeren uygun cümle yok`
           : ""}
       </Text>
@@ -109,41 +141,23 @@ export function WordPracticeScreen({
         </Text>
       )}
       {current ? (
-        <PracticeCard
-          key={`${current.id}:${mode}:${direction}:${practiceSnapshot(current)}`}
-          word={current}
-          mode={mode}
-          direction={direction}
-          disabled={disabled}
-          onAnswer={async (outcome) => {
-            let status: "saved" | "retry" | "stale" = "stale";
-            const expected = practiceSnapshot(current);
-            const ok = await persist((latest) => {
-              const result = recordPractice(
-                latest,
-                current.id,
-                expected,
-                outcome,
-              );
-              status = result.status;
-              return result.data;
-            });
-            if (!ok) return false;
-            if (status === "stale") {
-              setNotice(
-                "Kart değişmiş veya bu adım zaten işlenmiş. Güncel kartla devam et.",
-              );
-              return false;
-            }
-            setHandled((ids) => [...new Set([...ids, current.id])]);
-            setNotice(
-              status === "retry"
-                ? "Bu kelime yeniden çalışılacak. Ezber tarihi ve tekrar adımı ilerletilmedi."
-                : "Cevap kaydedildi. Tekrar tarihi güncellendi.",
-            );
-            return true;
-          }}
-        />
+        mode === "dictation" ? (
+          <DictationCard
+            key={`${current.id}:${mode}:${practiceSnapshot(current)}`}
+            word={current}
+            disabled={disabled}
+            onAnswer={(outcome) => answer(current, outcome)}
+          />
+        ) : (
+          <PracticeCard
+            key={`${current.id}:${mode}:${direction}:${practiceSnapshot(current)}`}
+            word={current}
+            mode={mode}
+            direction={direction}
+            disabled={disabled}
+            onAnswer={(outcome) => answer(current, outcome)}
+          />
+        )
       ) : (
         <View style={s.panel}>
           <Blank
@@ -153,9 +167,13 @@ export function WordPracticeScreen({
                 : "Bu modda çalışılacak kelime yok"
             }
             description={
-              mode === "cloze"
-                ? "Kayıtlı örnek cümlede hedef kelimenin kendisi bulunmalı. Kartına uygun bir örnek ekleyebilir veya başka bir mod seçebilirsin."
-                : "Anlamı kayıtlı yeni kelimeler ve tekrar zamanı gelenler burada görünür. İşlenen kart sayısı, başarılı tekrar sayısı değildir."
+              mode === "dictation" && !speechAvailable
+                ? "Bu cihazda İngilizce okuma sesi bulunamadı, bu yüzden dikte kapalı. Linux'ta speech-dispatcher ve espeak-ng paketlerini, Windows'ta İngilizce konuşma dilini kurup uygulamayı yeniden aç."
+                : mode === "cloze"
+                  ? "Kayıtlı örnek cümlede hedef kelimenin kendisi bulunmalı. Kartına uygun bir örnek ekleyebilir veya başka bir mod seçebilirsin."
+                  : mode === "dictation"
+                    ? "Dikte için kelimenin kayıtlı bir örnek cümlesinde kendisi geçmeli. Kartına uygun bir örnek ekleyebilir veya başka bir mod seçebilirsin."
+                    : "Anlamı kayıtlı yeni kelimeler ve tekrar zamanı gelenler burada görünür. İşlenen kart sayısı, başarılı tekrar sayısı değildir."
             }
           />
           <Button secondary onPress={reset}>

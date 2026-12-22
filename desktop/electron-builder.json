@@ -12,9 +12,17 @@
     "scripts/translation-requirements.txt"
   ],
   "artifactName": "English-Desk-${version}-${os}-${arch}.${ext}",
+  "publish": [
+    {
+      "provider": "github",
+      "owner": "Teknoloji-Filozoflari",
+      "repo": "English-Desk",
+      "releaseType": "release"
+    }
+  ],
   "linux": {
     "target": ["AppImage", "deb", "rpm", "pacman"],
-    "icon": "desktop/icon.png",
+    "icon": "desktop/icons",
     "category": "Education",
     "syncDesktopName": true,
     "maintainer": "Teknoloji Filozofları",
@@ -22,7 +30,12 @@
     "description": "Kişisel İngilizce çalışma masası: hikâyeler, kelime defteri, tekrar ve sınav hazırlığı."
   },
   "deb": {
-    "packageName": "english-desk"
+    "packageName": "english-desk",
+    "recommends": [
+      "libappindicator3-1",
+      "speech-dispatcher",
+      "speech-dispatcher-espeak-ng"
+    ]
   },
   "win": {
     "target": [

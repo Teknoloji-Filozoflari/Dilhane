@@ -1,4 +1,4 @@
-import type { VerbForms } from "./model";
+import type { VerbForms } from "./model.ts";
 const irregular = [
   ["bring", "brought", "brought"],
   ["buy", "bought", "bought"],
@@ -36,8 +36,119 @@ const irregular = [
   ["understand", "understood", "understood"],
   ["choose", "chose", "chosen"],
   ["break", "broke", "broken"],
+  ["arise", "arose", "arisen"],
+  ["awake", "awoke", "awoken"],
+  ["bear", "bore", "born / borne"],
+  ["beat", "beat", "beaten"],
+  ["become", "became", "become"],
+  ["begin", "began", "begun"],
+  ["bend", "bent", "bent"],
+  ["bet", "bet", "bet"],
+  ["bind", "bound", "bound"],
+  ["bite", "bit", "bitten"],
+  ["bleed", "bled", "bled"],
+  ["blow", "blew", "blown"],
+  ["breed", "bred", "bred"],
+  ["burn", "burned / burnt", "burned / burnt"],
+  ["burst", "burst", "burst"],
+  ["cling", "clung", "clung"],
+  ["cost", "cost", "cost"],
+  ["creep", "crept", "crept"],
+  ["cut", "cut", "cut"],
+  ["deal", "dealt", "dealt"],
+  ["dig", "dug", "dug"],
+  ["draw", "drew", "drawn"],
+  ["dream", "dreamed / dreamt", "dreamed / dreamt"],
+  ["drive", "drove", "driven"],
+  ["fall", "fell", "fallen"],
+  ["feed", "fed", "fed"],
+  ["fight", "fought", "fought"],
+  ["flee", "fled", "fled"],
+  ["fly", "flew", "flown"],
+  ["forbid", "forbade", "forbidden"],
+  ["forget", "forgot", "forgotten"],
+  ["forgive", "forgave", "forgiven"],
+  ["freeze", "froze", "frozen"],
+  ["grind", "ground", "ground"],
+  ["grow", "grew", "grown"],
+  ["hang", "hung", "hung"],
+  ["hear", "heard", "heard"],
+  ["hide", "hid", "hidden"],
+  ["hit", "hit", "hit"],
+  ["hold", "held", "held"],
+  ["hurt", "hurt", "hurt"],
+  ["kneel", "knelt", "knelt"],
+  ["lay", "laid", "laid"],
+  ["lead", "led", "led"],
+  ["learn", "learned / learnt", "learned / learnt"],
+  ["lend", "lent", "lent"],
+  ["let", "let", "let"],
+  ["lie", "lay", "lain"],
+  ["light", "lit / lighted", "lit / lighted"],
+  ["mean", "meant", "meant"],
+  ["mistake", "mistook", "mistaken"],
+  ["misunderstand", "misunderstood", "misunderstood"],
+  ["overcome", "overcame", "overcome"],
+  ["overtake", "overtook", "overtaken"],
+  ["pay", "paid", "paid"],
+  ["put", "put", "put"],
+  ["quit", "quit", "quit"],
+  ["read", "read", "read"],
+  ["rebuild", "rebuilt", "rebuilt"],
+  ["rewrite", "rewrote", "rewritten"],
+  ["ride", "rode", "ridden"],
+  ["ring", "rang", "rung"],
+  ["rise", "rose", "risen"],
+  ["seek", "sought", "sought"],
+  ["sell", "sold", "sold"],
+  ["set", "set", "set"],
+  ["shake", "shook", "shaken"],
+  ["shine", "shone", "shone"],
+  ["shoot", "shot", "shot"],
+  ["show", "showed", "shown"],
+  ["shrink", "shrank", "shrunk"],
+  ["shut", "shut", "shut"],
+  ["sing", "sang", "sung"],
+  ["sink", "sank", "sunk"],
+  ["sit", "sat", "sat"],
+  ["slide", "slid", "slid"],
+  ["smell", "smelled / smelt", "smelled / smelt"],
+  ["spell", "spelled / spelt", "spelled / spelt"],
+  ["spend", "spent", "spent"],
+  ["spill", "spilled / spilt", "spilled / spilt"],
+  ["spin", "spun", "spun"],
+  ["spit", "spat", "spat"],
+  ["split", "split", "split"],
+  ["spoil", "spoiled / spoilt", "spoiled / spoilt"],
+  ["spread", "spread", "spread"],
+  ["spring", "sprang", "sprung"],
+  ["steal", "stole", "stolen"],
+  ["stick", "stuck", "stuck"],
+  ["sting", "stung", "stung"],
+  ["strike", "struck", "struck"],
+  ["swear", "swore", "sworn"],
+  ["sweep", "swept", "swept"],
+  ["swell", "swelled", "swollen"],
+  ["swim", "swam", "swum"],
+  ["swing", "swung", "swung"],
+  ["tear", "tore", "torn"],
+  ["throw", "threw", "thrown"],
+  ["undergo", "underwent", "undergone"],
+  ["undertake", "undertook", "undertaken"],
+  ["undo", "undid", "undone"],
+  ["upset", "upset", "upset"],
+  ["wake", "woke", "woken"],
+  ["wear", "wore", "worn"],
+  ["weep", "wept", "wept"],
+  ["win", "won", "won"],
+  ["wind", "wound", "wound"],
+  ["withdraw", "withdrew", "withdrawn"],
 ];
 const regular = [
+  // These look like the past of another verb, so they are listed on their own.
+  ["bore", "bored"],
+  ["ground", "grounded"],
+  ["wound", "wounded"],
   ["work", "worked"],
   ["play", "played"],
   ["walk", "walked"],
@@ -63,24 +174,28 @@ const regular = [
   ["visit", "visited"],
   ["wait", "waited"],
 ];
+const variants = (form: string) => form.split(" / ");
+// Past and participle spellings of an irregular verb given in its base form.
+export function irregularForms(base: string): string[] {
+  const row = irregular.find((forms) => forms[0] === base);
+  return row ? row.slice(1).flatMap(variants) : [];
+}
 export function lookupVerbForms(word: string): VerbForms | undefined {
   const key = word.trim().toLowerCase();
-  const row = irregular.find((forms) =>
-    forms.some((form) => form.split(" / ").includes(key)),
-  );
-  if (row)
-    return {
-      base: row[0],
-      past: row[1],
-      participle: row[2],
-      regularity: "irregular",
-    };
-  const normal = regular.find((forms) => forms.includes(key));
-  if (normal)
-    return {
-      base: normal[0],
-      past: normal[1],
-      participle: normal[1],
-      regularity: "regular",
-    };
+  // A base form wins: "lay" is its own verb before it is the past of "lie".
+  const isBase = (forms: string[]) => forms[0] === key;
+  const isForm = (forms: string[]) =>
+    forms.some((form) => variants(form).includes(key));
+  const row =
+    irregular.find(isBase) ??
+    regular.find(isBase) ??
+    irregular.find(isForm) ??
+    regular.find(isForm);
+  if (!row) return undefined;
+  return {
+    base: row[0],
+    past: row[1],
+    participle: row[2] ?? row[1],
+    regularity: row.length === 3 ? "irregular" : "regular",
+  };
 }

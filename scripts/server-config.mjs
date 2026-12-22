@@ -39,3 +39,15 @@ export function serverConfig(env = process.env) {
 export function appAddress(env = process.env) {
   return new URL(serverConfig(env).origins[0]).origin + "/";
 }
+
+// For local tools that talk to the running app: a plain fetch that also sends
+// ENGLISH_DESK_ACCESS_TOKEN when one is set, so the same command works whether
+// or not the app is password protected. Only ever used for the app's own address.
+export function appFetch(url, init = {}, env = process.env) {
+  const token = String(env.ENGLISH_DESK_ACCESS_TOKEN ?? "").trim();
+  if (!token) return fetch(url, init);
+  return fetch(url, {
+    ...init,
+    headers: { ...init.headers, Authorization: `Bearer ${token}` },
+  });
+}

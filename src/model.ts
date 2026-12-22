@@ -14,6 +14,7 @@ import {
   type GrammarExercise,
 } from "./learning.ts";
 import { validateMemorization, type Memorization } from "./memorization.ts";
+import { isFocus, type TextRange } from "./note-focus.ts";
 import {
   validateWordContexts,
   validateWordTags,
@@ -91,6 +92,10 @@ export type Word = {
   sources?: string;
   generatedFrom?: string;
   family?: WordFamilyMember[];
+  // The word this one is made from (replace → place), once the learner said so,
+  // and the ones the learner said it is not made from.
+  rootWord?: string;
+  notRoots?: string[];
   senses?: WordSense[];
   examples?: { example: string; translation: string; source: string }[];
   verbForms?: VerbForms;
@@ -153,6 +158,8 @@ export type StoryNote = {
   title: string;
   body: string;
   tags?: string[];
+  // The words inside the selection the note is about.
+  focus?: TextRange[];
 };
 export type Notebook = {
   version: 1;
@@ -176,7 +183,7 @@ export type Token = {
 
 export function tokenize(text: string): Token[] {
   const tokens: Token[] = [];
-  const pattern = /[A-Za-z]+(?:['’\-][A-Za-z]+)*/g;
+  const pattern = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g;
   let cursor = 0;
   for (const match of text.matchAll(pattern)) {
     const start = match.index!;
@@ -349,6 +356,17 @@ export function validateNotebook(value: unknown): Notebook {
       }
     audioTimings[storyId] = [...times];
   }
+  const wordName = (value: unknown) =>
+    typeof value === "string" && !!value.trim() && value.length <= 200;
+  for (const word of parsed.words)
+    if (
+      (word.rootWord !== undefined && !wordName(word.rootWord)) ||
+      (word.notRoots !== undefined &&
+        (!Array.isArray(word.notRoots) ||
+          word.notRoots.length > 50 ||
+          !word.notRoots.every(wordName)))
+    )
+      throw new Error("Kelimenin kök bağı geçersiz.");
   for (const word of parsed.words)
     for (const key of [
       "definition",
@@ -421,7 +439,7 @@ export function validateNotebook(value: unknown): Notebook {
         ) ||
         !["", "regular", "irregular"].includes(word.verbForms.regularity))
     )
-      throw new Error("Yedekte fiil halleri ge?ersiz.");
+      throw new Error("Yedekte fiil hâlleri geçersiz.");
   if (
     parsed.words.some(
       (w) =>
@@ -498,6 +516,13 @@ export function validateNotebook(value: unknown): Notebook {
     )
   )
     throw new Error("Yedekte not etiketleri geçersiz.");
+  if (
+    storyNotes.some(
+      (note) =>
+        note.focus !== undefined && !isFocus(note.focus, note.selection),
+    )
+  )
+    throw new Error("Yedekte hikâye notunun işaretli kısmı geçersiz.");
   if (
     storyNotes.some(
       (note) =>
@@ -600,6 +625,8 @@ export function validateNotebook(value: unknown): Notebook {
           .filter((key) => typeof w[key as keyof Word] === "string")
           .map((key) => [key, w[key as keyof Word]]),
       ),
+      ...(w.rootWord ? { rootWord: w.rootWord.trim() } : {}),
+      ...(w.notRoots?.length ? { notRoots: [...new Set(w.notRoots)] } : {}),
       ...(w.family
         ? {
             family: w.family.map((member) => ({
@@ -680,6 +707,9 @@ export function validateNotebook(value: unknown): Notebook {
       title: note.title,
       body: note.body,
       ...(note.tags ? { tags: [...note.tags] } : {}),
+      ...(note.focus?.length
+        ? { focus: note.focus.map(({ start, end }) => ({ start, end })) }
+        : {}),
     })),
     audioTimings,
   };

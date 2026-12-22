@@ -3,7 +3,7 @@ import { useState } from "react";
 // Keep view preferences alive when switching between screens.
 export function useStudyView() {
   const [wordSection, setWordSection] = useState<
-    "cards" | "review" | "memorization" | "practice"
+    "cards" | "review" | "memorization" | "practice" | "graph"
   >("cards");
   const [memorizationFilter, setMemorizationFilter] = useState<
     "due" | "learning"

@@ -274,6 +274,18 @@ export const styles = StyleSheet.create({
     padding: 18,
     marginTop: 22,
   },
+  tipClosable: { paddingRight: 52 },
+  tipClose: {
+    position: "absolute",
+    top: 4,
+    right: 4,
+    zIndex: 1,
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tipCloseText: { fontSize: 24, lineHeight: 28, color: theme.accent },
   tipText: { color: theme.accent, fontSize: 14, lineHeight: 23 },
   empty: {
     padding: 32,
@@ -294,7 +306,26 @@ export const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: 20,
     padding: 48,
+    // The open story menu may reach past a short card.
+    zIndex: 1,
   },
+  // Above the text below it, so the open menu is never covered.
+  readerTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    marginBottom: 16,
+    zIndex: 20,
+  },
+  readerTags: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 10,
+    flexShrink: 1,
+  },
+  readMark: { fontSize: 12, fontWeight: "600", color: theme.success },
   readerTitle: {
     fontFamily: serif,
     fontSize: 42,

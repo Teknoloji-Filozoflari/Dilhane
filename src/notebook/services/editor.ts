@@ -11,7 +11,9 @@ import type {
 import { isLevel, STORY_NOTE_CATEGORIES } from "../../model.ts";
 import { isTenseName } from "../../tenses.ts";
 import { addRelatedCards, normalizeWord } from "../../word-enrichment.ts";
+import { withRoot } from "../../word-family.ts";
 import { isVerbType, wordTypeKey } from "../../word-types.ts";
+import { parseFocus } from "../../note-focus.ts";
 import type { Editor } from "../types.ts";
 import {
   attachStoryContext,
@@ -182,8 +184,25 @@ export function applyEditor(
     next.words = editor.id
       ? current.words.map((w) => (w.id === editor.id ? record : w))
       : [...current.words, record];
+    if (values.rootWord !== undefined)
+      record = withRoot(record, values.rootWord);
+    // Words made from this one follow a corrected spelling.
+    const renamed =
+      old && normalizeWord(old.word) !== normalizeWord(record.word)
+        ? normalizeWord(old.word)
+        : "";
+    next.words = next.words.map((w) =>
+      w.id === recordId
+        ? record
+        : renamed &&
+            normalizeWord(w.rootWord ?? "") === renamed &&
+            !next.words.some((other) => normalizeWord(other.word) === renamed)
+          ? { ...w, rootWord: record.word }
+          : w,
+    );
     next.words = addRelatedCards(next, record, makeId).words;
   } else if (editor.kind === "storyNotes") {
+    const focus = parseFocus(values.focus, values.selection);
     const record: StoryNote = {
       id: recordId,
       storyId: values.storyId,
@@ -196,6 +215,7 @@ export function applyEditor(
       title: values.title,
       body: values.body,
       tags,
+      ...(focus.length ? { focus } : {}),
     };
     next.storyNotes = editor.id
       ? (current.storyNotes ?? []).map((note) =>

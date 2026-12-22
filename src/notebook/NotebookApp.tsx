@@ -6,6 +6,9 @@ import { SnapshotModal } from "./components/SnapshotModal";
 import { useSnapshots } from "./hooks/useSnapshots";
 import { TranslationSetupModal } from "./components/TranslationSetupModal";
 import { useTranslationSetup } from "./hooks/useTranslationSetup";
+import { SystemModal } from "./components/SystemModal";
+import { useSystem } from "./hooks/useSystem";
+import { systemSupported } from "../system-client";
 import { snapshotsSupported } from "../storage";
 import { useBackup } from "./hooks/useBackup";
 import { useEffect, useRef, useState } from "react";
@@ -46,7 +49,7 @@ import { StoriesScreen } from "./screens/StoriesScreen";
 import { WordsScreen } from "./screens/WordsScreen";
 import { DailyStudyScreen } from "./screens/DailyStudyScreen";
 import { colors, styles } from "./styles";
-import { type Page } from "./types";
+import { type GrammarSection, type Page } from "./types";
 export function NotebookApp() {
   const { wordReview, readerSettings, noteFilters } = useStudyView();
   const { width } = useWindowDimensions();
@@ -68,9 +71,7 @@ export function NotebookApp() {
   const [storyId, setStoryId] = useState<string | null>(null);
   const [storyBrowser, setStoryBrowser] =
     useState<BrowserState>(initialBrowserState);
-  const [grammarSection, setGrammarSection] = useState<
-    "notes" | "tenses" | "modality"
-  >("notes");
+  const [grammarSection, setGrammarSection] = useState<GrammarSection>("notes");
   const [grammarTopicId, setGrammarTopicId] = useState("");
   const [examTopicId, setExamTopicId] = useState("osym");
   const [examsExpanded, setExamsExpanded] = useState(false);
@@ -98,6 +99,7 @@ export function NotebookApp() {
   );
   const snapshotController = useSnapshots(commit, setNotice);
   const translationSetup = useTranslationSetup(setNotice);
+  const systemController = useSystem(setNotice);
   const { confirmation, setConfirmation, deleteItem } = useNotebookActions(
     dataRef,
     persist,
@@ -114,6 +116,14 @@ export function NotebookApp() {
     const timer = setTimeout(() => setNotice(""), 6000);
     return () => clearTimeout(timer);
   }, [notice]);
+  function openStory(id: string) {
+    openedFromStoryList.current = false;
+    setPage("stories");
+    setStoryId(id);
+    setPhraseMode(false);
+    setPhraseStart(null);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }
   function go(next: Page) {
     const returningToStoryList =
       next === "stories" &&
@@ -215,6 +225,12 @@ export function NotebookApp() {
     setGrammarExpanded(true);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }
+  function goToLessons() {
+    setPage("grammar");
+    setGrammarSection("lessons");
+    setGrammarExpanded(true);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }
   function addTenseNote(tense: TenseName) {
     openEditor("grammar", undefined, { tense });
   }
@@ -294,11 +310,13 @@ export function NotebookApp() {
           go={go}
           goToTenses={goToTenses}
           goToModality={goToModality}
+          goToLessons={goToLessons}
           storageError={storageError}
           busy={busy}
           backup={backupController.backup}
           restore={backupController.restore}
           snapshots={snapshotsSupported ? snapshotController.show : undefined}
+          system={systemSupported ? systemController.show : undefined}
           translationSetup={
             translationSetup.needed ? translationSetup.show : undefined
           }
@@ -493,6 +511,7 @@ export function NotebookApp() {
               onBack={() => go("stories")}
               openEditor={openEditor}
               deleteItem={deleteItem}
+              setNotice={setNotice}
               openChapter={openChapter}
               pickToken={pickToken}
               quickSave={quickSave}
@@ -514,6 +533,7 @@ export function NotebookApp() {
               enrichCards={enrichCards}
               openEditor={openEditor}
               onOpenWord={setSelectedWordId}
+              onOpenStory={openStory}
             />
           )}
           {page === "grammar" && (
@@ -528,6 +548,7 @@ export function NotebookApp() {
               disabled={busy || !!storageError}
               goToTenses={goToTenses}
               goToModality={goToModality}
+              goToLessons={goToLessons}
               deleteGuideTopic={deleteGuideTopic}
               restoreGuideTopic={restoreGuideTitle}
               addTenseNote={addTenseNote}
@@ -557,7 +578,6 @@ export function NotebookApp() {
         </ScrollView>
       </View>
       <WordDetailsModal
-        key={selectedWordId ?? "closed"}
         selectedWord={selectedWord}
         data={data}
         busy={busy}
@@ -569,14 +589,7 @@ export function NotebookApp() {
         refreshTurkishMeaning={refreshTurkishMeaning}
         openEditor={openEditor}
         deleteItem={deleteItem}
-        onOpenStory={(id) => {
-          openedFromStoryList.current = false;
-          setPage("stories");
-          setStoryId(id);
-          setPhraseMode(false);
-          setPhraseStart(null);
-          scrollRef.current?.scrollTo({ y: 0, animated: false });
-        }}
+        onOpenStory={openStory}
       />
       <Modal
         visible={wordStatus !== null}
@@ -646,6 +659,7 @@ export function NotebookApp() {
       <BackupModal controller={backupController} data={data} disabled={busy} />
       <SnapshotModal controller={snapshotController} />
       <TranslationSetupModal controller={translationSetup} />
+      <SystemModal controller={systemController} />
       <EditorModal
         editor={editor}
         grammarTopics={data.grammarTopics ?? []}

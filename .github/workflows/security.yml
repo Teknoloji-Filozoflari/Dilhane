@@ -1,0 +1,33 @@
+name: Security
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+      - .github/workflows/security.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Runtime dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Fails on high or critical advisories in packages that ship to users.
+      # Build-only tooling (Electron builder, test runner) is left out on
+      # purpose; it never handles untrusted data at run time.
+      - name: npm audit (runtime dependencies)
+        run: npm run audit:prod

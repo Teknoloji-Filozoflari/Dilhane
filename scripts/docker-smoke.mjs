@@ -258,8 +258,51 @@ try {
     data.grammar[0].exercises,
   );
   assert.equal(checked.audioFiles.size, 1);
+
+  // Backups to a folder are confined to the image's backup root and are
+  // written by the non-root user. The schedule stays off so that a scheduled
+  // run cannot overlap the one asked for below.
+  const settingsRequest = (change) =>
+    fetch(base + "/api/system/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Origin: base },
+      body: JSON.stringify({ autoBackup: change }),
+    });
+  assert.equal(
+    (await settingsRequest({ folder: "/tmp/elsewhere" })).status,
+    400,
+    "a folder outside the backup root must be refused",
+  );
+  const chosen = await settingsRequest({
+    enabled: false,
+    folder: "/app/data/auto-backups",
+  });
+  assert.equal(chosen.status, 200, await chosen.clone().text());
+  const manual = await fetch(base + "/api/system/auto-backup/run", {
+    method: "POST",
+    headers: { Origin: base },
+  });
+  assert.equal(manual.status, 200, await manual.clone().text());
+  assert.match(
+    (await manual.json()).file,
+    /^english-desk-auto-\d{8}-\d{6}\.zip$/,
+  );
+  await docker([
+    "compose",
+    "-p",
+    project,
+    "-f",
+    "compose.yaml",
+    "exec",
+    "-T",
+    "english-desk",
+    "node",
+    "--input-type=module",
+    "-e",
+    "import {readdir} from 'node:fs/promises';const names=await readdir('/app/data/auto-backups');if(!names.some((name)=>/^english-desk-auto-.*\\.zip$/.test(name)))process.exit(1);",
+  ]);
   console.log(
-    "Docker checks passed: non-root startup, host/origin guards, ZIP/audio restore, volume persistence, automatic backups and ZIP export.",
+    "Docker checks passed: non-root startup, host/origin guards, ZIP/audio restore, volume persistence, automatic backups, ZIP export and folder backups.",
   );
 } catch (error) {
   await compose(["logs", "--tail", "100"]).catch(() => {});

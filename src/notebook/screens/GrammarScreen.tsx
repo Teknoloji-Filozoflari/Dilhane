@@ -7,10 +7,12 @@ import { theme } from "../../theme";
 import { StudyHeader } from "../../StudyHeader";
 import { TenseGuide } from "../../TenseGuide";
 import type { TenseName } from "../../tenses";
+import { GRAMMAR_LESSONS } from "../../grammar-lessons";
+import { GrammarLessons } from "../components/GrammarLessons";
 import { Blank, Button } from "../components/ui";
 import { styles } from "../styles";
 import { type Editor } from "../types";
-import type { Persist } from "../types";
+import type { GrammarSection, Persist } from "../types";
 import { useState } from "react";
 import { GrammarPracticeScreen } from "./GrammarPracticeScreen";
 type Props = {
@@ -21,9 +23,10 @@ type Props = {
   onSelectTopic: (id: string) => void;
   onSaveTopics: (topics: Topic[], deleted?: string) => Promise<boolean>;
   disabled: boolean;
-  grammarSection: "notes" | "tenses" | "modality";
+  grammarSection: GrammarSection;
   goToTenses: () => void;
   goToModality: () => void;
+  goToLessons: () => void;
   deleteGuideTopic: (
     section: "tenses" | "modality",
     topic: TenseName | ModalityTopic,
@@ -52,6 +55,7 @@ export function GrammarScreen({
   grammarSection,
   goToTenses,
   goToModality,
+  goToLessons,
   deleteGuideTopic,
   restoreGuideTopic,
   addTenseNote,
@@ -69,8 +73,9 @@ export function GrammarScreen({
       id: "general",
       title: "Genel konular",
       description: "Başlığa bağlanmamış notlar",
-      count: data.grammar.filter((g) => !g.tense && !g.modality && !g.topicId)
-        .length,
+      count: `${
+        data.grammar.filter((g) => !g.tense && !g.modality && !g.topicId).length
+      } not`,
       selected: grammarSection === "notes" && !topicId,
       action: () => onSelectTopic(""),
     },
@@ -78,7 +83,7 @@ export function GrammarScreen({
       id: "tenses",
       title: "English Tense",
       description: "12 zaman · kişisel konu notları",
-      count: data.grammar.filter((g) => g.tense).length,
+      count: `${data.grammar.filter((g) => g.tense).length} not`,
       selected: grammarSection === "tenses",
       action: goToTenses,
     },
@@ -86,15 +91,23 @@ export function GrammarScreen({
       id: "modality",
       title: "Modality",
       description: "16 modal konu · kişisel örnekler",
-      count: data.grammar.filter((g) => g.modality).length,
+      count: `${data.grammar.filter((g) => g.modality).length} not`,
       selected: grammarSection === "modality",
       action: goToModality,
+    },
+    {
+      id: "lessons",
+      title: "Konu anlatımları",
+      description: `${GRAMMAR_LESSONS.length} hazır konu · salt okunur özetler`,
+      count: `${GRAMMAR_LESSONS.length} anlatım`,
+      selected: grammarSection === "lessons",
+      action: goToLessons,
     },
     ...(data.grammarTopics ?? []).map((t) => ({
       id: t.id,
       title: t.title,
       description: "Kendi konu notların",
-      count: data.grammar.filter((g) => g.topicId === t.id).length,
+      count: `${data.grammar.filter((g) => g.topicId === t.id).length} not`,
       selected: grammarSection === "notes" && topicId === t.id,
       action: () => onSelectTopic(t.id),
     })),
@@ -154,12 +167,16 @@ export function GrammarScreen({
               <Text style={styles.eyebrow}>
                 {String(index + 1).padStart(2, "0")}
               </Text>
-              <Text style={s.count}>{section.count} not</Text>
+              <Text style={s.count}>{section.count}</Text>
             </View>
             <Text style={styles.h2}>{section.title}</Text>
             <Text style={styles.muted}>{section.description}</Text>
             <Text style={s.link}>
-              {section.selected ? "Seçili başlık" : "Notları aç →"}
+              {section.selected
+                ? "Seçili başlık"
+                : section.id === "lessons"
+                  ? "Anlatımları aç →"
+                  : "Notları aç →"}
             </Text>
           </Pressable>
         ))}
@@ -218,22 +235,34 @@ export function GrammarScreen({
           </View>
         </View>
       )}
-      {!practice && grammarSection !== "notes" && (
-        <TenseGuide
-          section={grammarSection}
+      {!practice && grammarSection === "lessons" && (
+        <GrammarLessons
           disabled={disabled}
-          hidden={data.hiddenGrammarTopics}
-          onDeleteTopic={(topic) => deleteGuideTopic(grammarSection, topic)}
-          onRestoreTopic={(topic) => {
-            void restoreGuideTopic(grammarSection, topic);
-          }}
-          notes={data.grammar}
-          onAdd={addTenseNote}
-          onAddModality={addModalityNote}
-          onEdit={(note) => openEditor("grammar", note)}
-          onDelete={(note) => deleteItem("grammar", note.id)}
+          onAddNote={(note) =>
+            openEditor("grammar", undefined, {
+              title: note.title,
+              body: note.body,
+            })
+          }
         />
       )}
+      {!practice &&
+        (grammarSection === "tenses" || grammarSection === "modality") && (
+          <TenseGuide
+            section={grammarSection}
+            disabled={disabled}
+            hidden={data.hiddenGrammarTopics}
+            onDeleteTopic={(topic) => deleteGuideTopic(grammarSection, topic)}
+            onRestoreTopic={(topic) => {
+              void restoreGuideTopic(grammarSection, topic);
+            }}
+            notes={data.grammar}
+            onAdd={addTenseNote}
+            onAddModality={addModalityNote}
+            onEdit={(note) => openEditor("grammar", note)}
+            onDelete={(note) => deleteItem("grammar", note.id)}
+          />
+        )}
     </>
   );
 }

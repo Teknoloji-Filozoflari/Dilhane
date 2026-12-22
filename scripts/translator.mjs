@@ -49,9 +49,8 @@ function start() {
       if (reply.id !== pending?.id) return;
       const active = pending;
       pending = null;
-      reply.error
-        ? active.reject(new Error(reply.error))
-        : active.resolve(reply.translations);
+      if (reply.error) active.reject(new Error(reply.error));
+      else active.resolve(reply.translations);
     } catch {
       /* Ignore library diagnostics, never treat them as translations. */
     }

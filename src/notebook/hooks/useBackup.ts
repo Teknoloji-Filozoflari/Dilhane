@@ -7,6 +7,7 @@ import {
   discardBackup,
   exportBackup,
   previewRestore,
+  unlockBackup,
 } from "../../backup";
 import {
   BACKUP_SECTIONS,
@@ -27,9 +28,9 @@ export function useBackup(
   setNotice: (message: string) => void,
   onRestore: () => void,
 ) {
-  const [dialog, setDialog] = useState<"export" | "restore" | "loading" | null>(
-    null,
-  );
+  const [dialog, setDialog] = useState<
+    "export" | "restore" | "loading" | "unlock" | null
+  >(null);
   const [source, setSource] = useState<BackupImport | null>(null);
   const [sections, setSections] = useState<BackupSection[]>([
     ...BACKUP_SECTIONS,
@@ -43,10 +44,16 @@ export function useBackup(
     warnings: string[];
   } | null>(null);
   const [error, setError] = useState("");
+  const [encrypt, setEncrypt] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const workingRef = useRef(false);
   function backup() {
     if (workingRef.current) return;
     setError("");
+    setEncrypt(false);
+    setPassword("");
+    setConfirmation("");
     setSections([...BACKUP_SECTIONS]);
     setIncludeAudio(Platform.OS === "web");
     setDialog("export");
@@ -61,6 +68,13 @@ export function useBackup(
       const loaded = await chooseBackup();
       if (!loaded) {
         setDialog(null);
+        return;
+      }
+      if (loaded.locked) {
+        // Encrypted file: ask for the password before anything is shown.
+        setSource(loaded);
+        setPassword("");
+        setDialog("unlock");
         return;
       }
       setSource(loaded);
@@ -118,19 +132,57 @@ export function useBackup(
       setSource(null);
       setPlan(null);
       setError("");
+      setPassword("");
+      setConfirmation("");
     }
   }
-  async function download() {
-    if (workingRef.current || !sections.length) return;
+  async function unlock() {
+    if (workingRef.current || !source || !password) return;
     workingRef.current = true;
     setWorking(true);
     setError("");
     try {
-      await exportBackup(dataRef.current, { sections, includeAudio });
+      const opened = await unlockBackup(source, password);
+      setSource(opened);
+      setSections(opened.sections);
+      setMode("merge");
+      setPlan(null);
+      setPassword("");
+      setDialog("restore");
+    } catch (error) {
+      setError(errorMessage(error));
+    } finally {
+      workingRef.current = false;
+      setWorking(false);
+    }
+  }
+  async function download() {
+    if (workingRef.current || !sections.length) return;
+    if (encrypt && password.length < 8) {
+      setError("Parola en az 8 karakter olmalı.");
+      return;
+    }
+    if (encrypt && password !== confirmation) {
+      setError("Parolalar eşleşmiyor.");
+      return;
+    }
+    workingRef.current = true;
+    setWorking(true);
+    setError("");
+    try {
+      await exportBackup(dataRef.current, {
+        sections,
+        includeAudio,
+        ...(encrypt ? { password } : {}),
+      });
+      setPassword("");
+      setConfirmation("");
       setDialog(null);
       setNotice(
         Platform.OS === "web"
-          ? "ZIP yedeği indirilmeye hazır."
+          ? encrypt
+            ? "Parolalı yedek indirilmeye hazır. Parolayı kaybedersen yedek açılamaz."
+            : "ZIP yedeği indirilmeye hazır."
           : "JSON yedeğini paylaşım menüsünden kaydedebilirsin.",
       );
     } catch (error) {
@@ -186,6 +238,13 @@ export function useBackup(
     planning,
     plan,
     error,
+    encrypt,
+    setEncrypt,
+    password,
+    setPassword,
+    confirmation,
+    setConfirmation,
+    unlock,
     backup,
     restore,
     toggleSection,

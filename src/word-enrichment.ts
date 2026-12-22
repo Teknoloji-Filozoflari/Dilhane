@@ -28,7 +28,7 @@ export function relatedWords(
   return [...new Set(items)].filter(
     (value) =>
       value !== normalizeWord(word.word) &&
-      /^[a-z]+(?:[ '\-][a-z]+)*$/.test(value) &&
+      /^[a-z]+(?:[ '-][a-z]+)*$/.test(value) &&
       value.length <= 100,
   );
 }

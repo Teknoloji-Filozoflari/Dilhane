@@ -7,7 +7,7 @@ import type { Topic } from "../../topics";
 import React from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { styles } from "../styles";
-import type { Page } from "../types";
+import type { GrammarSection, Page } from "../types";
 const navigation: { key: Page; title: string; number: string }[] = [
   { key: "today", title: "Bugün", number: "00" },
   { key: "stories", title: "Hikâyeler", number: "01" },
@@ -18,7 +18,7 @@ const navigation: { key: Page; title: string; number: string }[] = [
 type Props = {
   desktop: boolean;
   page: Page;
-  grammarSection: "notes" | "tenses" | "modality";
+  grammarSection: GrammarSection;
   grammarExpanded: boolean;
   grammarTopicId: string;
   grammarTopics: Topic[];
@@ -32,11 +32,13 @@ type Props = {
   go: (page: Page) => void;
   goToTenses: () => void;
   goToModality: () => void;
+  goToLessons: () => void;
   storageError: string;
   busy: boolean;
   backup: () => void;
   restore: () => void;
   snapshots?: () => void;
+  system?: () => void;
   translationSetup?: () => void;
   translationInstalling?: boolean;
 };
@@ -67,11 +69,13 @@ export function Navigation({
   go,
   goToTenses,
   goToModality,
+  goToLessons,
   storageError,
   busy,
   backup,
   restore,
   snapshots,
+  system,
   translationSetup,
   translationInstalling = false,
 }: Props) {
@@ -93,6 +97,12 @@ export function Navigation({
       label: "Modality",
       active: grammarSection === "modality",
       action: goToModality,
+    },
+    {
+      key: "lessons",
+      label: "Konu anlatımları",
+      active: grammarSection === "lessons",
+      action: goToLessons,
     },
     ...grammarTopics.map((t) => ({
       key: t.id,
@@ -267,6 +277,15 @@ export function Navigation({
             style={styles.textButton}
           >
             <Text style={styles.footerLink}>⟲ Otomatik kopyalar</Text>
+          </Pressable>
+        )}
+        {system && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={system}
+            style={styles.textButton}
+          >
+            <Text style={styles.footerLink}>⚙ Sistem ve gizlilik</Text>
           </Pressable>
         )}
         {translationSetup && (
