@@ -6,6 +6,16 @@ aynı kayıtlar kullanılır.
 
 ## [Yayınlanmamış]
 
+## [0.3.2] - 2026-12-23
+
+Android'de büyüyen defterin bir sonraki açılışta okunamamasını düzeltir.
+
+**Defterini telefonda tutuyorsan** bu sürüme geç: yeni APK'yı eskisinin üstüne
+kur, defterin yerinde kalır. Defterin zaten açılmıyorsa uygulamayı kaldırma;
+güncelledikten sonra son yedeğini geri yükle. Telefonunda 0.3.0 varsa önce yedek
+alıp eski uygulamayı kaldırman gerekir. Windows, Linux ve Docker'da değişen bir
+şey yok.
+
 ### Düzeltilenler
 
 - Android: telefondaki defter yaklaşık 2 MB'ı geçince kaydediliyor ama sonraki
@@ -317,6 +327,7 @@ açamaz.
 - Kapsamlı ve bölümlü yedekleme, kalıcı Docker kurulumu, GPL-3.0-or-later
   lisansı.
 
-[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/Dilhane/compare/v0.3.1...main
+[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/Dilhane/compare/v0.3.2...main
+[0.3.2]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.2
 [0.3.1]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.0
