@@ -3,7 +3,7 @@ import {
   themePreference,
   type ThemePreference,
 } from "../../theme";
-import { connection, storageText } from "../../shell";
+import { connection, privacyPolicy, storageText } from "../../shell";
 import type { Topic } from "../../topics";
 import React from "react";
 import {
@@ -320,6 +320,15 @@ export function Navigation({
                 ? "⇣ Türkçe çeviri kuruluyor…"
                 : "⇣ Türkçe çeviriyi kur"}
             </Text>
+          </Pressable>
+        )}
+        {privacyPolicy && (
+          <Pressable
+            accessibilityRole="link"
+            onPress={privacyPolicy}
+            style={styles.textButton}
+          >
+            <Text style={styles.footerLink}>§ Gizlilik politikası</Text>
           </Pressable>
         )}
         <Text style={styles.storageHint}>

@@ -58,3 +58,11 @@ bash scripts/android-key.sh
 Betik `Dilhane-Android-Anahtari` klasörünü ev dizininde oluşturur. İçindeki `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` ve `ANDROID_KEY_ALIAS` dosyalarının içeriğini aynı adlarla [repo gizli değerlerine](https://github.com/Teknoloji-Filozoflari/Dilhane/settings/secrets/actions) ekle; `gh` ile giriş yaptıysan betik bunu senin için yapabilir.
 
 Klasörü güvenli bir yere yedekle, repoya ekleme ve kimseyle paylaşma. GitHub kayıtlı değeri geri göstermez; klasör kaybolursa ve kayıtlar silinirse kurulu uygulamalar bir daha güncellenemez.
+
+## Google Play paketi
+
+Google Play, APK değil uygulama paketi (`.aab`) ister. İmza anahtarı tanımlıysa **Android app** iş akışı ikisini birlikte üretir: çalışmanın sayfasında **Artifacts → google-play-bundle** altından `Dilhane-Google-Play.aab` indirilir ve Play Console'a elle yüklenir. GitHub sürümüne eklenmez.
+
+İlk yüklemede **Play App Signing** için Google'ın yeni anahtar üretmesini değil, kendi `dilhane.p12` anahtarını kullanmayı seç. Yoksa Play'deki uygulama ile GitHub'daki `Dilhane-Android.apk` farklı imzalanır ve biri ötekinin üstüne kurulamaz. Play'e her yüklemede `versionCode` büyümelidir.
+
+Mağaza metni ve formlar: [Google Play yayını](GOOGLE-PLAY.md).

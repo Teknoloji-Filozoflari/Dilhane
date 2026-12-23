@@ -15,7 +15,11 @@
       "lang": "tr",
       "favicon": "./public/favicon.png"
     },
-    "plugins": ["expo-sharing", "./plugins/android-network.cjs"],
+    "plugins": [
+      "expo-sharing",
+      "./plugins/android-network.cjs",
+      "./plugins/android-shrink.cjs"
+    ],
     "android": {
       "package": "com.teknolojifilozoflari.englishdesk",
       "versionCode": 302,

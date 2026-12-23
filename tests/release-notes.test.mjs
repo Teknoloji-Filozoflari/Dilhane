@@ -51,6 +51,14 @@ test("the versions agree and the current one can be released", async () => {
   assert.ok(releaseNotes(await read("CHANGELOG.md"), version));
 });
 
+test("the Google Play bundle stays out of the GitHub release", async () => {
+  const android = await read(".github/workflows/android.yml");
+  const release = await read(".github/workflows/release.yml");
+  const [, name] = /name: (\S+)\s+path: play\//.exec(android);
+  const [, prefix] = /pattern: (\S+)\*/.exec(release);
+  assert.ok(!name.startsWith(prefix), name);
+});
+
 test("every download that is offered is one that is built", async () => {
   const builder = await read("desktop/electron-builder.json");
   const android = await read(".github/workflows/android.yml");

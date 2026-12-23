@@ -57,7 +57,8 @@ jobs:
 
       # Android installs an update only when it is signed with the same key.
       # Without the repository secrets the build uses the public test key.
-      - name: Build the APK
+      # Google Play takes an app bundle (.aab) instead of an APK.
+      - name: Build the APK and the Google Play bundle
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -83,12 +84,17 @@ jobs:
           else
             echo "::notice::ANDROID_KEYSTORE_BASE64 is not set; the APK is signed with the public test key."
           fi
-          (cd android && ./gradlew assembleRelease --no-daemon --build-cache \
+          (cd android && ./gradlew assembleRelease bundleRelease --no-daemon --build-cache \
             -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 "${signing[@]}")
           if [ -n "$certificate" ]; then
             apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
             "$apksigner" verify --print-certs android/app/build/outputs/apk/release/*.apk | tee certs.txt
             grep -qi "$certificate" certs.txt
+            bundle=android/app/build/outputs/bundle/release/app-release.aab
+            keytool -printcert -jarfile "$bundle" | tr -d : > bundle-certs.txt
+            grep -qi "$certificate" bundle-certs.txt
+            mkdir -p play
+            cp "$bundle" play/Dilhane-Google-Play.aab
           fi
           mkdir -p installers
           cp android/app/build/outputs/apk/release/*.apk installers/Dilhane-Android.apk
@@ -100,6 +106,16 @@ jobs:
           name: english-desk-android
           path: installers/*.apk
           if-no-files-found: error
+
+      # Uploaded to the Play Console by hand. The release takes every
+      # english-desk-* artifact, so this one has another name. There is none
+      # when the build used the test key.
+      - name: Upload the Google Play bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: google-play-bundle
+          path: play/*.aab
+          if-no-files-found: ignore
 
   emulator:
     needs: apk

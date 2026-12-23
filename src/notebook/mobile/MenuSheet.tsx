@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native";
 import logo from "../../../assets/logo.png";
-import { connection, storageText } from "../../shell";
+import { connection, privacyPolicy, storageText } from "../../shell";
 import { listSnapshots } from "../../storage";
 import {
   setThemePreference,
@@ -185,6 +185,15 @@ export function MenuSheet({
           hint="Parola, çevrimdışı mod, sorun raporu"
           chevron
           onPress={run(system)}
+        />
+      )}
+      {privacyPolicy && (
+        <SheetRow
+          icon="lock"
+          label="Gizlilik politikası"
+          hint="Tarayıcıda açılır"
+          chevron
+          onPress={run(privacyPolicy)}
         />
       )}
     </Sheet>

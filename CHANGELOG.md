@@ -6,6 +6,17 @@ aynı kayıtlar kullanılır.
 
 ## [Yayınlanmamış]
 
+### Eklenenler
+
+- Android: menüde **Gizlilik politikası**
+  ([docs/GIZLILIK.md](docs/GIZLILIK.md)).
+- Android: imza anahtarı tanımlıyken derleme, Google Play'e yüklenecek paketi de
+  (`.aab`) üretir. Hazırlık: [docs/GOOGLE-PLAY.md](docs/GOOGLE-PLAY.md).
+
+### Değişenler
+
+- Android: kullanılmayan kod ve kaynaklar pakete girmez (R8).
+
 ## [0.3.2] - 2026-12-23
 
 Android'de büyüyen defterin bir sonraki açılışta okunamamasını düzeltir.

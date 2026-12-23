@@ -98,7 +98,7 @@ Evet. Ücretli sürümü, reklamı veya hesabı yoktur. Kaynak kodu GPL lisansı
 <details>
 <summary><b>Verilerim nereye gidiyor?</b></summary>
 
-Defterin cihazında kalır. Otomatik sözlük açıkken aradığın kelime sözlük servislerine gönderilir; masaüstü uygulaması yeni sürüm için GitHub'a bakar. **Çevrimdışı mod** ikisini de kapatır. Bütün bağlantıların listesi: [Güvenlik ve veri](docs/SECURITY-AND-DATA.md).
+Defterin cihazında kalır. Otomatik sözlük açıkken aradığın kelime sözlük servislerine gönderilir; masaüstü uygulaması yeni sürüm için GitHub'a bakar. **Çevrimdışı mod** ikisini de kapatır. Bütün bağlantıların listesi: [Güvenlik ve veri](docs/SECURITY-AND-DATA.md). Android uygulaması için: [gizlilik politikası](docs/GIZLILIK.md).
 </details>
 
 <details>
