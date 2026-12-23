@@ -6,6 +6,15 @@ aynı kayıtlar kullanılır.
 
 ## [Yayınlanmamış]
 
+## [0.3.3] - 2026-12-23
+
+Android uygulaması Google Play'e hazırlandı: menüye gizlilik politikası eklendi,
+kullanılmayan kod paketten çıkarıldı.
+
+**Telefonunda 0.3.1 veya 0.3.2 varsa** yeni APK'yı üstüne kur, defterin yerinde
+kalır. 0.3.0 varsa önce yedek alıp eski uygulamayı kaldırman gerekir. Windows,
+Linux ve Docker'da değişen bir şey yok.
+
 ### Eklenenler
 
 - Android: menüde **Gizlilik politikası**
@@ -338,7 +347,8 @@ açamaz.
 - Kapsamlı ve bölümlü yedekleme, kalıcı Docker kurulumu, GPL-3.0-or-later
   lisansı.
 
-[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/Dilhane/compare/v0.3.2...main
+[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/Dilhane/compare/v0.3.3...main
+[0.3.3]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.3
 [0.3.2]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.2
 [0.3.1]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.0
