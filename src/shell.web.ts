@@ -39,6 +39,9 @@ export function storageText(): string {
     : `Kayıtlar sunucuda tutulur: ${hostname}`;
 }
 
+// The policy is about the Android app; its own menu has the link.
+export const privacyPolicy: (() => void) | null = null;
+
 export async function saveFile(blob: Blob, name: string): Promise<void> {
   if (inMobileApp()) {
     const base64 = await new Promise<string>((resolve, reject) => {

@@ -263,6 +263,7 @@ try {
   await shot("phone-words");
   await tap("Menü");
   await find("Yedeği indir");
+  await find("Gizlilik politikası", { scroll: true });
   await shot("phone-menu");
   shell("input", "keyevent", "BACK");
   await sleep(700);

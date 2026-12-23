@@ -41,6 +41,19 @@ test("a file from the page keeps a safe name", () => {
   assert.equal(file("a.csv", "YQ==", "x; y").mime, "application/octet-stream");
 });
 
+test("the privacy policy the app opens is in the repository", async () => {
+  const shell = await readFile(
+    new URL("../src/shell.ts", import.meta.url),
+    "utf8",
+  );
+  const [, path] = /\/Dilhane\/blob\/main\/([\w./-]+)/.exec(shell);
+  const policy = await readFile(new URL(`../${path}`, import.meta.url), "utf8");
+  const { expo } = JSON.parse(
+    await readFile(new URL("../app.json", import.meta.url), "utf8"),
+  );
+  assert.ok(policy.includes(expo.android.package));
+});
+
 test("the Android version number follows the app version", async () => {
   const read = async (path) =>
     JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));

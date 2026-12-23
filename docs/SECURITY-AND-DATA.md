@@ -4,7 +4,7 @@ Bu belge verinin nerede durduğunu, uygulamanın internete ne zaman bağlandığ
 
 ## Kısaca
 
-- Defter, sesler ve yedekler **yalnızca senin bilgisayarında veya sunucunda** durur. Hesap, bulut veya kullanım ölçümü yoktur.
+- Defter, sesler ve yedekler **yalnızca senin bilgisayarında veya sunucunda** durur. Hesap, bulut veya kullanım ölçümü yoktur. Tek istisna Android'in kendi yedeğidir: telefonunda Google yedeklemesi açıksa uygulamanın verileri de Google hesabına yedeklenebilir ([Android gizlilik politikası](GIZLILIK.md)).
 - Sunucu varsayılan olarak **yalnızca bu bilgisayardan** (`127.0.0.1`) erişilir ve parola istemez.
 - Uygulamayı **yerel ağa açacaksan** `ENGLISH_DESK_ACCESS_TOKEN` ile parola koruması aç.
 - **Çevrimdışı mod** uygulamanın internete hiç bağlanmamasını sağlar.
