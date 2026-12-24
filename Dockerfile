@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 ENV EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1
 COPY package.json package-lock.json ./
@@ -13,7 +13,7 @@ COPY public/ ./public/
 COPY assets/ ./assets/
 RUN npm run build:web
 
-FROM node:24-bookworm-slim AS runtime
+FROM node:26-bookworm-slim AS runtime
 ARG VERSION=0.3.3
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="Dilhane" \
