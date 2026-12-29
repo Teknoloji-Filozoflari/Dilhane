@@ -213,14 +213,9 @@ test("the menu holds what this device can do", async ({ page, request }) => {
   await expect(button(page, /Sunucu bağlantısı/)).toHaveCount(0);
   await button(page, /^Görünüm/).click();
   await page.getByRole("radio", { name: "Koyu", exact: true }).click();
+  // This starts the app again, so the page is read once it is back.
   await button(page, "Uygula").click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => getComputedStyle(document.documentElement).colorScheme,
-      ),
-    )
-    .toContain("dark");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
 });
 
 test("the add button offers every way to add", async ({ page, request }) => {
