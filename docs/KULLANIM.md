@@ -20,8 +20,8 @@ Almanca isimler artikeliyle görünür (**der Bahnhof, Bahnhöfe**). Yazılı ce
 
 Dar ekranda (900 pikselin altında) sayfalar alttaki beş sekmededir: **Bugün, Hikâyeler, Kelimeler, Gramer, Sınavlar**. Android uygulaması ve telefon tarayıcısı aynı görünümü kullanır.
 
-- **Bugün** kartındaki tek düğme sıradaki çalışmayı açar; iş bittikçe evin pencereleri yanar.
-- Ekleme işleri sağ alttaki **+** düğmesinde, yedek, tema, sunucu bağlantısı ve gizlilik **Menü**dedir.
+- **Bugün** kartındaki tek düğme sıradaki çalışmayı açar; iş bittikçe kitap biçimindeki evin satırları yanar.
+- Ekleme işleri sağ alttaki **+** düğmesinde, yedek, görünüm, sunucu bağlantısı ve gizlilik **Menü**dedir.
 - Hikâyede bir kelimeye dokununca anlamı altta açılır; **Kelimelerime ekle** ile kaydedersin. Okurken sekmeler gizlenir.
 - Okurken üstteki hoparlör düğmesi metni, o dilin sesi varsa cihazın sesiyle okur.
 
@@ -52,9 +52,18 @@ Bu hikâyeden kaydettiğin kelimeler metinde, çekimli hâlleriyle birlikte işa
 
 İngilizce hikâye açıldığında metnin **tahmini CEFR seviyesi** gösterilir: kelimeler CEFR-J, Octanove ve Words-CEFR-Dataset listelerinden (çekimli hâlleri kök kelimeye indirilerek) eşleştirilir; metnin en az %95'ini kapsayan en düşük seviye tahmin olarak seçilir. Özel isimler ve listede olmayan kelimeler hesaba katılmaz. **Zor kelimeleri göster** seçilen seviyenin üstünde olup defterinde bulunmayan kelimelerin altını noktalı çizgiyle çizer; seviyen bu bilgisayarda hatırlanır. Kutu **×** ile kapatılır ve bütün hikâyelerde kapalı kalır; **Menü → Tahmini seviyeyi göster** geri getirir.
 
-### Tema ve kısayollar
+### Görünüm ve kısayollar
 
-Sol menüdeki **Tema** bağlantısı Sistem, Açık ve Koyu arasında geçiş yapar; Sistem seçiliyken bilgisayarının ayarı izlenir. Telefonda tema **Menü** içindedir. Kelime testlerinde ve **Tekrar et** alanında kartı **Boşluk** veya **Enter** ile çevirir, cevabı **1** (hatırlamadım), **2** (zorlandım) veya **3** (hatırladım) ile kaydedersin.
+Sol menüdeki **Görünüm** (telefonda **Menü → Görünüm**) uygulamanın nasıl duracağını belirler. Seçimlerin üstteki örnek ekranda hemen görünür, **Uygula** deyince uygulama yeniden açılır; **Sıfırla** ilk görünüme döner.
+
+- **Mod**: Açık, Koyu veya Sistem; Sistem seçiliyken cihazının ayarı izlenir.
+- **Renk**: hazır renklerden biri veya kendi rengin. Yazılar her renkte okunacak tona kendiliğinden ayarlanır.
+- **Arka plan**: hazır bir desen veya kendi görselin. Görselin en az %65 soldurulur ki üstündeki yazılar okunsun; Android'de en fazla 10 MB olabilir.
+- **Kartların doluluğu**, **Köşeler** ve **Kart çerçevesi**.
+
+Bu ayarlar ve görselin yalnız o cihazda saklanır; deftere, yedeğe veya sunucuna eklenmez.
+
+Kelime testlerinde ve **Tekrar et** alanında kartı **Boşluk** veya **Enter** ile çevirir, cevabı **1** (hatırlamadım), **2** (zorlandım) veya **3** (hatırladım) ile kaydedersin.
 
 ### İlk çalışma günün
 

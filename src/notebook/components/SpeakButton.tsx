@@ -1,3 +1,4 @@
+import { rounded } from "../../theme";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { speak, useSpeechAvailable } from "../../speech";
 import { useLanguage } from "../language";
@@ -23,7 +24,7 @@ const s = StyleSheet.create({
   button: {
     minWidth: 36,
     minHeight: 36,
-    borderRadius: 18,
+    borderRadius: rounded(18),
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,

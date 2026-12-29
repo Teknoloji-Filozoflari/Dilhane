@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Word } from "../../model";
-import { theme } from "../../theme";
+import { theme, rounded } from "../../theme";
 import { buildWeakQuiz, type QuizQuestion } from "../../weak-quiz";
 import { styles } from "../styles";
 import { Button } from "./ui";
@@ -105,7 +105,7 @@ export function WeakWordQuiz({ weak, all }: { weak: Word[]; all: Word[] }) {
 const s = StyleSheet.create({
   option: {
     padding: 12,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     borderWidth: 1,
     borderColor: theme.line,
     backgroundColor: theme.surface,

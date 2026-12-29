@@ -7,7 +7,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { levelColors } from "../../theme";
+import { levelColors, rounded } from "../../theme";
 import { colors, serif, styles } from "../styles";
 import { Icon } from "./Icon";
 import { usePhone } from "./phone";
@@ -294,7 +294,7 @@ const s = StyleSheet.create({
   chip: {
     minHeight: 36,
     paddingHorizontal: 13,
-    borderRadius: 18,
+    borderRadius: rounded(18),
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.hero,
@@ -308,7 +308,7 @@ const s = StyleSheet.create({
   level: {
     width: 38,
     height: 38,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     alignItems: "center",
     justifyContent: "center",
   },
@@ -344,7 +344,7 @@ const s = StyleSheet.create({
     paddingLeft: 14,
     marginTop: 4,
     marginBottom: 8,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     borderWidth: 1,
     borderColor: colors.field,
     backgroundColor: colors.surface,

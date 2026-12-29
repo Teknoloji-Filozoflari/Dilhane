@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { spreadBacklog, type CatchUp } from "../../catch-up";
 import { updateStudyPreferences } from "../../daily-study";
 import type { Notebook } from "../../model";
-import { theme } from "../../theme";
+import { theme, cardFrame, rounded } from "../../theme";
 import { errorMessage, type Persist } from "../types";
 import { Button, Choices } from "./ui";
 
@@ -170,16 +170,14 @@ export function CatchUpPanel({
 
 const s = StyleSheet.create({
   panel: {
+    ...cardFrame,
     padding: 22,
-    borderRadius: 18,
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.line,
+    borderRadius: rounded(18),
     gap: 14,
   },
   confirm: {
     padding: 14,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     borderWidth: 1,
     borderColor: theme.line,
     gap: 12,

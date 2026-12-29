@@ -1,31 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { houseWindows, MAX_WINDOWS } from "../src/house.ts";
+import { houseLines, MAX_LINES } from "../src/house.ts";
 import { nextStudy } from "../src/next-study.ts";
 import { speechParts } from "../src/speech-parts.ts";
 
-test("the house has a window per task, at most ten", () => {
-  const lit = (total, done) => houseWindows(total, done).lit;
-  assert.equal(houseWindows(4, 0).windows, 4);
-  assert.equal(houseWindows(10, 0).windows, 10);
-  assert.equal(houseWindows(37, 0).windows, MAX_WINDOWS);
+test("the house has a line per task, at most ten", () => {
+  const lit = (total, done) => houseLines(total, done).lit;
+  assert.equal(houseLines(4, 0).lines, 4);
+  assert.equal(houseLines(10, 0).lines, 10);
+  assert.equal(houseLines(37, 0).lines, MAX_LINES);
   assert.deepEqual([lit(4, 0), lit(4, 1), lit(4, 3)], [0, 1, 3]);
-  // More tasks than windows: lit in proportion.
+  // More tasks than lines: lit in proportion.
   assert.deepEqual([lit(40, 3), lit(40, 4), lit(40, 20)], [0, 1, 5]);
 });
 
 test("the house is bright only when everything is done", () => {
-  assert.deepEqual(houseWindows(100, 99), {
-    windows: 10,
+  assert.deepEqual(houseLines(100, 99), {
+    lines: 10,
     lit: 9,
-    complete: false,
   });
-  assert.deepEqual(houseWindows(3, 3), { windows: 3, lit: 3, complete: true });
-  assert.equal(houseWindows(3, 5).lit, 3);
-  assert.deepEqual(houseWindows(0, 0), {
-    windows: 10,
+  assert.deepEqual(houseLines(3, 3), { lines: 3, lit: 3 });
+  assert.equal(houseLines(3, 5).lit, 3);
+  assert.deepEqual(houseLines(0, 0), {
+    lines: 10,
     lit: 10,
-    complete: true,
   });
 });
 

@@ -10,7 +10,7 @@ import {
 } from "../../fsrs-optimizer";
 import { calendarDay } from "../../memorization";
 import type { Notebook } from "../../model";
-import { theme } from "../../theme";
+import { theme, cardFrame, rounded } from "../../theme";
 import { useStudyPreferences } from "../hooks/useStudyPreferences";
 import { errorMessage, type Persist } from "../types";
 import { Button, Choices, Field } from "./ui";
@@ -376,16 +376,14 @@ export function ReviewSettingsPanel({
 
 const s = StyleSheet.create({
   panel: {
+    ...cardFrame,
     padding: 22,
-    borderRadius: 18,
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.line,
+    borderRadius: rounded(18),
     gap: 14,
   },
   box: {
     padding: 14,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     borderWidth: 1,
     borderColor: theme.line,
     gap: 12,
@@ -410,8 +408,8 @@ const s = StyleSheet.create({
   track: {
     height: 10,
     backgroundColor: theme.accentSoft,
-    borderRadius: 5,
+    borderRadius: rounded(5),
     overflow: "hidden",
   },
-  fill: { height: 10, backgroundColor: theme.accent, borderRadius: 5 },
+  fill: { height: 10, backgroundColor: theme.accent, borderRadius: rounded(5) },
 });

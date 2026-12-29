@@ -6,7 +6,7 @@ import { CatchUpPanel } from "../components/CatchUpPanel";
 import { ProgressPanel } from "../components/ProgressPanel";
 import { ReviewSettingsPanel } from "../components/ReviewSettingsPanel";
 import { dailyStudy, validateStudyPreferences } from "../../daily-study";
-import { theme } from "../../theme";
+import { theme, cardFrame, rounded } from "../../theme";
 import { StudyHeader } from "../../StudyHeader";
 import { Blank, Button, Field } from "../components/ui";
 import { useStudyClock } from "../hooks/useStudyClock";
@@ -442,31 +442,25 @@ const s = StyleSheet.create({
     gap: 10,
   },
   panel: {
+    ...cardFrame,
     padding: 22,
-    borderRadius: 18,
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.line,
+    borderRadius: rounded(18),
     gap: 14,
   },
   stat: {
+    ...cardFrame,
     flex: 1,
     minWidth: 140,
-    backgroundColor: theme.surface,
     padding: 18,
-    borderWidth: 1,
-    borderColor: theme.line,
-    borderRadius: 16,
+    borderRadius: rounded(16),
     gap: 8,
   },
   section: {
+    ...cardFrame,
     flex: 1,
     minWidth: 250,
-    backgroundColor: theme.surface,
     padding: 22,
-    borderWidth: 1,
-    borderColor: theme.line,
-    borderRadius: 18,
+    borderRadius: rounded(18),
     gap: 14,
   },
   title: { color: theme.ink, fontSize: 21, lineHeight: 28, fontWeight: "600" },
@@ -479,8 +473,8 @@ const s = StyleSheet.create({
   track: {
     height: 10,
     backgroundColor: theme.accentSoft,
-    borderRadius: 5,
+    borderRadius: rounded(5),
     overflow: "hidden",
   },
-  fill: { height: 10, backgroundColor: theme.accent, borderRadius: 5 },
+  fill: { height: 10, backgroundColor: theme.accent, borderRadius: rounded(5) },
 });

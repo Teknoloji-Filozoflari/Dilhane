@@ -33,7 +33,7 @@ Hikâyede bir kelimeye dokun; anlamı, türü ve seviyesi gelsin, geçtiği cüm
 
 ### Unutmadan önce tekrar et
 
-Her gün ne çalışacağın hazırdır. Kart, yazılı cevap, boşluk doldurma ve dinle-yaz arasında seç. Aralıklı tekrar için araştırmaya dayanan **FSRS** yöntemi kullanılır; istersen 1, 3, 7, 14, 30 ve 60. günlerde sabit ezber takvimiyle de çalışırsın. Birkaç gün ara verdiysen **Geride kaldım** birikeni günlere yayar.
+Her gün ne çalışacağın hazırdır; telefonda **Bugün** ekranındaki kitap biçimli evin satırları, işin bittikçe yanar. Kart, yazılı cevap, boşluk doldurma ve dinle-yaz arasında seç. Aralıklı tekrar için araştırmaya dayanan **FSRS** yöntemi kullanılır; istersen 1, 3, 7, 14, 30 ve 60. günlerde sabit ezber takvimiyle de çalışırsın. Birkaç gün ara verdiysen **Geride kaldım** birikeni günlere yayar.
 
 ### Kelimelerin birbirine bağlansın
 
@@ -46,6 +46,12 @@ Eş ve zıt anlamlılar, *place → replace → replacement* gibi kelime aileler
 İngilizce ve Almanca hazır sözlükle gelir. İspanyolca, Fransızca, İtalyanca, Portekizce, Felemenkçe, İsveççe, Lehçe ve Rusçada anlamları kendin yazarak çalışırsın. Dil değiştirince yalnız o dilin hikâyeleri, kelimeleri ve tekrarları görünür. Almancada isimler artikeli ve çoğuluyla gelir.
 
 ![Telefonda Bugün, dil seçimi, okuma ve kelimeler ekranları](docs/images/phone.png)
+
+### Kendi rengine boya
+
+Menüdeki **Görünüm** ile açık veya koyu modu, 12 hazır renkten birini ya da kendi rengini seç. Arka plana bir desen veya kendi görselini koy; kartların köşesini, çerçevesini ve saydamlığını ayarla. Yazılar seçtiğin renge göre okunaklı kalacak şekilde ayarlanır. Seçimlerin ve görselin yalnız o cihazda saklanır.
+
+![Aynı uygulama üç görünümde: arka planda görsel olan koyu mod, yeşil renk seçilmiş Görünüm penceresi ve mor koyu mod](docs/images/look.png)
 
 ### İlerlemeni gör
 
@@ -87,6 +93,8 @@ Bağlantılar her zaman en yeni sürümü indirir. NixOS, güncelleme ve takıld
 2. **Kelimelere dokun.** Bilmediklerini kaydet; beş kelime ilk gün için yeter.
 3. **Yarın geri gel.** Bugün sayfası neyi tekrar edeceğini söyler. Gerisi alışkanlık.
 
+İstersen **Menü → Görünüm** (bilgisayarda sol menünün altında) ile uygulamayı kendi zevkine göre ayarla.
+
 ## Sık sorulanlar
 
 <details>
@@ -102,9 +110,15 @@ Defterin cihazında kalır. Otomatik sözlük açıkken aradığın kelime sözl
 </details>
 
 <details>
+<summary><b>Türkçe çeviri için neden ayrıca indirme var?</b></summary>
+
+Kelime anlamlarını ve örnek cümleleri Türkçeye bilgisayarında çeviren parça büyük olduğu için (Windows'ta yaklaşık 1 GB) uygulamanın içinde gelmez. İstersen bir kez **Türkçe çeviriyi kur** ile eklersin; sonra internetsiz çalışır ve metinlerin hiçbir yere gönderilmez. Uygulamayı güncelleyince yeniden kurman gerekmez, kuruluysa bu düğme görünmez.
+</details>
+
+<details>
 <summary><b>Telefonda her şey çalışıyor mu?</b></summary>
 
-Hikâye metinleri, kelimeler, tekrarlar, testler, gramer ve sınavlar telefonda tek başına çalışır. PDF, ZIP yedeği, hikâye sesi ve otomatik sözlük için telefonu [kendi sunucuna](docs/SERVER.md) bağlaman gerekir. Android uygulaması yeni: emülatörde denendi, henüz gerçek telefonlarda sınanmadı. Bir sorun görürsen [yaz](https://github.com/Teknoloji-Filozoflari/Dilhane/issues).
+Hikâye metinleri, kelimeler, tekrarlar, testler, gramer ve sınavlar telefonda tek başına çalışır. PDF, ZIP yedeği, hikâye sesi, otomatik sözlük ve Türkçe çeviri için telefonu [kendi sunucuna](docs/SERVER.md) bağlaman gerekir. Android uygulaması yeni: emülatörde denendi, henüz gerçek telefonlarda sınanmadı. Bir sorun görürsen [yaz](https://github.com/Teknoloji-Filozoflari/Dilhane/issues).
 </details>
 
 <details>

@@ -1,3 +1,4 @@
+import { rounded } from "../../theme";
 import { useState } from "react";
 import {
   Modal,
@@ -267,13 +268,13 @@ const s = StyleSheet.create({
   badge: {
     width: 42,
     height: 42,
-    borderRadius: 11,
+    borderRadius: rounded(11),
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.line,
   },
-  badgeSmall: { width: 30, height: 30, borderRadius: 8 },
-  badgeActive: { backgroundColor: "#D97850" },
+  badgeSmall: { width: 30, height: 30, borderRadius: rounded(8) },
+  badgeActive: { backgroundColor: colors.glow },
   badgeText: { fontSize: 14, fontWeight: "700", color: colors.ink },
   name: { fontSize: 17, fontWeight: "600", color: colors.ink },
   tick: { fontSize: 20, color: colors.blue, paddingHorizontal: 6 },

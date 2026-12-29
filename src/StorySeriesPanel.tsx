@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, Text, View } from "react-native";
 import type { Story } from "./model";
 import { chapterNumber, successChapters } from "./story-series";
-import { theme } from "./theme";
+import { cardFrame, theme, rounded } from "./theme";
 export function StorySeriesPanel({
   stories,
   currentId,
@@ -27,7 +27,7 @@ export function StorySeriesPanel({
       style={{
         padding: 12,
         minHeight: 44,
-        borderRadius: 8,
+        borderRadius: rounded(8),
         backgroundColor: theme.accentSoft,
         opacity: story ? 1 : 0.4,
       }}
@@ -41,10 +41,8 @@ export function StorySeriesPanel({
         padding: 18,
         gap: 12,
         marginVertical: 12,
-        backgroundColor: theme.surface,
-        borderWidth: 1,
-        borderColor: theme.line,
-        borderRadius: 12,
+        ...cardFrame,
+        borderRadius: rounded(12),
       }}
     >
       <Text
@@ -73,7 +71,7 @@ export function StorySeriesPanel({
               style={{
                 padding: 14,
                 minHeight: 48,
-                borderRadius: 8,
+                borderRadius: rounded(8),
                 borderWidth: 1,
                 borderColor: story.id === currentId ? theme.accent : theme.line,
                 backgroundColor:

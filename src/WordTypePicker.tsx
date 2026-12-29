@@ -1,6 +1,6 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { theme } from "./theme";
+import { theme, rounded } from "./theme";
 const options = [
   ["", "Otomatik bul"],
   ["noun", "İsim (noun)"],
@@ -41,7 +41,7 @@ export function WordTypePicker({
               paddingHorizontal: 12,
               paddingVertical: 10,
               minHeight: 44,
-              borderRadius: 8,
+              borderRadius: rounded(8),
               borderWidth: 1,
               borderColor: value === key ? theme.accent : theme.line,
               backgroundColor: value === key ? theme.accent : theme.surface,

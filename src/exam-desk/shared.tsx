@@ -1,7 +1,7 @@
 // Building blocks shared by the exam desk screens.
 import React from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { theme as t } from "../theme";
+import { theme as t, cardFrame, rounded } from "../theme";
 import { type ExamQuestion } from "../exams";
 
 export const uid = () =>
@@ -97,7 +97,7 @@ export const s = StyleSheet.create({
   hero: {
     padding: 28,
     backgroundColor: t.accentSoft,
-    borderRadius: 18,
+    borderRadius: rounded(18),
     gap: 15,
   },
   eyebrow: {
@@ -118,16 +118,14 @@ export const s = StyleSheet.create({
     gap: 12,
   },
   card: {
+    ...cardFrame,
     padding: 23,
-    backgroundColor: t.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: t.line,
+    borderRadius: rounded(14),
     gap: 17,
   },
   resume: {
     padding: 20,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     backgroundColor: t.successSoft,
     flexDirection: "row",
     gap: 15,
@@ -142,7 +140,7 @@ export const s = StyleSheet.create({
     paddingVertical: 10,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 8,
+    borderRadius: rounded(8),
     borderWidth: 1,
     borderColor: t.line,
     backgroundColor: t.surface,
@@ -161,7 +159,7 @@ export const s = StyleSheet.create({
     minHeight: 46,
     borderWidth: 1,
     borderColor: t.field,
-    borderRadius: 8,
+    borderRadius: rounded(8),
     padding: 12,
     fontSize: 16,
     color: t.ink,
@@ -179,7 +177,7 @@ export const s = StyleSheet.create({
     maxWidth: 780,
     maxHeight: "92%",
     backgroundColor: t.surface,
-    borderRadius: 18,
+    borderRadius: rounded(18),
     padding: 22,
     gap: 16,
   },
@@ -187,7 +185,7 @@ export const s = StyleSheet.create({
     padding: 15,
     color: t.danger,
     backgroundColor: t.dangerSoft,
-    borderRadius: 8,
+    borderRadius: rounded(8),
   },
   number: {
     minWidth: 44,
@@ -197,15 +195,24 @@ export const s = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: t.line,
-    borderRadius: 8,
+    borderRadius: rounded(8),
     backgroundColor: t.surface,
   },
-  passage: { backgroundColor: t.background, padding: 20, borderRadius: 10 },
+  passage: {
+    backgroundColor: t.background,
+    padding: 20,
+    borderRadius: rounded(10),
+  },
   reading: { fontSize: 18, color: t.ink, lineHeight: 29 },
-  option: { padding: 15, borderWidth: 1, borderColor: t.line, borderRadius: 9 },
+  option: {
+    padding: 15,
+    borderWidth: 1,
+    borderColor: t.line,
+    borderRadius: rounded(9),
+  },
   result: {
     padding: 20,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     backgroundColor: t.successSoft,
     gap: 12,
   },

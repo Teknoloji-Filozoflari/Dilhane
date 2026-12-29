@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { GRAMMAR_LESSONS, type GrammarLesson } from "../../grammar-lessons";
-import { theme } from "../../theme";
+import { theme, cardFrame, rounded } from "../../theme";
 import { Button } from "./ui";
 import { usePhone } from "../mobile/phone";
 
@@ -146,10 +146,8 @@ export function GrammarLessons({ disabled, onAddNote }: Props) {
 
 const s = StyleSheet.create({
   card: {
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.line,
-    borderRadius: 22,
+    ...cardFrame,
+    borderRadius: rounded(22),
     overflow: "hidden",
     marginBottom: 22,
   },
@@ -165,13 +163,13 @@ const s = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 1.5,
   },
-  title: { color: theme.onAccent, fontSize: 28, fontWeight: "700" },
+  title: { color: theme.onDark, fontSize: 28, fontWeight: "700" },
   description: { color: "#DBDFE6", fontSize: 14, lineHeight: 21 },
   body: { padding: 16, gap: 12 },
   lesson: {
     borderWidth: 1,
     borderColor: theme.line,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     overflow: "hidden",
   },
   lessonOpen: { borderColor: theme.accent },
@@ -189,7 +187,7 @@ const s = StyleSheet.create({
   level: {
     paddingVertical: 4,
     paddingHorizontal: 9,
-    borderRadius: 5,
+    borderRadius: rounded(5),
     backgroundColor: theme.accentSoft,
   },
   levelText: { fontSize: 12, fontWeight: "700", color: theme.accent },
@@ -208,7 +206,7 @@ const s = StyleSheet.create({
   row: {
     gap: 8,
     padding: 14,
-    borderRadius: 8,
+    borderRadius: rounded(8),
     borderWidth: 1,
     borderColor: theme.line,
     backgroundColor: theme.surface,
@@ -219,7 +217,7 @@ const s = StyleSheet.create({
     maxWidth: "100%",
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 6,
+    borderRadius: rounded(6),
     backgroundColor: theme.accentSoft,
     color: theme.accent,
     fontSize: 15,
@@ -232,7 +230,7 @@ const s = StyleSheet.create({
   mistake: {
     gap: 4,
     padding: 14,
-    borderRadius: 8,
+    borderRadius: rounded(8),
     borderWidth: 1,
     borderColor: theme.line,
     backgroundColor: theme.surface,

@@ -1,6 +1,6 @@
 import React from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
-import { theme } from "./theme";
+import { theme, rounded } from "./theme";
 export function StudyHeader({
   eyebrow,
   title,
@@ -59,7 +59,7 @@ export function StudyHeader({
 const s = StyleSheet.create({
   hero: {
     backgroundColor: theme.hero,
-    borderRadius: 22,
+    borderRadius: rounded(22),
     padding: 24,
     flexDirection: "row",
     alignItems: "center",
@@ -121,12 +121,12 @@ const s = StyleSheet.create({
     transform: [{ rotate: "-9deg" }],
     padding: 12,
   },
-  bookType: { fontFamily: "Georgia", fontSize: 34, color: theme.ink },
+  bookType: { fontFamily: "Georgia", fontSize: 34, color: "#252B35" },
   bookLine: { height: 2, width: 56, backgroundColor: "#C4B9A5", marginTop: 9 },
   bookLabel: {
     fontSize: 6,
     letterSpacing: 1,
-    color: theme.muted,
+    color: "#686D74",
     marginTop: 12,
   },
   circle: {

@@ -1,5 +1,5 @@
 import React, { useImperativeHandle, useLayoutEffect, useRef } from "react";
-import { theme } from "./theme";
+import { theme, rounded } from "./theme";
 
 // Web only: used by ReadingText.web.tsx.
 export type TooltipContent = { title?: string; text: string }[];
@@ -85,7 +85,7 @@ export function WordTooltip({ ref }: { ref: React.Ref<TooltipHandle> }) {
         width: "max-content",
         maxWidth: "min(320px, 100%)",
         padding: "9px 13px",
-        borderRadius: 10,
+        borderRadius: rounded(10),
         border: `1px solid ${theme.field}`,
         background: theme.surface,
         color: theme.ink,

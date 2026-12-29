@@ -1,29 +1,10 @@
 import { useEffect, useState } from "react";
-import {
-  Image,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import logo from "../../../assets/logo.png";
 import { connection, privacyPolicy, storageText } from "../../shell";
 import { listSnapshots } from "../../storage";
-import {
-  setThemePreference,
-  themePreference,
-  type ThemePreference,
-} from "../../theme";
-import { colors } from "../styles";
-import { Icon } from "./Icon";
 import { sheet, Sheet, SheetRow } from "./Sheet";
 
-const themes: { value: ThemePreference; label: string }[] = [
-  { value: "system", label: "Telefonla aynı" },
-  { value: "light", label: "Açık" },
-  { value: "dark", label: "Koyu" },
-];
 function copyTime(value: string) {
   const time = new Date(value);
   const clock = time.toLocaleTimeString("tr-TR", {
@@ -42,6 +23,7 @@ export function MenuSheet({
   busy,
   backup,
   restore,
+  appearance,
   snapshots,
   system,
   translationSetup,
@@ -52,6 +34,7 @@ export function MenuSheet({
   busy: boolean;
   backup: () => void;
   restore: () => void;
+  appearance: () => void;
   snapshots?: () => void;
   system?: () => void;
   translationSetup?: () => void;
@@ -131,44 +114,14 @@ export function MenuSheet({
           onPress={run(openConnection)}
         />
       )}
-      {Platform.OS === "web" && (
-        <View style={sheet.row}>
-          <Icon name="theme" size={22} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text style={[sheet.rowText, { color: colors.ink }]}>Tema</Text>
-            <View
-              accessibilityRole="radiogroup"
-              aria-label="Tema"
-              style={s.themes}
-            >
-              {themes.map((item) => {
-                const active = item.value === themePreference;
-                return (
-                  <Pressable
-                    key={item.value}
-                    accessibilityRole="radio"
-                    aria-checked={active}
-                    accessibilityState={{ checked: active }}
-                    onPress={() => {
-                      if (!active) setThemePreference(item.value);
-                    }}
-                    style={[s.theme, active && s.themeActive]}
-                  >
-                    <Text
-                      style={[
-                        s.themeText,
-                        active && { color: colors.background },
-                      ]}
-                    >
-                      {item.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        </View>
-      )}
+      <SheetRow
+        icon="theme"
+        label="Görünüm"
+        hint="Renk, arka plan, köşeler"
+        chevron
+        disabled={busy}
+        onPress={run(appearance)}
+      />
       {translationSetup && (
         <SheetRow
           icon="translate"
@@ -202,14 +155,4 @@ export function MenuSheet({
 const s = StyleSheet.create({
   brand: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
   logo: { width: 44, height: 44 },
-  themes: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  theme: {
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: 22,
-    justifyContent: "center",
-    backgroundColor: colors.hero,
-  },
-  themeActive: { backgroundColor: colors.ink },
-  themeText: { fontSize: 14, color: colors.ink },
 });

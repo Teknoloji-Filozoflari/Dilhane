@@ -1,7 +1,7 @@
 # Dilhane gizlilik politikası
 
 **Android uygulaması** (`com.teknolojifilozoflari.englishdesk`) ·
-Son güncelleme: 23 Aralık 2026 · [English](#dilhane-privacy-policy)
+Son güncelleme: 29 Aralık 2026 · [English](#dilhane-privacy-policy)
 
 Dilhane'yi Teknoloji-Filozoflari geliştirir. Bize hiçbir veri gelmez: uygulamada
 hesap, reklam, analiz veya takip aracı yoktur ve işlettiğimiz bir sunucu yoktur.
@@ -10,6 +10,7 @@ hesap, reklam, analiz veya takip aracı yoktur ve işlettiğimiz bir sunucu yokt
 
 - Hikâyelerin, kelimelerin, gramer notların ve sınavların
 - Çalışma geçmişin, hedeflerin ve ayarların
+- Arka plan için seçtiğin görselin bir kopyası
 - Kendi sunucunu kullanıyorsan adresi ve açık oturumun; parolanı uygulama saklamaz
 
 ## Telefonundan çıkanlar
@@ -58,7 +59,7 @@ Orası herkese açıktır, kişisel bilgi yazma.
 # Dilhane privacy policy
 
 **Android app** (`com.teknolojifilozoflari.englishdesk`) ·
-Last updated: 23 December 2026
+Last updated: 29 December 2026
 
 Dilhane is developed by Teknoloji-Filozoflari. We receive no data: the app has no
 accounts, ads, analytics or tracking, and we run no server.
@@ -67,6 +68,7 @@ accounts, ads, analytics or tracking, and we run no server.
 
 - Your stories, words, grammar notes and exams
 - Your study history, goals and settings
+- A copy of the picture you choose as the background
 - If you use your own server, its address and your signed-in session; the app
   does not store your password
 

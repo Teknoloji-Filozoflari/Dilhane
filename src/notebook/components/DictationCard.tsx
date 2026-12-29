@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { gradeDictation, type DictationToken } from "../../dictation";
 import type { Word } from "../../model";
 import { speak } from "../../speech";
-import { theme } from "../../theme";
+import { theme, cardFrame, rounded } from "../../theme";
 import { useLanguage } from "../language";
 import { usePhone } from "../mobile/phone";
 import { clozeExamples } from "../../word-practice";
@@ -248,12 +248,10 @@ export function DictationCard({
 
 const s = StyleSheet.create({
   panel: {
+    ...cardFrame,
     padding: 22,
     gap: 16,
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.line,
-    borderRadius: 18,
+    borderRadius: rounded(18),
   },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   words: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
@@ -262,7 +260,7 @@ const s = StyleSheet.create({
     lineHeight: 24,
     paddingVertical: 4,
     paddingHorizontal: 8,
-    borderRadius: 8,
+    borderRadius: rounded(8),
     overflow: "hidden",
   },
   correct: { color: theme.accent, backgroundColor: theme.accentSoft },
@@ -282,7 +280,7 @@ const s = StyleSheet.create({
     padding: 14,
     borderWidth: 1,
     borderColor: theme.line,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     backgroundColor: theme.background,
     fontSize: 18,
     color: theme.ink,

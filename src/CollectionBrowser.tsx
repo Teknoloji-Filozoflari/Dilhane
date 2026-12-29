@@ -1,4 +1,4 @@
-import { theme, levelColors } from "./theme";
+import { theme, levelColors, cardFrame, rounded } from "./theme";
 import React, { useMemo, useState } from "react";
 import {
   Pressable,
@@ -585,17 +585,15 @@ export function CollectionBrowser({
 }
 const s = StyleSheet.create({
   panel: {
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.line,
-    borderRadius: 18,
+    ...cardFrame,
+    borderRadius: rounded(18),
     padding: 18,
     gap: 12,
   },
   search: {
     minHeight: 52,
     backgroundColor: theme.background,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     padding: 14,
     fontSize: 16,
     color: theme.ink,
@@ -611,7 +609,7 @@ const s = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 12,
     paddingVertical: 11,
-    borderRadius: 24,
+    borderRadius: rounded(24),
     justifyContent: "center",
   },
   chipText: { fontSize: 14, color: theme.muted },
@@ -626,11 +624,9 @@ const s = StyleSheet.create({
     alignItems: "flex-start",
   },
   tile: {
-    borderWidth: 1,
+    ...cardFrame,
     borderTopWidth: 3,
-    borderColor: theme.line,
-    borderRadius: 12,
-    backgroundColor: theme.surface,
+    borderRadius: rounded(12),
     justifyContent: "flex-start",
     paddingHorizontal: 16,
     paddingVertical: 13,
@@ -650,7 +646,7 @@ const s = StyleSheet.create({
   badge: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 5,
+    borderRadius: rounded(5),
     fontSize: 11,
     fontWeight: "700",
   },
@@ -661,7 +657,7 @@ const s = StyleSheet.create({
     minHeight: 52,
     borderWidth: 1,
     borderColor: theme.line,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     backgroundColor: theme.background,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -673,7 +669,7 @@ const s = StyleSheet.create({
   dropdownMenu: {
     borderWidth: 1,
     borderColor: theme.line,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     backgroundColor: theme.surface,
     marginTop: 6,
     padding: 4,
@@ -687,7 +683,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    borderRadius: 8,
+    borderRadius: rounded(8),
   },
   dropdownSelected: { backgroundColor: theme.accentSoft },
   dropdownOptionText: { color: theme.ink, fontSize: 14 },

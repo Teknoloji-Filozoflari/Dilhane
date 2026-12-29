@@ -1,3 +1,4 @@
+import { rounded } from "../theme";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -145,7 +146,7 @@ const s = StyleSheet.create({
   choice: {
     padding: 14,
     gap: 4,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,

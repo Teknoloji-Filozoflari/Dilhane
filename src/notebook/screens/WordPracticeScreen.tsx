@@ -28,7 +28,7 @@ import {
 import { useStudyClock } from "../hooks/useStudyClock";
 import { Blank, Button } from "../components/ui";
 import { WordCardBack } from "../components/WordCardBack";
-import { theme } from "../../theme";
+import { theme, cardFrame, rounded } from "../../theme";
 import type { Persist } from "../types";
 import { useLanguage } from "../language";
 import { Chips } from "../mobile/parts";
@@ -468,19 +468,17 @@ const s = StyleSheet.create({
   stack: { gap: 16 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   panel: {
+    ...cardFrame,
     padding: 22,
     gap: 16,
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.line,
-    borderRadius: 18,
+    borderRadius: rounded(18),
   },
   title: { fontSize: 25, fontWeight: "700", color: theme.ink },
   hint: { fontSize: 14, lineHeight: 22, color: theme.muted },
   prompt: { fontSize: 28, lineHeight: 38, color: theme.ink, fontWeight: "600" },
   tab: {
     minHeight: 44,
-    borderRadius: 22,
+    borderRadius: rounded(22),
     padding: 12,
     backgroundColor: theme.surface,
   },
@@ -496,7 +494,7 @@ const s = StyleSheet.create({
     padding: 14,
     borderWidth: 1,
     borderColor: theme.line,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     backgroundColor: theme.background,
     fontSize: 18,
     color: theme.ink,

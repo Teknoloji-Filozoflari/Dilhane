@@ -3,7 +3,7 @@ import React, { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Word } from "./model";
 import { reviewQueue } from "./review-queue";
-import { theme } from "./theme";
+import { theme, cardFrame, rounded } from "./theme";
 import { useStudyClock } from "./notebook/hooks/useStudyClock";
 import { WordCardBack } from "./notebook/components/WordCardBack";
 import {
@@ -156,18 +156,16 @@ export function WordReview({
 }
 const styles = StyleSheet.create({
   panel: {
+    ...cardFrame,
     padding: 22,
-    backgroundColor: theme.surface,
-    borderColor: theme.line,
-    borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: rounded(14),
     gap: 12,
   },
   title: { fontSize: 23, fontWeight: "700", color: theme.ink },
   hint: { fontSize: 15, lineHeight: 23, color: theme.muted },
   card: {
     padding: 24,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     backgroundColor: theme.accentSoft,
     gap: 16,
   },
@@ -179,7 +177,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 16,
     justifyContent: "center",
-    borderRadius: 8,
+    borderRadius: rounded(8),
     backgroundColor: theme.accent,
   },
   buttonText: { color: theme.onAccent, fontWeight: "600" },

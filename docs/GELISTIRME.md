@@ -39,6 +39,17 @@ GitHub **CI** workflow'u biçim, lint, tip, birim testi ve kapsam, web/native de
 
 Kaynak koddan masaüstü paketi üretmek için `npm ci` ve ardından `npm run desktop:build` (Linux'ta AppImage, .deb, .rpm ve .pacman, Windows'ta .exe; .rpm için `rpm`, .pacman için `bsdtar` ve `zstd` kurulu olmalı; çıktı `release/` klasöründe). Geliştirme sırasında `npm run desktop` uygulamayı derleyip açar.
 
+## README görselleri
+
+README ve kullanım rehberindeki ekran görüntüleri örnek bir defterle çekilir. Bugün, okuma, dil seçimi, kelimeler, gramer veya Görünüm ekranı değişince yenile:
+
+```sh
+npm run build:web
+node scripts/draw-screenshots.mjs
+```
+
+Kelime grafiği (`graph.png`) ve çalışma haritası (`progress.png`) bu betiğin dışındadır.
+
 ## Yeni sürüm yayımlama
 
 1. `package.json`, `package-lock.json` ve `app.json` sürümünü birlikte artır; `app.json` içindeki `versionCode` da büyümeli.

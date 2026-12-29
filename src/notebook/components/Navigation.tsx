@@ -1,19 +1,7 @@
-import {
-  setThemePreference,
-  themePreference,
-  type ThemePreference,
-} from "../../theme";
 import { connection, privacyPolicy, storageText } from "../../shell";
 import type { Topic } from "../../topics";
 import React from "react";
-import {
-  Image,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import logo from "../../../assets/logo.png";
 import { useLanguage } from "../language";
 import { styles } from "../styles";
@@ -44,6 +32,7 @@ type Props = {
   goToModality: () => void;
   goToLessons: () => void;
   openLanguages: () => void;
+  openAppearance: () => void;
   storageError: string;
   busy: boolean;
   backup: () => void;
@@ -52,16 +41,6 @@ type Props = {
   system?: () => void;
   translationSetup?: () => void;
   translationInstalling?: boolean;
-};
-const themeLabels: Record<ThemePreference, string> = {
-  system: "Sistem",
-  light: "Açık",
-  dark: "Koyu",
-};
-const nextTheme: Record<ThemePreference, ThemePreference> = {
-  system: "light",
-  light: "dark",
-  dark: "system",
 };
 export function Navigation({
   page,
@@ -81,6 +60,7 @@ export function Navigation({
   goToModality,
   goToLessons,
   openLanguages,
+  openAppearance,
   storageError,
   busy,
   backup,
@@ -269,18 +249,14 @@ export function Navigation({
         >
           <Text style={styles.footerLink}>↙ Yedekten geri yükle</Text>
         </Pressable>
-        {Platform.OS === "web" && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Tema: ${themeLabels[themePreference]}. Değiştir`}
-            onPress={() => setThemePreference(nextTheme[themePreference])}
-            style={styles.textButton}
-          >
-            <Text style={styles.footerLink}>
-              ◐ Tema: {themeLabels[themePreference]}
-            </Text>
-          </Pressable>
-        )}
+        <Pressable
+          accessibilityRole="button"
+          disabled={busy}
+          onPress={openAppearance}
+          style={styles.textButton}
+        >
+          <Text style={styles.footerLink}>◐ Görünüm</Text>
+        </Pressable>
         {snapshots && (
           <Pressable
             accessibilityRole="button"

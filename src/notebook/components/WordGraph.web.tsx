@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { theme } from "../../theme";
+import { theme, rounded } from "../../theme";
 import {
   fitView,
   LABEL_SIZE,
@@ -294,7 +294,7 @@ export function WordGraph({
       style={{
         width: 44,
         height: 44,
-        borderRadius: 10,
+        borderRadius: rounded(10),
         border: `1px solid ${theme.line}`,
         background: theme.surface,
         color: theme.ink,
@@ -313,7 +313,7 @@ export function WordGraph({
         // it, or a finger could not scroll the page any more.
         height: narrow ? "clamp(240px, 44vh, 420px)" : "min(68vh, 640px)",
         minHeight: narrow ? undefined : 360,
-        borderRadius: 18,
+        borderRadius: rounded(18),
         border: `1px solid ${theme.line}`,
         background: theme.surface,
         overflow: "hidden",

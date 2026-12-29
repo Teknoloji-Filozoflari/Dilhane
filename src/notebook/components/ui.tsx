@@ -1,4 +1,4 @@
-import { theme } from "../../theme";
+import { theme, rounded } from "../../theme";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { colors, styles } from "../styles";
 export function Button({
@@ -187,7 +187,7 @@ const choice = StyleSheet.create({
   chip: {
     paddingVertical: 9,
     paddingHorizontal: 14,
-    borderRadius: 999,
+    borderRadius: rounded(999),
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,

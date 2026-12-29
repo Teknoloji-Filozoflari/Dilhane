@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { theme } from "./theme";
+import { theme, rounded } from "./theme";
 
 export function StoryAudio({
   audioId: _audioId,
@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
   box: {
     marginTop: 24,
     padding: 16,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     backgroundColor: theme.accentSoft,
   },
   text: { color: theme.ink, fontSize: 14, lineHeight: 21 },

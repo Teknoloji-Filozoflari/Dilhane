@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { theme } from "../../theme";
+import { theme, rounded } from "../../theme";
 
 export type MenuAction = {
   label: string;
@@ -143,7 +143,7 @@ const s = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 14,
     justifyContent: "center",
-    borderRadius: 8,
+    borderRadius: rounded(8),
     borderWidth: 1,
     borderColor: theme.line,
     backgroundColor: theme.surface,
@@ -158,7 +158,7 @@ const s = StyleSheet.create({
     width: 264,
     marginTop: 6,
     padding: 6,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     borderWidth: 1,
     borderColor: theme.line,
     backgroundColor: theme.surface,
@@ -169,7 +169,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 9,
     justifyContent: "center",
-    borderRadius: 8,
+    borderRadius: rounded(8),
     gap: 2,
   },
   divided: {

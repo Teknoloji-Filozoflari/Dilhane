@@ -1,128 +1,28 @@
-import { Appearance, Platform } from "react-native";
-// Study studio: warm paper, ink, and a restrained terracotta accent.
-// Every screen reads its colors from here, so the dark palette only has to be
-// defined once. The palette is chosen when the app starts.
-const light = {
-  ink: "#252B35",
-  muted: "#686D74",
-  line: "#E2DED6",
-  background: "#F5F2EC",
-  surface: "#FFFEFA",
-  accent: "#A84427",
-  accentSoft: "#F7E5DB",
-  amber: "#F2DFAD",
-  amberInk: "#785317",
-  purple: "#6F5B88",
-  purpleSoft: "#EDE7F2",
-  sidebar: "#252D38",
-  sidebarMuted: "#B9BEC6",
-  onAccent: "#FFFFFF",
-  toast: "#252B35",
-  overlay: "#202630A6",
-  danger: "#A52A36",
-  dangerSoft: "#FFEBEB",
-  dangerLine: "#F0D4D8",
-  warningInk: "#8B4027",
-  success: "#3E6C59",
-  successSoft: "#E6EEE4",
-  field: "#B9B3A8",
-  hero: "#EAE5DB",
-  heroLine: "#CDC7BA",
-  highlight: "#FFF0C9",
-  reviewSoft: "#FFF5DF",
-  info: "#5D6E85",
-  infoLine: "#B9C8DF",
-  infoDashed: "#C7D3E3",
-  storyTop: "#5D7FC0",
-  quoteLine: "#D9B66F",
-  noteInk: "#B3261E",
-  noteFocus: "#1F4FB8",
-  // Checked together for colour-blind readers, against this surface.
-  graphStory: "#5D7FC0",
-  graphSynonym: "#0F9A84",
-  graphAntonym: "#A8321F",
-  graphFamily: "#5A4FCF",
-  // The part added to a root: re- in replace.
-  affix: "#0B7261",
+import { Appearance as System } from "react-native";
+import {
+  cornerRadius,
+  edgeWidth,
+  parseAppearance,
+  resolveScheme,
+} from "./appearance";
+import { readAppearance } from "./appearance-store";
+import { buildPalette, type Palette } from "./palette";
+
+export type { Palette };
+// The look is chosen when the app starts: every stylesheet is built from it
+// once, so a change starts the app again (see appearance-store).
+export const appearance = parseAppearance(readAppearance());
+export const scheme = resolveScheme(appearance.mode, System.getColorScheme());
+export const theme: Palette = buildPalette(appearance, scheme);
+// A corner as designed, in the shape the user chose.
+export const rounded = (radius: number) =>
+  cornerRadius(radius, appearance.corners);
+// A card on a page. Buttons and fields keep their own thin line.
+export const cardFrame = {
+  backgroundColor: theme.card,
+  borderWidth: edgeWidth(appearance),
+  borderColor: theme.cardLine,
 };
-export type Palette = typeof light;
-const dark: Palette = {
-  ink: "#E7E3DB",
-  muted: "#A4A8AE",
-  line: "#3A3F47",
-  background: "#16191E",
-  surface: "#21252C",
-  accent: "#D2704C",
-  accentSoft: "#3E2A22",
-  amber: "#5A4A22",
-  amberInk: "#E8C77E",
-  purple: "#B9A5D3",
-  purpleSoft: "#2F2838",
-  sidebar: "#101317",
-  sidebarMuted: "#9AA0A8",
-  onAccent: "#FFFFFF",
-  toast: "#3A404A",
-  overlay: "#000000B3",
-  danger: "#F08A93",
-  dangerSoft: "#3A2226",
-  dangerLine: "#5A3036",
-  warningInk: "#E7A183",
-  success: "#8CC2A8",
-  successSoft: "#1F3229",
-  field: "#4E535B",
-  hero: "#262A31",
-  heroLine: "#3A3F47",
-  highlight: "#4A3F1F",
-  reviewSoft: "#352E1E",
-  info: "#A9B7CB",
-  infoLine: "#3B4A5F",
-  infoDashed: "#3B4A5F",
-  storyTop: "#7E9FDB",
-  quoteLine: "#8E7640",
-  noteInk: "#F28B8B",
-  noteFocus: "#8AB8FF",
-  graphStory: "#5B8DE0",
-  graphSynonym: "#1FA6A0",
-  graphAntonym: "#E0672F",
-  graphFamily: "#8F6BE8",
-  affix: "#3FB8AE",
-};
-export type ThemePreference = "system" | "light" | "dark";
-export const THEME_KEY = "english-desk-theme";
-export function readThemePreference(): ThemePreference {
-  if (Platform.OS !== "web") return "system";
-  try {
-    const value = globalThis.localStorage?.getItem(THEME_KEY);
-    return value === "light" || value === "dark" ? value : "system";
-  } catch {
-    return "system";
-  }
-}
-export function resolveScheme(
-  preference: ThemePreference,
-  system: string | null | undefined,
-): "light" | "dark" {
-  return preference === "system"
-    ? system === "dark"
-      ? "dark"
-      : "light"
-    : preference;
-}
-export const themePreference = readThemePreference();
-export const scheme = resolveScheme(
-  themePreference,
-  Appearance.getColorScheme(),
-);
-export const theme: Palette = scheme === "dark" ? dark : light;
-// Changing the theme rebuilds every stylesheet, so the page reloads.
-export function setThemePreference(next: ThemePreference) {
-  if (Platform.OS !== "web") return;
-  try {
-    if (next === "system") globalThis.localStorage?.removeItem(THEME_KEY);
-    else globalThis.localStorage?.setItem(THEME_KEY, next);
-  } catch {}
-  globalThis.location?.reload();
-}
 export const levelColors: Record<string, { ink: string; background: string }> =
   scheme === "dark"
     ? {

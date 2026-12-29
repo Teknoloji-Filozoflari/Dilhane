@@ -1,4 +1,4 @@
-import { theme } from "./theme";
+import { theme, cardFrame, rounded } from "./theme";
 import { StudyHeader } from "./StudyHeader";
 import { CollectionBrowser, type BrowserState } from "./CollectionBrowser";
 import React, { useMemo, useState } from "react";
@@ -190,7 +190,7 @@ export function StoryLibrary({
               maxWidth: 600,
               alignSelf: "center",
               backgroundColor: theme.surface,
-              borderRadius: 14,
+              borderRadius: rounded(14),
               padding: 16,
             }}
           >
@@ -255,7 +255,7 @@ const s = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 15,
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: rounded(8),
     borderWidth: 1,
     borderColor: theme.line,
     backgroundColor: theme.surface,
@@ -271,7 +271,7 @@ const s = StyleSheet.create({
     gap: 12,
     minHeight: 48,
     paddingHorizontal: 16,
-    borderRadius: 9,
+    borderRadius: rounded(9),
     borderWidth: 1,
     borderColor: theme.line,
     backgroundColor: theme.surface,
@@ -295,7 +295,7 @@ const s = StyleSheet.create({
     fontSize: 16,
     color: theme.ink,
     backgroundColor: theme.surface,
-    borderRadius: 8,
+    borderRadius: rounded(8),
     borderWidth: 1,
     borderColor: theme.field,
   },
@@ -314,12 +314,10 @@ const s = StyleSheet.create({
   sectionTitle: { fontSize: 23, fontWeight: "700", color: theme.ink },
   cards: { flexDirection: "row", flexWrap: "wrap", gap: 18 },
   card: {
+    ...cardFrame,
     width: "100%",
     padding: 24,
-    borderRadius: 13,
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.line,
+    borderRadius: rounded(13),
     minHeight: 96,
     justifyContent: "center",
     alignItems: "center",
@@ -346,7 +344,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderStyle: "dashed",
     borderColor: theme.infoDashed,
-    borderRadius: 11,
+    borderRadius: rounded(11),
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 16,
@@ -356,7 +354,7 @@ const s = StyleSheet.create({
   footnote: { color: theme.muted, fontSize: 14, lineHeight: 23, marginTop: 8 },
   review: {
     padding: 20,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     backgroundColor: theme.reviewSoft,
     gap: 12,
     marginBottom: 16,

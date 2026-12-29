@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Word } from "../../model";
-import { theme } from "../../theme";
+import { theme, rounded } from "../../theme";
 import type { WordLink } from "../../word-links";
 import { styles } from "../styles";
 
@@ -46,7 +46,7 @@ const s = StyleSheet.create({
     minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: 14,
-    borderRadius: 22,
+    borderRadius: rounded(22),
     borderWidth: 1,
     borderColor: theme.accent,
     backgroundColor: theme.surface,
