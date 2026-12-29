@@ -241,10 +241,10 @@ test("the add button offers every way to add", async ({ page, request }) => {
 });
 
 test("the house shows how much of today is done", async ({ page, request }) => {
-  const lit = page.getByTestId("window-lit");
-  const dark = page.getByTestId("window-dark");
+  const lit = page.getByTestId("line-lit");
+  const dark = page.getByTestId("line-dark");
   const data = notebook();
-  // Two reviews wait and two new words are the goal: four windows.
+  // Two reviews wait and two new words are the goal: four lines.
   data.studyPreferences = { dailyNewWordGoal: 2 };
   data.words = [
     word("garden", { review: due }),
@@ -263,7 +263,7 @@ test("the house shows how much of today is done", async ({ page, request }) => {
   await expect(lit).toHaveCount(1);
   await expect(dark).toHaveCount(3);
 
-  // More work than windows: ten of them.
+  // More work than lines: ten of them.
   data.studyPreferences = { dailyNewWordGoal: 5 };
   data.words = Array.from({ length: 30 }, (_, index) =>
     word(`word${index}`, { review: due }),
@@ -274,7 +274,7 @@ test("the house shows how much of today is done", async ({ page, request }) => {
   await expect(page.getByText("35 kelime kaldı")).toBeVisible();
   await expect(dark).toHaveCount(10);
 
-  // Nothing left: every window is lit.
+  // Nothing left: every line is lit.
   data.studyPreferences = { dailyNewWordGoal: 0 };
   data.words = [word("garden")];
   const next = await savedNotebook(request);

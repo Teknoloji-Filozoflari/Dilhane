@@ -3,7 +3,11 @@ import { theme } from "../../theme";
 
 // Line icons of the phone layout, on a 24 by 24 grid.
 const paths = {
-  home: ["M4 11 12 4l8 7v8.5H4z", "M10 19.5v-5h4v5"],
+  // The open book of the logo.
+  home: [
+    "M12 4.5 4.5 10v8.7c2.8-.9 5.4-.6 7.5 1 2.1-1.6 4.7-1.9 7.5-1V10z",
+    "M12 4.5v15.2",
+  ],
   book: [
     "M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5z",
     "M12 6.5v13",

@@ -20,7 +20,7 @@ Almanca isimler artikeliyle görünür (**der Bahnhof, Bahnhöfe**). Yazılı ce
 
 Dar ekranda (900 pikselin altında) sayfalar alttaki beş sekmededir: **Bugün, Hikâyeler, Kelimeler, Gramer, Sınavlar**. Android uygulaması ve telefon tarayıcısı aynı görünümü kullanır.
 
-- **Bugün** kartındaki tek düğme sıradaki çalışmayı açar; iş bittikçe evin pencereleri yanar.
+- **Bugün** kartındaki tek düğme sıradaki çalışmayı açar; iş bittikçe kitap biçimindeki evin satırları yanar.
 - Ekleme işleri sağ alttaki **+** düğmesinde, yedek, görünüm, sunucu bağlantısı ve gizlilik **Menü**dedir.
 - Hikâyede bir kelimeye dokununca anlamı altta açılır; **Kelimelerime ekle** ile kaydedersin. Okurken sekmeler gizlenir.
 - Okurken üstteki hoparlör düğmesi metni, o dilin sesi varsa cihazın sesiyle okur.

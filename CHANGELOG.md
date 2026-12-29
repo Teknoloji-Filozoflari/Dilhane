@@ -17,6 +17,8 @@ aynı kayıtlar kullanılır.
 ### Değişenler
 
 - Menüdeki **Tema** seçimi **Görünüm** penceresine taşındı; önceki seçimin korunur.
+- Telefonda **Bugün** ekranındaki ev ve alt menüdeki simgesi logodaki kitap biçimli
+  ev oldu; çalıştıkça pencereler yerine kitabın satırları yanar.
 
 ### Düzeltilenler
 
