@@ -3,7 +3,7 @@ import type { Topic } from "../../topics";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { ModalityTopic } from "../../modality";
 import type { Grammar, Notebook } from "../../model";
-import { theme } from "../../theme";
+import { theme, cardFrame, rounded } from "../../theme";
 import { StudyHeader } from "../../StudyHeader";
 import { Heading, ListRow, PageTitle, SearchField } from "../mobile/parts";
 import { AddButton, usePhone, type SubPage } from "../mobile/phone";
@@ -410,15 +410,13 @@ export function GrammarScreen({
 const s = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 14, marginBottom: 24 },
   portal: {
+    ...cardFrame,
     flexBasis: 250,
     flexGrow: 1,
     maxWidth: "100%",
     padding: 20,
     gap: 10,
-    borderWidth: 1,
-    borderColor: theme.line,
-    borderRadius: 14,
-    backgroundColor: theme.surface,
+    borderRadius: rounded(14),
   },
   selected: { borderColor: theme.accent, backgroundColor: theme.accentSoft },
   row: {
@@ -430,10 +428,8 @@ const s = StyleSheet.create({
   count: { color: theme.muted, fontSize: 12 },
   link: { color: theme.accent, fontSize: 13, fontWeight: "600" },
   guide: {
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.line,
-    borderRadius: 22,
+    ...cardFrame,
+    borderRadius: rounded(22),
     overflow: "hidden",
     marginBottom: 22,
   },
@@ -449,12 +445,12 @@ const s = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 1.5,
   },
-  title: { color: theme.onAccent, fontSize: 28, fontWeight: "700" },
+  title: { color: theme.onDark, fontSize: 28, fontWeight: "700" },
   description: { color: "#DBDFE6", fontSize: 14, lineHeight: 21 },
   body: { padding: 16, gap: 16 },
   note: {
     padding: 16,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     borderWidth: 1,
     borderColor: theme.line,
     backgroundColor: theme.background,

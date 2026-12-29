@@ -6,6 +6,22 @@ aynı kayıtlar kullanılır.
 
 ## [Yayınlanmamış]
 
+### Eklenenler
+
+- **Görünüm** penceresi: 12 hazır renk veya kendi rengin, 6 arka plan deseni
+  veya kendi görselin, kartların doluluğu, köşelerin yuvarlaklığı ve kart
+  çerçevesinin kalınlığı. Seçimler **Uygula** demeden önce örnek ekranda görünür
+  ve yalnız o cihazda saklanır.
+- Android: açık ve koyu mod uygulamanın içinden seçilebilir.
+
+### Değişenler
+
+- Menüdeki **Tema** seçimi **Görünüm** penceresine taşındı; önceki seçimin korunur.
+
+### Düzeltilenler
+
+- Koyu modda başlıktaki kitabın üstündeki "Aa" yazısı okunuyor.
+
 ## [0.3.3] - 2026-12-23
 
 Android uygulaması Google Play'e hazırlandı: menüye gizlilik politikası eklendi,

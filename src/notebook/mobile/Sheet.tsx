@@ -1,3 +1,4 @@
+import { rounded } from "../../theme";
 import type { ReactNode } from "react";
 import {
   Modal,
@@ -136,8 +137,8 @@ export const sheet = StyleSheet.create({
     paddingTop: 10,
     paddingHorizontal: 20,
     backgroundColor: colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: rounded(24),
+    borderTopRightRadius: rounded(24),
   },
   grab: {
     width: 40,

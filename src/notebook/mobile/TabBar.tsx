@@ -1,3 +1,4 @@
+import { rounded } from "../../theme";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../styles";
@@ -60,7 +61,7 @@ const s = StyleSheet.create({
   pill: {
     width: 56,
     height: 32,
-    borderRadius: 16,
+    borderRadius: rounded(16),
     alignItems: "center",
     justifyContent: "center",
   },

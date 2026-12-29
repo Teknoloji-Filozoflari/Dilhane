@@ -1,7 +1,7 @@
 import type { HiddenGrammarTopics } from "./grammar-guide";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { theme } from "./theme";
+import { theme, cardFrame, rounded } from "./theme";
 import type { Grammar } from "./model";
 import { TENSE_GROUPS, type TenseName } from "./tenses";
 import { MODALITY_TOPICS, type ModalityTopic } from "./modality";
@@ -200,10 +200,8 @@ export function TenseGuide({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.line,
-    borderRadius: 22,
+    ...cardFrame,
+    borderRadius: rounded(22),
     overflow: "hidden",
     marginBottom: 22,
   },
@@ -222,7 +220,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 1.5,
   },
-  title: { color: theme.onAccent, fontSize: 28, fontWeight: "700" },
+  title: { color: theme.onDark, fontSize: 28, fontWeight: "700" },
   description: { color: "#DBDFE6", fontSize: 14, lineHeight: 21 },
   body: { padding: 16, gap: 22 },
   group: { gap: 8 },
@@ -239,7 +237,7 @@ const styles = StyleSheet.create({
   tense: {
     borderWidth: 1,
     borderColor: theme.line,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     overflow: "hidden",
   },
   tenseOpen: { borderColor: theme.accent },
@@ -264,7 +262,7 @@ const styles = StyleSheet.create({
   noteCount: { fontSize: 12, color: theme.muted },
   note: {
     padding: 16,
-    borderRadius: 8,
+    borderRadius: rounded(8),
     borderWidth: 1,
     borderColor: theme.line,
     backgroundColor: theme.surface,
@@ -286,7 +284,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     justifyContent: "center",
     paddingHorizontal: 16,
-    borderRadius: 8,
+    borderRadius: rounded(8),
     backgroundColor: theme.accent,
   },
   addButtonText: { color: theme.onAccent, fontSize: 14, fontWeight: "600" },

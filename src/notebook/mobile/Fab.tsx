@@ -1,3 +1,4 @@
+import { rounded } from "../../theme";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { colors } from "../styles";
@@ -56,7 +57,7 @@ const s = StyleSheet.create({
     gap: 8,
     paddingLeft: 16,
     paddingRight: 20,
-    borderRadius: 16,
+    borderRadius: rounded(16),
     backgroundColor: colors.accent,
     boxShadow: "0 6px 16px #5A28154D",
   },

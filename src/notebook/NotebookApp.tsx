@@ -38,6 +38,8 @@ import type { TenseName } from "../tenses";
 import { EditorModal } from "./components/EditorModal";
 import { LanguagePicker } from "./components/LanguagePicker";
 import { Navigation } from "./components/Navigation";
+import { AppearanceModal } from "./components/AppearanceModal";
+import { Backdrop } from "./components/Backdrop";
 import { FocusStyles } from "./components/FocusStyles";
 import { WordDetailsModal } from "./components/WordDetailsModal";
 import { Button } from "./components/ui";
@@ -87,6 +89,7 @@ export function NotebookApp({ library }: { library: LibraryController }) {
   // The frame of the phone: what the open screen lends it, and its panels.
   const [sub, setSub] = useState<SubPage>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [choosingLook, setChoosingLook] = useState(false);
   const [searching, setSearching] = useState(false);
   const [searchable, setSearchable] = useState(false);
   const [add, setAdd] = useState<Slot<AddOption> | null>(null);
@@ -678,6 +681,7 @@ export function NotebookApp({ library }: { library: LibraryController }) {
           barStyle={scheme === "dark" ? "light-content" : "dark-content"}
         />
         <FocusStyles />
+        <Backdrop />
         {desktop ? (
           <View style={styles.shell}>
             <Navigation
@@ -698,6 +702,7 @@ export function NotebookApp({ library }: { library: LibraryController }) {
               goToModality={goToModality}
               goToLessons={goToLessons}
               openLanguages={() => setChoosingLanguage(true)}
+              openAppearance={() => setChoosingLook(true)}
               storageError={storageError}
               busy={busy}
               backup={backupController.backup}
@@ -788,6 +793,7 @@ export function NotebookApp({ library }: { library: LibraryController }) {
             busy={busy}
             backup={backupController.backup}
             restore={backupController.restore}
+            appearance={() => setChoosingLook(true)}
             snapshots={snapshotsSupported ? snapshotController.show : undefined}
             system={systemSupported ? systemController.show : undefined}
             translationSetup={
@@ -891,6 +897,9 @@ export function NotebookApp({ library }: { library: LibraryController }) {
               <Text style={styles.toastClose}>×</Text>
             </Pressable>
           </View>
+        )}
+        {choosingLook && (
+          <AppearanceModal onClose={() => setChoosingLook(false)} />
         )}
         {choosingLanguage && (
           <LanguagePicker

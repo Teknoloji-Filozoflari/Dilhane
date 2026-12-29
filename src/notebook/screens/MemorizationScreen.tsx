@@ -10,7 +10,7 @@ import {
   type Memorization,
 } from "../../memorization";
 import { pageSlice } from "../../pagination";
-import { theme } from "../../theme";
+import { theme, cardFrame, rounded } from "../../theme";
 import { Blank, Button, Field } from "../components/ui";
 import type { Persist } from "../types";
 import { recordMemorization } from "../services/repetition";
@@ -383,10 +383,8 @@ export function MemorizationScreen({
 const s = StyleSheet.create({
   stack: { gap: 18 },
   panel: {
-    backgroundColor: theme.surface,
-    borderColor: theme.line,
-    borderWidth: 1,
-    borderRadius: 18,
+    ...cardFrame,
+    borderRadius: rounded(18),
     padding: 22,
     gap: 16,
   },
@@ -409,14 +407,14 @@ const s = StyleSheet.create({
     backgroundColor: theme.accentSoft,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 20,
+    borderRadius: rounded(20),
   },
   stepText: { color: theme.accent, fontSize: 14, fontWeight: "600" },
   tab: {
     paddingHorizontal: 14,
     paddingVertical: 10,
     minHeight: 44,
-    borderRadius: 24,
+    borderRadius: rounded(24),
     backgroundColor: theme.surface,
   },
   selected: { backgroundColor: theme.accent },
@@ -428,7 +426,7 @@ const s = StyleSheet.create({
   },
   answer: {
     padding: 18,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     backgroundColor: theme.accentSoft,
     gap: 8,
   },
@@ -437,7 +435,7 @@ const s = StyleSheet.create({
     padding: 10,
     borderWidth: 1,
     borderColor: theme.line,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     gap: 5,
     minWidth: 130,
   },

@@ -1,3 +1,4 @@
+import { rounded, theme } from "../../theme";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { houseWindows } from "../../house";
@@ -134,10 +135,10 @@ const s = StyleSheet.create({
     marginTop: "auto",
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#D97850",
+    backgroundColor: theme.glow,
   },
   buttonText: {
     fontSize: 16,

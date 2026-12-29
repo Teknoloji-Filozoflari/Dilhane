@@ -270,6 +270,14 @@ try {
   await restart();
   await tap("Kelimeler", { seconds: 60 });
   await find("harbour", { scroll: true });
+  // Applying a look starts the app again by itself.
+  await menu("Görünüm");
+  await tap("Koyu");
+  await tap("Mavi");
+  await shot("look");
+  await tap("Uygula");
+  await tap("Bugün", { seconds: 60 });
+  await shot("look-applied");
 
   console.log("2. Sunucuya bağlanma");
   await menu("Sunucu bağlantısı");
@@ -352,6 +360,25 @@ try {
   await tap("Kelimeler", { seconds: 90 });
   await find("ferry", { scroll: true });
   await shot("phone-big");
+
+  console.log("7. Kendi arka plan görseli");
+  const look = JSON.parse(shell("cat", `${FILES}/appearance.json`));
+  assert.equal(look.mode, "dark");
+  assert.equal(look.color, "#1F73C4");
+  shell("am", "force-stop", APP);
+  const photo = `${FILES}/wallpaper-smoke`;
+  adb("push", "assets/logo.png", "/data/local/tmp/photo");
+  shell("cp", "/data/local/tmp/photo", photo);
+  shell("chown", `$(stat -c %u:%g ${FILES}/${SLOTS[0]})`, photo);
+  shell("restorecon", photo);
+  await replaceFile(
+    `${FILES}/appearance.json`,
+    JSON.stringify({ ...look, background: "photo", photo: "smoke", cards: 80 }),
+  );
+  start();
+  await tap("Bugün", { seconds: 90 });
+  await sleep(1500);
+  await shot("look-photo");
 
   shell("am", "force-stop", APP);
   await seedOldVersion("pier");

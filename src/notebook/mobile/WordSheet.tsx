@@ -1,3 +1,4 @@
+import { rounded } from "../../theme";
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -163,8 +164,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
     gap: 8,
     backgroundColor: colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: rounded(24),
+    borderTopRightRadius: rounded(24),
     borderWidth: 1,
     borderBottomWidth: 0,
     borderColor: colors.line,

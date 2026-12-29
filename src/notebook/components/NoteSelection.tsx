@@ -6,7 +6,7 @@ import {
   toggleFocus,
   type TextRange,
 } from "../../note-focus";
-import { theme } from "../../theme";
+import { theme, rounded } from "../../theme";
 import { styles } from "../styles";
 import { Button } from "./ui";
 
@@ -112,7 +112,7 @@ const s = StyleSheet.create({
   button: {
     minHeight: 34,
     justifyContent: "center",
-    borderRadius: 5,
+    borderRadius: rounded(5),
     borderBottomWidth: 2,
     borderBottomColor: theme.line,
   },

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Notebook, Word } from "../../model";
-import { theme } from "../../theme";
+import { theme, rounded } from "../../theme";
 import { normalizeWord } from "../../word-enrichment";
 import {
   addMadeWord,
@@ -270,7 +270,7 @@ const s = StyleSheet.create({
     gap: 12,
     marginTop: 18,
     padding: 14,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     backgroundColor: theme.background,
   },
   buttons: { flexDirection: "row", gap: 8 },
@@ -285,7 +285,7 @@ const s = StyleSheet.create({
   branch: { borderLeftWidth: 2, borderLeftColor: theme.line },
   here: {
     backgroundColor: theme.accentSoft,
-    borderTopRightRadius: 12,
+    borderTopRightRadius: rounded(12),
     borderBottomRightRadius: 12,
   },
   name: { fontSize: 18, fontWeight: "600", color: theme.ink },

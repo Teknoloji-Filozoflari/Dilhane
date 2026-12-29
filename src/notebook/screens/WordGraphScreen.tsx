@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native";
 import type { Notebook } from "../../model";
-import { theme } from "../../theme";
+import { theme, cardFrame, rounded } from "../../theme";
 import { addMadeWord } from "../../word-family";
 import {
   buildWordGraph,
@@ -316,7 +316,7 @@ const s = StyleSheet.create({
   search: {
     minHeight: 48,
     backgroundColor: theme.background,
-    borderRadius: 12,
+    borderRadius: rounded(12),
     paddingHorizontal: 14,
     fontSize: 16,
     color: theme.ink,
@@ -328,7 +328,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     paddingHorizontal: 12,
-    borderRadius: 20,
+    borderRadius: rounded(20),
     borderWidth: 1,
     borderColor: theme.line,
     maxWidth: "100%",
@@ -345,12 +345,10 @@ const s = StyleSheet.create({
   },
   key: { flexDirection: "row", alignItems: "center", gap: 8 },
   waiting: {
+    ...cardFrame,
     minHeight: 360,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: theme.line,
-    backgroundColor: theme.surface,
+    borderRadius: rounded(18),
   },
 });

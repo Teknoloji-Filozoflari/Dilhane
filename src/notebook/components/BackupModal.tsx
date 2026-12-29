@@ -1,4 +1,4 @@
-import { theme } from "../../theme";
+import { theme, rounded } from "../../theme";
 import {
   ActivityIndicator,
   Modal,
@@ -469,7 +469,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     padding: 14,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -485,7 +485,7 @@ const s = StyleSheet.create({
   },
   preview: {
     padding: 16,
-    borderRadius: 10,
+    borderRadius: rounded(10),
     backgroundColor: colors.background,
     gap: 8,
   },

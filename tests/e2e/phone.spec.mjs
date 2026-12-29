@@ -211,7 +211,9 @@ test("the menu holds what this device can do", async ({ page, request }) => {
     await expect(button(page, name)).toBeVisible();
   // Only the Android app can change its server.
   await expect(button(page, /Sunucu bağlantısı/)).toHaveCount(0);
+  await button(page, /^Görünüm/).click();
   await page.getByRole("radio", { name: "Koyu", exact: true }).click();
+  await button(page, "Uygula").click();
   await expect
     .poll(() =>
       page.evaluate(
