@@ -6,6 +6,19 @@ aynı kayıtlar kullanılır.
 
 ## [Yayınlanmamış]
 
+## [0.5.0] - 2026-12-30
+
+Almanca isimler artık renkli artikelleriyle, fiiller hâlleriyle görünür;
+ikisini de kendi alıştırmasıyla çalışabilirsin.
+
+**Telefonunda 0.3.1 veya üstü varsa** yeni APK'yı üstüne kur, defterin yerinde
+kalır. 0.3.0 varsa önce yedek alıp eski uygulamayı kaldırman gerekir.
+
+**Windows Defender indirmeyi engellerse** (`Wacatac.B!ml`): uygulama henüz ücretli
+bir sertifikayla imzalanmadığı için bu uyarı çıkabilir. Dosyayı
+[doğrulayabilir](https://github.com/Teknoloji-Filozoflari/Dilhane/blob/main/docs/KURULUM.md#indirilen-dosyayı-doğrulama)
+ve Microsoft'a [yanlış alarm olarak bildirebilirsin](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
 ### Eklenenler
 
 - Almanca: isimlerin yanında renkli **der / die / das** etiketi, kelime
@@ -388,7 +401,8 @@ açamaz.
 - Kapsamlı ve bölümlü yedekleme, kalıcı Docker kurulumu, GPL-3.0-or-later
   lisansı.
 
-[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/Dilhane/compare/v0.4.0...main
+[Yayınlanmamış]: https://github.com/Teknoloji-Filozoflari/Dilhane/compare/v0.5.0...main
+[0.5.0]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.4.0
 [0.3.3]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.3
 [0.3.2]: https://github.com/Teknoloji-Filozoflari/Dilhane/releases/tag/v0.3.2

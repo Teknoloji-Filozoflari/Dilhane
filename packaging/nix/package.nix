@@ -4,7 +4,7 @@
   lib,
   appimageTools,
   appimage,
-  version ? "0.4.0",
+  version ? "0.5.0",
 }:
 let
   pname = "english-desk";
