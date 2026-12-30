@@ -1,4 +1,5 @@
 import { SpeakButton } from "../components/SpeakButton";
+import { FormDrill } from "../components/FormDrill";
 import { DictationCard } from "../components/DictationCard";
 import { useSpeechAvailable } from "../../speech";
 import {
@@ -9,12 +10,12 @@ import { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { Notebook, Word } from "../../model";
 import {
-  PRACTICE_MODES,
   clozeExample,
   clozeExamples,
   articleSlip,
   evaluateAnswer,
   practiceLabel,
+  practiceModes,
   practiceSnapshot,
   type Direction,
   type Evaluation,
@@ -63,6 +64,8 @@ export function WordPracticeScreen({
         ? eligible.filter((word) => clozeExample(word))
         : eligible;
   const current = usable.find((word) => !handled.includes(word.id));
+  const modes = practiceModes(language.inflection);
+  const drill = mode === "article" || mode === "forms" ? mode : null;
   const reset = () => {
     setHandled([]);
     setNotice("");
@@ -94,15 +97,15 @@ export function WordPracticeScreen({
     <View style={s.stack}>
       {!phone && <Text style={s.title}>Aktif hatırlama</Text>}
       <Text style={s.hint}>
-        Ezber listendeki kelimeler 1–3–7–14–30–60 takvimini kullanır. Diğer
-        kelimeler mevcut Tekrar et motoruna kaydedilir. Henüz zamanı gelmeyen
-        kelimeler gösterilmez.
+        {drill
+          ? "Kelimeler bütün defterinden karışık gelir. Bu alıştırma tekrar takvimini değiştirmez."
+          : "Ezber listendeki kelimeler 1–3–7–14–30–60 takvimini kullanır. Diğer kelimeler mevcut Tekrar et motoruna kaydedilir. Henüz zamanı gelmeyen kelimeler gösterilmez."}
       </Text>
       {phone ? (
         <Chips
           role="tab"
           value={mode}
-          options={PRACTICE_MODES.map(([key]) => ({
+          options={modes.map(([key]) => ({
             value: key,
             label: practiceLabel(key, language.name),
           }))}
@@ -113,7 +116,7 @@ export function WordPracticeScreen({
         />
       ) : (
         <View style={s.row}>
-          {PRACTICE_MODES.map(([key]) => (
+          {modes.map(([key]) => (
             <Pressable
               key={key}
               accessibilityRole="tab"
@@ -153,18 +156,21 @@ export function WordPracticeScreen({
           ))}
         </View>
       )}
-      <Text style={s.hint}>
-        {usable.length} uygun kelime · {handled.length} kart işlendi
-        {mode === "cloze" || mode === "dictation"
-          ? ` · ${eligible.length - usable.length} kelimede hedefi içeren uygun cümle yok`
-          : ""}
-      </Text>
+      {drill && <FormDrill key={drill} words={data.words} kind={drill} />}
+      {!drill && (
+        <Text style={s.hint}>
+          {usable.length} uygun kelime · {handled.length} kart işlendi
+          {mode === "cloze" || mode === "dictation"
+            ? ` · ${eligible.length - usable.length} kelimede hedefi içeren uygun cümle yok`
+            : ""}
+        </Text>
+      )}
       {!!notice && (
         <Text accessibilityLiveRegion="polite" style={s.hint}>
           {notice}
         </Text>
       )}
-      {current ? (
+      {drill ? null : current ? (
         mode === "dictation" ? (
           <DictationCard
             key={`${current.id}:${mode}:${practiceSnapshot(current)}`}

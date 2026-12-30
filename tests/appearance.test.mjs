@@ -106,6 +106,9 @@ test("text stays readable in any color, light and dark", () => {
         ["accent", "background"],
         ["accent", "surface"],
         ["accent", "accentSoft"],
+        ...["articleDer", "articleDie", "articleDas"].flatMap((text) =>
+          ["background", "surface", "accentSoft"].map((paper) => [text, paper]),
+        ),
         ["onAccent", "accent"],
         ["sidebarMuted", "sidebar"],
         ["sidebarAccent", "sidebar"],
@@ -126,7 +129,13 @@ test("text on a picture is readable whatever the picture shows", () => {
         const look = { ...DEFAULT_APPEARANCE, color, dim, background: "photo" };
         const p = buildPalette(look, scheme);
         for (const pixel of ["#000000", "#FFFFFF"])
-          for (const text of ["ink", "muted"]) {
+          for (const text of [
+            "ink",
+            "muted",
+            "articleDer",
+            "articleDie",
+            "articleDas",
+          ]) {
             const paper = mix(pixel, p.background, dim / 100);
             const reached = contrast(p[text], paper);
             assert.ok(

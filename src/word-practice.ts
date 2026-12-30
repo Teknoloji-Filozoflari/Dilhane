@@ -1,5 +1,5 @@
 import { germanKey, isGermanArticle, withArticle } from "./german.ts";
-import type { LanguageCode } from "./languages.ts";
+import type { Language, LanguageCode } from "./languages.ts";
 import type { Word } from "./model.ts";
 import { wordContexts } from "./word-context.ts";
 export const PRACTICE_MODES = [
@@ -9,7 +9,16 @@ export const PRACTICE_MODES = [
   ["written", "Yazılı cevap"],
   ["cloze", "Boşluk doldurma"],
   ["dictation", "Dikte"],
+  // On the form of a word (see word-drills); these leave the schedule alone.
+  ["article", "Artikel"],
+  ["forms", "Fiil hâlleri"],
 ] as const;
+export const practiceModes = (inflection: Language["inflection"]) =>
+  PRACTICE_MODES.filter(
+    ([key]) =>
+      (key !== "article" || inflection === "de") &&
+      (key !== "forms" || inflection !== "none"),
+  );
 // "İngilizce → Türkçe" in the language that is being learned. The names en-tr
 // and tr-en are older than the other languages and stand for either direction.
 export const practiceLabel = (mode: PracticeMode, language: string) =>

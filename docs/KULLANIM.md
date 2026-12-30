@@ -14,6 +14,8 @@ Her dilin hikâyeleri, kelimeleri, gramer notları, sınavları, tekrarları ve 
 
 Almanca isimler artikeliyle görünür (**der Bahnhof, Bahnhöfe**). Yazılı cevapta artikel yazmazsan cevap doğru sayılır, yanlış yazarsan belirtilir. `ß` yerine `ss` de kabul edilir.
 
+**Artikel ve fiil hâlleri:** Kelime listesinde ismin yanında renkli **der / die / das**, fiilin yanında hâlleri görünür (geht · ging · ist gegangen; İngilizcede went · gone). Kelime türü olarak **İsim** seçince artikele göre süzebilirsin. **Kelime testleri → Artikel** ve **Fiil hâlleri** bütün defterinden onar kelimelik turlar sorar; yanlış bildiğin turun sonunda yeniden gelir. Bu iki alıştırma kelimenin tekrar takvimini değiştirmez.
+
 **Yedeği indir → Tam yedek** bütün dilleri tek dosyaya koyar. Eski yedekler ve eski defter İngilizce masası olarak açılır. Bir dili kaldırmadan önce kaç kayıt silineceği gösterilir ve onayın istenir; bilgisayarda ve sunucuda defterin önceki hâli **Otomatik kopyalar**da kalır.
 
 ## Telefon görünümü
@@ -37,7 +39,7 @@ Bu belgede bilgisayar düzenindeki adlar kullanılır; telefonda karşılıklar�
 | **Bağlantı grafiği** | **Kelimelerim** içinde: eş/zıt anlamlı kelimeleri, kelime ailelerini ve kelimelerin geçtiği hikâyeleri tek haritada gör; bir noktaya dokunup bağlantılarını, kartını veya hikâyesini aç. |
 | **Kelime ailesi**   | place → replace → replacement gibi aynı kökten kelimeleri kartta aile ağacı olarak gör; önerilen bağı onayla ya da reddet, eksik üyeleri tek tıkla ekle. |
 | **Ezber**           | Seçtiğin kelimeleri ilk öğrenme tarihine bağlı **1, 3, 7, 14, 30 ve 60. günlerde** tekrar et.                                                      |
-| **Kelime testleri** | Klasik kart, öğrendiğin dilden Türkçeye, Türkçeden o dile, yazılı cevap, cümleden boşluk doldurma ve dikte (dinle ve yaz) modlarıyla çalış.                  |
+| **Kelime testleri** | Klasik kart, öğrendiğin dilden Türkçeye, Türkçeden o dile, yazılı cevap, cümleden boşluk doldurma ve dikte (dinle ve yaz) modlarıyla çalış; Almancada artikel, İngilizce ve Almancada fiil hâlleri alıştırması yap.                  |
 | **Gramer**          | Kişisel başlıklarda not tut; İngilizcede zamanlar, modal fiiller ve koşul cümleleri, edilgen çatı, dolaylı anlatım, edatlar ve tanımlıklar için hazır Türkçe konu anlatımlarından yararlan ve özetini notuna kopyala; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap. |
 | **Sınavlar**        | Test hazırla, çalışma/deneme modunu kullan, yarım oturuma devam et; yanlışlarını yeniden çöz ve haftalık karma mini sınav yap.                     |
 | **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; haftalık özeti (geçen haftanın aynı günleriyle) ve son 16 haftanın çalışma yoğunluğu haritasını, son 14 günün doğru/yanlış grafiğini, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör; sık unuttuğun kelimelerle tekrar tarihlerini değiştirmeyen mini sınav çöz; kartlarının kanıtladığı kelime sayısını ve 64 kelimelik evet/hayır testiyle (uydurma kelimelerle düzeltilmiş, aralıklı) kelime dağarcığı tahminini gör. |

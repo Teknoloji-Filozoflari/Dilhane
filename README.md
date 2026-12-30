@@ -43,7 +43,7 @@ Eş ve zıt anlamlılar, *place → replace → replacement* gibi kelime aileler
 
 ### Her dile ayrı bir masa
 
-İngilizce ve Almanca hazır sözlükle gelir. İspanyolca, Fransızca, İtalyanca, Portekizce, Felemenkçe, İsveççe, Lehçe ve Rusçada anlamları kendin yazarak çalışırsın. Dil değiştirince yalnız o dilin hikâyeleri, kelimeleri ve tekrarları görünür. Almancada isimler artikeli ve çoğuluyla gelir.
+İngilizce ve Almanca hazır sözlükle gelir. İspanyolca, Fransızca, İtalyanca, Portekizce, Felemenkçe, İsveççe, Lehçe ve Rusçada anlamları kendin yazarak çalışırsın. Dil değiştirince yalnız o dilin hikâyeleri, kelimeleri ve tekrarları görünür. Almancada isimler renkli artikeli ve çoğuluyla, fiiller hâlleriyle gelir; ikisinin de kendi alıştırması vardır.
 
 ![Telefonda Bugün, dil seçimi, okuma ve kelimeler ekranları](docs/images/phone.png)
 

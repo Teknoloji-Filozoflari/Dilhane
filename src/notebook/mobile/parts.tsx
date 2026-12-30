@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { levelColors, rounded } from "../../theme";
+import { ArticleWord } from "../components/ArticleWord";
 import { colors, serif, styles } from "../styles";
 import { Icon } from "./Icon";
 import { usePhone } from "./phone";
@@ -160,6 +161,8 @@ export function LevelSquare({ level }: { level: string }) {
 // One line of a list: what it is, a word about it, and where it leads.
 export function ListRow({
   title,
+  article,
+  forms,
   detail,
   accessibilityLabel,
   level,
@@ -169,6 +172,9 @@ export function ListRow({
   onPress,
 }: {
   title: string;
+  // The article the title begins with, and the forms of a verb below it.
+  article?: string;
+  forms?: string;
   detail?: string;
   accessibilityLabel?: string;
   level?: string;
@@ -188,7 +194,10 @@ export function ListRow({
     >
       {level !== undefined && <LevelSquare level={level} />}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={foreign ? s.rowForeign : s.rowTitle}>{title}</Text>
+        <Text style={foreign ? s.rowForeign : s.rowTitle}>
+          <ArticleWord name={title} article={article} />
+        </Text>
+        {!!forms && <Text style={s.rowDetail}>{forms}</Text>}
         {!!detail && (
           <Text numberOfLines={2} style={s.rowDetail}>
             {detail}

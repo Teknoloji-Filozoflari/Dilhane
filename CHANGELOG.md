@@ -6,6 +6,18 @@ aynı kayıtlar kullanılır.
 
 ## [Yayınlanmamış]
 
+### Eklenenler
+
+- Almanca: isimlerin yanında renkli **der / die / das** etiketi, kelime
+  listesinde artikele göre filtre ve **Kelime testleri** içinde **Artikel**
+  alıştırması.
+- İngilizce ve Almanca: fiillerin yanında hâlleri (went · gone, geht · ging · ist
+  gegangen) ve **Kelime testleri** içinde **Fiil hâlleri** alıştırması.
+
+### Değişenler
+
+- Windows ve Linux uygulamasının Electron sürümü 45.8.2 oldu.
+
 ## [0.4.0] - 2026-12-29
 
 Uygulamanın rengini, arka planını, köşelerini ve çerçevelerini artık sen

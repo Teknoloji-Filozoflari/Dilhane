@@ -21,6 +21,7 @@ import { WordPackModal } from "../components/WordPackModal";
 import { WordTransferModal } from "../components/WordTransferModal";
 import { useLanguage } from "../language";
 import { withArticle } from "../../german";
+import { articleOf, formsTag } from "../../word-drills";
 type Props = {
   wordReview: StudyView["wordReview"];
   data: Notebook;
@@ -397,7 +398,9 @@ export function WordsScreen({
               id: word.id,
               ...(phone ? { detail: word.meaning, due: nextStudy(word) } : {}),
               title: withArticle(word),
-              sortName: word.word,
+              article: articleOf(word),
+              forms: formsTag(word, language.code),
+              name: word.word,
               search: [
                 withArticle(word),
                 word.noun?.plural,

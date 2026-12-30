@@ -9,6 +9,8 @@ import { Sheet, SheetRow } from "./Sheet";
 export type PhoneRow = {
   id: string;
   title: string;
+  article?: string;
+  forms?: string;
   level: string;
   detail?: string;
   due?: string;
@@ -67,6 +69,8 @@ export function PhoneList({
       foreign
       level={row.level}
       title={row.title}
+      article={row.article}
+      forms={row.forms}
       detail={row.detail}
       end={row.due ? { text: row.due } : row.read ? "check" : "right"}
       onPress={() => onOpen(row.id)}

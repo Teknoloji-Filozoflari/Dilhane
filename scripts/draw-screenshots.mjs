@@ -149,11 +149,27 @@ const german = {
     ["Verspätung", "gecikme", "B1", 3, "die"],
     ["Bahnhof", "istasyon, gar", "A1", 5, "der"],
   ].map(([id, meaning, level, days, article]) =>
-    word(id, meaning, level, article ? "noun" : "", {
-      storyId: ["Garten", "trotzdem", "ruhig"].includes(id) ? "" : "zug",
-      ...(article && { noun: { article, plural: "" } }),
-      ...review(days),
-    }),
+    word(
+      id,
+      meaning,
+      level,
+      article ? "noun" : id === "ankommen" ? "verb" : "",
+      {
+        storyId: ["Garten", "trotzdem", "ruhig"].includes(id) ? "" : "zug",
+        ...(article && { noun: { article, plural: "" } }),
+        ...(id === "ankommen" && {
+          verbForms: {
+            base: id,
+            past: "kam an",
+            participle: "angekommen",
+            regularity: "irregular",
+            present: "kommt an",
+            auxiliary: "sein",
+          },
+        }),
+        ...review(days),
+      },
+    ),
   ),
 };
 
@@ -164,7 +180,10 @@ await createStore(directory).save(
 );
 const server = createNotebookServer({ directory, port: PORT });
 await new Promise((resolve) => server.listen(PORT, "127.0.0.1", resolve));
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  // Another browser than the one Playwright downloads.
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+});
 
 // A landscape for the picture behind the page, drawn here so that nobody
 // else's photo is needed.
