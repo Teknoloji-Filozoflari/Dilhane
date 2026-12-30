@@ -7,6 +7,8 @@ import { withArticle } from "../../german";
 import type { Word } from "../../model";
 import { mergeLookup, type WordLookup } from "../../word-enrichment";
 import { WORD_TYPES, wordTypeKey } from "../../word-types";
+import { formsTag } from "../../word-drills";
+import { ArticleWord } from "../components/ArticleWord";
 import { SpeakButton } from "../components/SpeakButton";
 import { Button } from "../components/ui";
 import type { WordTap } from "../hooks/useReaderSelection";
@@ -94,6 +96,7 @@ export function WordSheet({
   const shown = card ?? found;
   const title = shown ? withArticle(shown) : tap.text;
   const details = shown ? describe(shown) : "";
+  const forms = shown ? formsTag(shown, code) : "";
   return (
     <View
       role="dialog"
@@ -104,9 +107,10 @@ export function WordSheet({
       <View style={s.head}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text accessibilityRole="header" style={s.word}>
-            {title}
+            <ArticleWord name={title} article={shown?.noun?.article} />
           </Text>
           {!!details && <Text style={s.detail}>{details}</Text>}
+          {!!forms && <Text style={s.detail}>{forms}</Text>}
         </View>
         <SpeakButton text={title} />
         <Pressable

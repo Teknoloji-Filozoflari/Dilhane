@@ -55,6 +55,10 @@ const light = {
   graphFamily: "#5A4FCF",
   // The part added to a root: re- in replace.
   affix: "#0B7261",
+  // The gender of a German noun, in the usual colors of textbooks.
+  articleDer: "#2456B0",
+  articleDie: "#B0303E",
+  articleDas: "#2B7048",
 };
 type Base = typeof light;
 const dark: Base = {
@@ -100,6 +104,9 @@ const dark: Base = {
   graphAntonym: "#E0672F",
   graphFamily: "#8F6BE8",
   affix: "#3FB8AE",
+  articleDer: "#8FB4F5",
+  articleDie: "#F0929B",
+  articleDas: "#86CBA3",
 };
 export type Palette = Base & {
   // What a card on a page is painted with. The surface, but it may let the
@@ -174,6 +181,13 @@ export function colorHsl(color: string) {
   };
 }
 
+// The article colors, readable against the given papers.
+const articles = (base: Base, against: string[], end: string) => ({
+  articleDer: readable(base.articleDer, against, end),
+  articleDie: readable(base.articleDie, against, end),
+  articleDas: readable(base.articleDas, against, end),
+});
+
 function colored(base: Base, color: string, dimmed: boolean): Base {
   const end = dimmed ? "#FFFFFF" : "#000000";
   const background = mix(base.background, color, 0.05);
@@ -197,6 +211,7 @@ function colored(base: Base, color: string, dimmed: boolean): Base {
     accent,
     accentSoft,
     muted: readable(base.muted, papers, end),
+    ...articles(base, papers, end),
     line: mix(base.line, color, 0.1),
     field: mix(base.field, color, 0.1),
     hero: mix(base.hero, color, 0.08),
@@ -217,6 +232,7 @@ function onPhoto(base: Base, dim: number, dimmed: boolean): Base {
     ...base,
     ink: readable(base.ink, [veiled], end),
     muted: readable(base.muted, [veiled, base.accentSoft], end),
+    ...articles(base, [veiled, base.accentSoft], end),
   };
 }
 

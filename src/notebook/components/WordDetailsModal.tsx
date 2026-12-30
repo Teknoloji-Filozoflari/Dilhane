@@ -1,3 +1,4 @@
+import { ArticleWord } from "./ArticleWord";
 import { SpeakButton } from "./SpeakButton";
 import { useMemo, useState } from "react";
 import {
@@ -100,11 +101,18 @@ export function WordDetailsModal({
                 style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
               >
                 <Text style={styles.detailTitle}>
-                  {selectedWord && (
-                    <BuiltWord
+                  {selectedWord?.noun?.article ? (
+                    <ArticleWord
                       name={withArticle(selectedWord)}
-                      root={selectedWord.rootWord}
+                      article={selectedWord.noun.article}
                     />
+                  ) : (
+                    selectedWord && (
+                      <BuiltWord
+                        name={withArticle(selectedWord)}
+                        root={selectedWord.rootWord}
+                      />
+                    )
                   )}
                 </Text>
                 {!!selectedWord && (

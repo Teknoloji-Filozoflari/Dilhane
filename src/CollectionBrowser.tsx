@@ -8,9 +8,11 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { GERMAN_ARTICLES } from "./german";
 import { LEVELS } from "./model";
 import { pageSlice } from "./pagination";
 import { WORD_TYPES, isVerbType, wordTypeKey } from "./word-types";
+import { articleColors } from "./notebook/components/ArticleWord";
 import { useLanguage } from "./notebook/language";
 import { SearchField } from "./notebook/mobile/parts";
 import { usePhone } from "./notebook/mobile/phone";
@@ -18,8 +20,11 @@ import { PhoneList } from "./notebook/mobile/PhoneList";
 type Item = {
   id: string;
   title: string;
-  // Sorted by this instead of the title: "der Bahnhof" belongs to B.
-  sortName?: string;
+  // The word without its article, which it is sorted by: "der Bahnhof" is in B.
+  name?: string;
+  // The article of a German noun and the forms of a verb.
+  article?: string;
+  forms?: string;
   search: string;
   level: string;
   read?: boolean;
@@ -37,6 +42,7 @@ export type BrowserState = {
   status: string;
   wordType: string;
   verbRegularity: string;
+  article: string;
   page: number;
 };
 export const initialBrowserState: BrowserState = {
@@ -46,8 +52,13 @@ export const initialBrowserState: BrowserState = {
   status: "all",
   wordType: "all",
   verbRegularity: "all",
+  article: "all",
   page: 1,
 };
+type DropdownField = "wordType" | "verbRegularity" | "article";
+// The second filter belongs to one kind of word, so another kind clears it.
+const cleared = (field: string) =>
+  field === "wordType" ? { verbRegularity: "all", article: "all" } : {};
 type Props = {
   items: Item[];
   kind: "words" | "stories";
@@ -68,13 +79,11 @@ export function CollectionBrowser({
 }: Props) {
   const [localState, setLocalState] =
     useState<BrowserState>(initialBrowserState);
-  const { code, levels: levelled } = useLanguage();
+  const { code, inflection, levels: levelled } = useLanguage();
   const noLevel = levelled ? "Seviye bekliyor" : "Seviyesiz";
   const { phone } = usePhone();
   const [gridWidth, setGridWidth] = useState(0);
-  const [openFilter, setOpenFilter] = useState<
-    "wordType" | "verbRegularity" | null
-  >(null);
+  const [openFilter, setOpenFilter] = useState<DropdownField | null>(null);
   const browser = state ?? localState;
   const change = onStateChange ?? setLocalState;
   const {
@@ -84,6 +93,7 @@ export function CollectionBrowser({
     status,
     wordType = "all",
     verbRegularity = "all",
+    article = "all",
     page,
   } = browser;
   const gap = 12;
@@ -134,33 +144,34 @@ export function CollectionBrowser({
               (verbRegularity === "all" ||
                 ((wordTypeKey(item.wordType ?? "") === "verb" ||
                   wordTypeKey(item.wordType ?? "") === "phrasal verb") &&
-                  (item.verbRegularity || "pending") === verbRegularity)))) &&
+                  (item.verbRegularity || "pending") === verbRegularity)) &&
+              (article === "all" ||
+                (wordTypeKey(item.wordType ?? "") === "noun" &&
+                  (item.article || "pending") === article)))) &&
           (!needle || item.search.toLocaleLowerCase("tr").includes(needle)),
       ),
     );
     if (sort === "new") return rows.reverse();
     return rows.sort(
       (a, b) =>
-        (a.sortName ?? a.title).localeCompare(b.sortName ?? b.title, code, {
+        (a.name ?? a.title).localeCompare(b.name ?? b.title, code, {
           sensitivity: "base",
           numeric: true,
         }) * (sort === "az" ? 1 : -1),
     );
-  }, [items, kind, level, status, wordType, verbRegularity, query, sort, code]);
+  }, [
+    items,
+    kind,
+    level,
+    status,
+    wordType,
+    verbRegularity,
+    article,
+    query,
+    sort,
+    code,
+  ]);
   const result = pageSlice(filtered, page);
-  const typeLabel =
-    wordType === "all"
-      ? "Tüm türler"
-      : (WORD_TYPES.find(([key]) => key === wordType)?.[1] ??
-        (wordType === "pending" ? "Tür bekliyor" : "Diğer"));
-  const regularityLabel =
-    verbRegularity === "regular"
-      ? "Düzenli"
-      : verbRegularity === "irregular"
-        ? "Düzensiz"
-        : verbRegularity === "pending"
-          ? "Belirlenmemiş"
-          : "Tüm fiiller";
   const typeOptions: readonly (readonly [string, string, number])[] = [
     ["all", "Tüm türler", items.length],
     ...WORD_TYPES.map(
@@ -215,34 +226,51 @@ export function CollectionBrowser({
       ).length,
     ],
   ];
-  function selectFilter(field: "wordType" | "verbRegularity", value: string) {
+  const nounsOnly = inflection === "de" && wordType === "noun";
+  const nouns = items.filter(
+    (item) => wordTypeKey(item.wordType ?? "") === "noun",
+  );
+  const articleOptions: readonly (readonly [string, string, number])[] = [
+    ["all", "Tüm artikeller", nouns.length],
+    ...[...GERMAN_ARTICLES, "pending"].map(
+      (value) =>
+        [
+          value,
+          value === "pending" ? "Belirlenmemiş" : value,
+          nouns.filter((item) => (item.article || "pending") === value).length,
+        ] as const,
+    ),
+  ];
+  const chosen = { wordType, verbRegularity, article };
+  function selectFilter(field: DropdownField, value: string) {
     change({
       ...browser,
       [field]: value,
-      ...(field === "wordType" ? { verbRegularity: "all" } : {}),
+      ...cleared(field),
       page: 1,
     });
     setOpenFilter(null);
   }
   function dropdown(
-    field: "wordType" | "verbRegularity",
+    field: DropdownField,
     label: string,
     options: readonly (readonly [string, string, number])[],
   ) {
     const open = openFilter === field;
+    const text =
+      options.find(([value]) => value === chosen[field])?.[1] ?? "Diğer";
     return (
       <View style={s.dropdownWrap}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${label}: ${field === "wordType" ? typeLabel : regularityLabel}`}
+          accessibilityLabel={`${label}: ${text}`}
           accessibilityState={{ expanded: open }}
           onPress={() => setOpenFilter(open ? null : field)}
           style={[s.dropdownToggle, open && s.dropdownOpen]}
         >
           <Text style={s.dropdownLabel}>{label}</Text>
           <Text style={s.dropdownValue}>
-            {field === "wordType" ? typeLabel : regularityLabel}{" "}
-            {open ? "▴" : "▾"}
+            {text} {open ? "▴" : "▾"}
           </Text>
         </Pressable>
         {open && (
@@ -251,16 +279,11 @@ export function CollectionBrowser({
               <Pressable
                 key={value}
                 accessibilityRole="button"
-                accessibilityState={{
-                  selected:
-                    (field === "wordType" ? wordType : verbRegularity) ===
-                    value,
-                }}
+                accessibilityState={{ selected: chosen[field] === value }}
                 onPress={() => selectFilter(field, value)}
                 style={[
                   s.dropdownOption,
-                  (field === "wordType" ? wordType : verbRegularity) ===
-                    value && s.dropdownSelected,
+                  chosen[field] === value && s.dropdownSelected,
                 ]}
               >
                 <Text style={s.dropdownOptionText}>{name}</Text>
@@ -276,7 +299,7 @@ export function CollectionBrowser({
     value: string,
     label: string,
     selected: string,
-    field: "level" | "sort" | "status" | "wordType" | "verbRegularity",
+    field: "level" | "sort" | "status",
   ) {
     return (
       <Pressable
@@ -287,7 +310,7 @@ export function CollectionBrowser({
           change({
             ...browser,
             [field]: value,
-            ...(field === "wordType" ? { verbRegularity: "all" } : {}),
+            ...cleared(field),
             page: 1,
           })
         }
@@ -308,6 +331,7 @@ export function CollectionBrowser({
   }
   function tile(item: Item) {
     const palette = levelColors[item.level];
+    const itemArticle = GERMAN_ARTICLES.find((name) => name === item.article);
     return (
       <View
         key={item.id}
@@ -338,13 +362,28 @@ export function CollectionBrowser({
             >
               {item.level || noLevel}
             </Text>
+            {!!itemArticle && (
+              <Text
+                style={[
+                  s.badge,
+                  s.articleBadge,
+                  {
+                    color: articleColors[itemArticle],
+                    borderColor: articleColors[itemArticle],
+                  },
+                ]}
+              >
+                {itemArticle}
+              </Text>
+            )}
             {kind === "stories" && item.read && (
               <Text style={s.readBadge}>✓ Okundu</Text>
             )}
           </View>
           <Text style={[s.title, kind === "words" && s.wordTitle]}>
-            {item.title}
+            {itemArticle ? item.name : item.title}
           </Text>
+          {!!item.forms && <Text style={s.forms}>{item.forms}</Text>}
         </Pressable>
         {renderAction?.(item.id)}
       </View>
@@ -398,7 +437,7 @@ export function CollectionBrowser({
       change({
         ...browser,
         [field]: value,
-        ...(field === "wordType" ? { verbRegularity: "all" } : {}),
+        ...cleared(field),
         page: 1,
       });
     const levelName = (value: string) =>
@@ -484,6 +523,23 @@ export function CollectionBrowser({
                         },
                       ]
                     : []),
+                  ...(nounsOnly
+                    ? [
+                        {
+                          title: "Artikel",
+                          value: article,
+                          neutral: "all",
+                          options: articleOptions.map(
+                            ([value, label, count]) => ({
+                              value,
+                              label,
+                              count,
+                            }),
+                          ),
+                          onChange: set("article"),
+                        },
+                      ]
+                    : []),
                 ]
           }
           filtered={
@@ -491,7 +547,8 @@ export function CollectionBrowser({
             level !== "all" ||
             status !== "all" ||
             wordType !== "all" ||
-            verbRegularity !== "all"
+            verbRegularity !== "all" ||
+            article !== "all"
           }
           onClear={() => change({ ...initialBrowserState, sort })}
           pager={pager}
@@ -524,6 +581,7 @@ export function CollectionBrowser({
           <View style={s.row}>
             {dropdown("wordType", "Kelime türü", typeOptions)}
             {verbsOnly && dropdown("verbRegularity", "Fiil türü", regularities)}
+            {nounsOnly && dropdown("article", "Artikel", articleOptions)}
           </View>
         )}
         <View style={[s.row, { justifyContent: "space-between" }]}>
@@ -650,6 +708,8 @@ const s = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
   },
+  articleBadge: { borderWidth: 1, paddingVertical: 1 },
+  forms: { fontSize: 12, lineHeight: 17, color: theme.muted },
   readBadge: { color: theme.accent, fontSize: 11, fontWeight: "600" },
   empty: { fontSize: 21, color: theme.ink },
   dropdownWrap: { minWidth: 190, flexGrow: 1, maxWidth: 280 },

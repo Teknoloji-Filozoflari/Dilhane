@@ -1,3 +1,4 @@
+import { ArticleWord } from "./ArticleWord";
 import { ExampleText } from "./ExampleText";
 import { SpeakButton } from "./SpeakButton";
 import { Text, View } from "react-native";
@@ -20,7 +21,10 @@ export function WordCardBack({
       {showWord && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <Text selectable style={styles.h2}>
-            {withArticle(word)}
+            <ArticleWord
+              name={withArticle(word)}
+              article={word.noun?.article}
+            />
           </Text>
           <SpeakButton text={withArticle(word)} />
         </View>
